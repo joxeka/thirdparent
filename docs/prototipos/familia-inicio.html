@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Prototipo · Inicio de la familia · ThirdParent</title>
+    <meta name="description" content="Prototipo estático de la home de la familia en ThirdParent, con datos de ejemplo.">
+    <link href="https://api.fontshare.com/v2/css?f[]=chillax@500,600&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../src/main/resources/static/css/publico.css">
+    <link rel="stylesheet" href="../../src/main/resources/static/css/familia.css">
+</head>
+<body>
+<!-- Prototipo con datos inventados: no es la app. Sirve para decidir el diseño antes de especificarlo. -->
+<header class="barra">
+    <div class="container barra__fila">
+        <a class="marca" href="#">Third<span>Parent</span></a>
+        <nav class="barra__nav" aria-label="Principal">
+            <a href="#" aria-current="page">Inicio</a>
+            <a href="#">Agenda</a>
+            <a href="#">Hijos</a>
+        </nav>
+        <div class="barra__cuenta">
+            <button class="btn btn--compacto" type="button">Salir</button>
+        </div>
+    </div>
+</header>
+
+<main id="contenido" class="panel">
+    <div class="container">
+        <div class="panel__cabecera">
+            <div class="panel__saludo">
+                <h1>Buenos días, José Carlos.</h1>
+                <p class="panel__fecha">Lunes, 14 de diciembre</p>
+            </div>
+            <div class="filtro" role="group" aria-label="Ver lo de">
+                <button type="button" aria-pressed="true" data-filtro="todos">Todos</button>
+                <button type="button" aria-pressed="false" data-filtro="lucia" data-color="coral"><span class="chip" data-color="coral">Lucía</span></button>
+                <button type="button" aria-pressed="false" data-filtro="mario" data-color="azul"><span class="chip" data-color="azul">Mario</span></button>
+            </div>
+        </div>
+
+        <div class="panel__rejilla">
+            <!-- Hoy -->
+            <section class="tarjeta hoy" aria-labelledby="hoy-titulo">
+                <div class="tarjeta__titulo">
+                    <h2 id="hoy-titulo">Hoy</h2>
+                    <span class="tarjeta__nota">3 cosas</span>
+                </div>
+                <ol class="hoy__lista">
+                    <li class="cosa" data-hijo="mario" data-color="azul">
+                        <span class="cosa__hora">08:30</span>
+                        <span class="cosa__que">Entregar el trabajo de ciencias</span>
+                        <span class="chip">Mario</span>
+                    </li>
+                    <li class="cosa" data-hijo="lucia" data-color="coral">
+                        <span class="cosa__hora">17:00</span>
+                        <span class="cosa__que">Pediatra: revisión de los 6 años</span>
+                        <span class="chip">Lucía</span>
+                    </li>
+                    <li class="cosa" data-hijo="mario" data-color="azul">
+                        <span class="cosa__hora">17:30</span>
+                        <span class="cosa__que">Natación</span>
+                        <span class="chip">Mario</span>
+                    </li>
+                </ol>
+            </section>
+
+            <!-- Esta semana -->
+            <section class="tarjeta semana-panel" aria-labelledby="semana-titulo">
+                <div class="tarjeta__titulo">
+                    <h2 id="semana-titulo">Esta semana</h2>
+                    <a href="#">Ver la agenda</a>
+                </div>
+                <ol class="dias">
+                    <li class="dia dia--hoy" aria-current="date">
+                        <span class="dia__nombre">Lun</span><span class="dia__num">14</span>
+                        <ul class="dia__cosas">
+                            <li class="mini" data-hijo="mario" data-color="azul"><b>Trabajo de ciencias</b><span>Mario</span></li>
+                            <li class="mini" data-hijo="lucia" data-color="coral"><b>Pediatra</b><span>Lucía, 17:00</span></li>
+                            <li class="mini" data-hijo="mario" data-color="azul"><b>Natación</b><span>Mario, 17:30</span></li>
+                        </ul>
+                    </li>
+                    <li class="dia">
+                        <span class="dia__nombre">Mar</span><span class="dia__num">15</span>
+                        <ul class="dia__cosas">
+                            <li class="mini" data-hijo="lucia" data-color="coral"><b>Festival de Navidad</b><span>Lucía, 16:00</span></li>
+                        </ul>
+                    </li>
+                    <li class="dia">
+                        <span class="dia__nombre">Mié</span><span class="dia__num">16</span>
+                        <ul class="dia__cosas">
+                            <li class="mini" data-hijo="mario" data-color="azul"><b>Inglés</b><span>Mario, 18:00</span></li>
+                            <li class="mini" data-hijo="lucia" data-color="coral"><b>Firmar autorización</b><span>Lucía</span></li>
+                        </ul>
+                    </li>
+                    <li class="dia">
+                        <span class="dia__nombre">Jue</span><span class="dia__num">17</span>
+                        <ul class="dia__cosas">
+                            <li class="mini" data-hijo="lucia" data-color="coral"><b>Tutoría</b><span>Lucía, 18:00</span></li>
+                            <li class="mini" data-hijo="mario" data-color="azul"><b>Natación</b><span>Mario, 17:30</span></li>
+                        </ul>
+                    </li>
+                    <li class="dia">
+                        <span class="dia__nombre">Vie</span><span class="dia__num">18</span>
+                        <ul class="dia__cosas">
+                            <li class="mini" data-hijo="familia"><b>Último día de cole</b><span>Familia</span></li>
+                            <li class="mini" data-hijo="familia"><b>Pagar comedor</b><span>Familia</span></li>
+                        </ul>
+                    </li>
+                    <li class="dia">
+                        <span class="dia__nombre">Sáb</span><span class="dia__num">19</span>
+                        <ul class="dia__cosas">
+                            <li class="mini" data-hijo="mario" data-color="azul"><b>Cumpleaños de Hugo</b><span>Mario, 12:00</span></li>
+                        </ul>
+                    </li>
+                    <li class="dia">
+                        <span class="dia__nombre">Dom</span><span class="dia__num">20</span>
+                        <ul class="dia__cosas"></ul>
+                    </li>
+                </ol>
+            </section>
+
+            <!-- Importantes -->
+            <section class="tarjeta importantes" aria-labelledby="importantes-titulo">
+                <div class="tarjeta__titulo">
+                    <h2 id="importantes-titulo">Importantes</h2>
+                    <span class="tarjeta__nota">Lo que marques como importante sale aquí hasta que lo resuelvas.</span>
+                </div>
+                <ul class="importantes__lista">
+                    <li class="importante" data-hijo="lucia" data-color="coral">
+                        <span class="chip">Lucía</span>
+                        <span class="importante__que">Firmar la autorización de la excursión</span>
+                        <span class="importante__cuando">Antes del <mark>miércoles 16</mark></span>
+                    </li>
+                    <li class="importante" data-hijo="familia">
+                        <span class="chip">Familia</span>
+                        <span class="importante__que">Pagar el comedor de enero</span>
+                        <span class="importante__cuando">Antes del <mark>viernes 18</mark></span>
+                    </li>
+                    <li class="importante" data-hijo="mario" data-color="azul">
+                        <span class="chip">Mario</span>
+                        <span class="importante__que">Renovar el DNI</span>
+                        <span class="importante__cuando">Caduca el 20 de enero</span>
+                    </li>
+                </ul>
+            </section>
+
+            <!-- Hijos y su color -->
+            <section class="tarjeta hijos" aria-labelledby="hijos-titulo">
+                <div class="tarjeta__titulo">
+                    <h2 id="hijos-titulo">Tus hijos</h2>
+                    <a href="#">Añadir</a>
+                </div>
+                <ul class="hijos__lista">
+                    <li class="hijo" data-ficha="lucia" data-color="coral">
+                        <span class="hijo__inicial" aria-hidden="true">L</span>
+                        <div><p class="hijo__nombre">Lucía</p><p class="hijo__edad">6 años</p></div>
+                        <fieldset class="colores">
+                            <legend>Color de Lucía</legend>
+                            <button type="button" data-color="coral" aria-label="Coral" aria-pressed="true"></button>
+                            <button type="button" data-color="naranja" aria-label="Naranja" aria-pressed="false"></button>
+                            <button type="button" data-color="pera" aria-label="Pera" aria-pressed="false"></button>
+                            <button type="button" data-color="menta" aria-label="Menta" aria-pressed="false"></button>
+                            <button type="button" data-color="azul" aria-label="Azul (lo tiene Mario)" aria-pressed="false" disabled></button>
+                            <button type="button" data-color="lila" aria-label="Lila" aria-pressed="false"></button>
+                        </fieldset>
+                    </li>
+                    <li class="hijo" data-ficha="mario" data-color="azul">
+                        <span class="hijo__inicial" aria-hidden="true">M</span>
+                        <div><p class="hijo__nombre">Mario</p><p class="hijo__edad">9 años</p></div>
+                        <fieldset class="colores">
+                            <legend>Color de Mario</legend>
+                            <button type="button" data-color="coral" aria-label="Coral (lo tiene Lucía)" aria-pressed="false" disabled></button>
+                            <button type="button" data-color="naranja" aria-label="Naranja" aria-pressed="false"></button>
+                            <button type="button" data-color="pera" aria-label="Pera" aria-pressed="false"></button>
+                            <button type="button" data-color="menta" aria-label="Menta" aria-pressed="false"></button>
+                            <button type="button" data-color="azul" aria-label="Azul" aria-pressed="true"></button>
+                            <button type="button" data-color="lila" aria-label="Lila" aria-pressed="false"></button>
+                        </fieldset>
+                    </li>
+                </ul>
+            </section>
+        </div>
+    </div>
+</main>
+
+<script>
+// Solo para el prototipo: filtrar por hijo y probar colores.
+(() => {
+  const filtros = [...document.querySelectorAll('[data-filtro]')];
+  filtros.forEach((b) => b.addEventListener('click', () => {
+    filtros.forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+    const quien = b.dataset.filtro;
+    document.querySelectorAll('[data-hijo]').forEach((el) => {
+      const visible = quien === 'todos' || el.dataset.hijo === quien || el.dataset.hijo === 'familia';
+      el.toggleAttribute('hidden-por-filtro', !visible);
+    });
+  }));
+
+  document.querySelectorAll('.hijo').forEach((ficha) => {
+    const quien = ficha.dataset.ficha;
+    ficha.querySelectorAll('.colores button').forEach((b) => b.addEventListener('click', () => {
+      const color = b.dataset.color;
+      document.querySelectorAll(`[data-hijo="${quien}"], [data-ficha="${quien}"], [data-filtro="${quien}"], [data-filtro="${quien}"] .chip`)
+        .forEach((el) => el.setAttribute('data-color', color));
+      ficha.querySelectorAll('.colores button').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+      // El color elegido deja de estar disponible para el otro hijo.
+      document.querySelectorAll('.hijo').forEach((otra) => {
+        if (otra === ficha) return;
+        otra.querySelectorAll('.colores button').forEach((o) => { o.disabled = o.dataset.color === color; });
+      });
+    }));
+  });
+})();
+</script>
+</body>
+</html>

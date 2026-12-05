@@ -5,15 +5,22 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
+import es.thirdparent.correo.service.ReglasRemitenteService;
 import es.thirdparent.cuentas.service.UsuarioAutenticado;
 
-/** Inicio de la familia con sesión iniciada. */
+/** Ajustes de la familia. Su inicio, con la agenda, está en {@link AgendaPorDiasController}. */
 @Controller
 public class FamiliaController {
 
-    @GetMapping("/familia")
-    public String inicio(@AuthenticationPrincipal UsuarioAutenticado usuario, Model model) {
-        model.addAttribute("nombre", usuario.nombre());
-        return "familia/inicio";
+    private final ReglasRemitenteService reglasRemitenteService;
+
+    public FamiliaController(ReglasRemitenteService reglasRemitenteService) {
+        this.reglasRemitenteService = reglasRemitenteService;
+    }
+
+    @GetMapping("/familia/ajustes")
+    public String ajustes(@AuthenticationPrincipal UsuarioAutenticado usuario, Model model) {
+        model.addAttribute("reglas", reglasRemitenteService.listar(usuario.familiaId()));
+        return "familia/ajustes";
     }
 }

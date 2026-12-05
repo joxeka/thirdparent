@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Prototipo · Pendientes por fecha · ThirdParent</title>
+    <meta name="description" content="Prototipo estático de la lista de pendientes agrupada por fecha límite, con datos de ejemplo.">
+    <link href="https://api.fontshare.com/v2/css?f[]=chillax@500,600&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../src/main/resources/static/css/publico.css">
+    <link rel="stylesheet" href="../../src/main/resources/static/css/familia.css">
+    <style>
+        /* Solo lo nuevo de la propuesta; lo demás es el CSS real de la app. */
+        .resumen { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-md); margin: 0 0 var(--space-lg); padding: 0; list-style: none; }
+        .resumen a { font-weight: 600; text-decoration: none; color: var(--color-ink-2); }
+        .resumen a strong { font-size: var(--text-lg); color: var(--color-ink); margin-right: 0.2em; }
+        .resumen .resumen--vencido strong { color: var(--color-error); }
+
+        .tramo { margin-block: var(--space-xl) 0; }
+        .tramo > h2 { font-size: var(--text-lg); margin: 0 0 var(--space-sm); display: flex; align-items: baseline; gap: var(--space-sm); }
+        .tramo > h2 small { font-size: var(--text-sm); font-weight: 500; color: var(--color-muted); }
+        .tramo--vencido > h2 { color: var(--color-error); }
+
+        .dia { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: var(--space-md); padding-block: var(--space-md); border-top: 1px dashed var(--color-rule); }
+        .dia__fecha { position: sticky; top: var(--space-md); align-self: start; display: grid; gap: 2px; }
+        .dia__num { font-size: var(--text-2xl); font-weight: 600; line-height: 1; }
+        .dia__semana { font-weight: 600; color: var(--color-ink-2); text-transform: capitalize; }
+        .falta { justify-self: start; margin-top: var(--space-2xs); font-size: var(--text-sm); font-weight: 600; padding: 0.1em 0.6em; border-radius: var(--radius-pill); background: var(--color-paper-2); color: var(--color-ink-2); }
+        .falta--pronto { background: color-mix(in oklab, var(--color-accent) 55%, transparent); color: var(--color-ink); }
+        .falta--vencido { background: var(--color-error); color: var(--color-paper); }
+        .dia .pendientes { grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); }
+        .pendiente__tipo { color: var(--color-ink-2); font-size: var(--text-sm); }
+
+        .mes { display: grid; gap: var(--space-xs); list-style: none; margin: 0; padding: 0; }
+        .mes .pendiente { grid-template-columns: 4.5rem minmax(0, 1fr); align-items: center; }
+        .mes .pendiente .dia__num { font-size: var(--text-xl); }
+
+        @media (max-width: 40rem) {
+            .dia { grid-template-columns: 1fr; gap: var(--space-xs); }
+            .dia__fecha { position: static; grid-auto-flow: column; justify-content: start; align-items: baseline; gap: var(--space-xs); }
+            .dia__num { font-size: var(--text-xl); }
+            .falta { margin-top: 0; }
+        }
+    </style>
+</head>
+<body>
+<!-- Prototipo con datos inventados (hoy es lunes 14 de diciembre): no es la app. Sirve para decidir el diseño. -->
+<header class="barra">
+    <div class="container barra__fila">
+        <a class="marca" href="#">Third<span>Parent</span></a>
+        <nav class="barra__nav" aria-label="Principal">
+            <a href="#">Inicio</a>
+            <a href="#">Agenda</a>
+            <a href="#" aria-current="page">Pendientes</a>
+            <a href="#">Correo</a>
+            <a href="#">Hijos</a>
+        </nav>
+    </div>
+</header>
+
+<main id="contenido" class="pagina">
+    <div class="container">
+        <div class="pagina__cabecera">
+            <div>
+                <h1>Pendientes</h1>
+                <p class="pagina__sub">Ordenados por fecha límite: lo que más urge, arriba.</p>
+            </div>
+            <a class="btn btn--primario btn--compacto" href="#">Apuntar un pendiente</a>
+        </div>
+
+        <div class="filtro" role="group" aria-label="Ver lo de" style="margin-bottom: var(--space-md)">
+            <a href="#" aria-current="true">Todos</a>
+            <a href="#" data-color="coral"><span class="chip" data-color="coral">Lucía</span></a>
+            <a href="#" data-color="azul"><span class="chip" data-color="azul">Mario</span></a>
+        </div>
+
+        <ul class="resumen" aria-label="Resumen">
+            <li class="resumen--vencido"><a href="#vencidos"><strong>1</strong>vencido</a></li>
+            <li><a href="#semana"><strong>4</strong>esta semana</a></li>
+            <li><a href="#siguiente"><strong>1</strong>la semana que viene</a></li>
+            <li><a href="#adelante"><strong>2</strong>más adelante</a></li>
+        </ul>
+
+        <section class="tramo tramo--vencido" id="vencidos" aria-labelledby="t-vencidos">
+            <h2 id="t-vencidos">Vencidos</h2>
+            <div class="dia">
+                <div class="dia__fecha">
+                    <span class="dia__num">11</span>
+                    <span class="dia__semana">viernes</span>
+                    <span class="falta falta--vencido">hace 3 días</span>
+                </div>
+                <ul class="pendientes">
+                    <li><article class="pendiente pendiente--vencido" data-color="coral">
+                        <div class="pendiente__cabecera">
+                            <h3 class="pendiente__que">Devolver la autorización firmada</h3>
+                            <span class="quien"><span class="chip" data-color="coral">Lucía</span></span>
+                        </div>
+                        <p class="pendiente__tipo">Trámite · Para: Excursión a la granja</p>
+                        <div class="pendiente__acciones"><button class="btn btn--compacto">Hecho</button><a href="#">Editar</a></div>
+                    </article></li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="tramo" id="semana" aria-labelledby="t-semana">
+            <h2 id="t-semana">Esta semana <small>del 14 al 20 de diciembre</small></h2>
+            <div class="dia">
+                <div class="dia__fecha">
+                    <span class="dia__num">15</span>
+                    <span class="dia__semana">martes</span>
+                    <span class="falta falta--pronto">mañana</span>
+                </div>
+                <ul class="pendientes">
+                    <li><article class="pendiente" data-color="azul">
+                        <div class="pendiente__cabecera">
+                            <h3 class="pendiente__que">Llevar 5 € para el mercadillo</h3>
+                            <span class="quien"><span class="chip" data-color="azul">Mario</span></span>
+                        </div>
+                        <p class="pendiente__tipo">Pago</p>
+                        <div class="pendiente__acciones"><button class="btn btn--compacto">Hecho</button><a href="#">Editar</a></div>
+                    </article></li>
+                </ul>
+            </div>
+            <div class="dia">
+                <div class="dia__fecha">
+                    <span class="dia__num">17</span>
+                    <span class="dia__semana">jueves</span>
+                    <span class="falta">en 3 días</span>
+                </div>
+                <ul class="pendientes">
+                    <li><article class="pendiente" data-color="coral">
+                        <div class="pendiente__cabecera">
+                            <h3 class="pendiente__que">Disfraz de pastor</h3>
+                            <span class="quien"><span class="chip" data-color="coral">Lucía</span></span>
+                        </div>
+                        <p class="pendiente__tipo">Disfraz · Para: Actuación de Navidad</p>
+                        <div class="material">
+                            <p class="material__avance">1 de 3 comprados</p>
+                        </div>
+                        <div class="pendiente__acciones"><button class="btn btn--compacto">Hecho</button><a href="#">Editar</a></div>
+                    </article></li>
+                    <li><article class="pendiente" data-color="azul">
+                        <div class="pendiente__cabecera">
+                            <h3 class="pendiente__que">Cartulina y pegamento</h3>
+                            <span class="quien"><span class="chip" data-color="azul">Mario</span></span>
+                        </div>
+                        <p class="pendiente__tipo">Material</p>
+                        <div class="pendiente__acciones"><button class="btn btn--compacto">Hecho</button><a href="#">Editar</a></div>
+                    </article></li>
+                </ul>
+            </div>
+            <div class="dia">
+                <div class="dia__fecha">
+                    <span class="dia__num">18</span>
+                    <span class="dia__semana">viernes</span>
+                    <span class="falta">en 4 días</span>
+                </div>
+                <ul class="pendientes">
+                    <li><article class="pendiente" data-color="azul">
+                        <div class="pendiente__cabecera">
+                            <h3 class="pendiente__que">Trabajo de los planetas</h3>
+                            <span class="quien"><span class="chip" data-color="azul">Mario</span></span>
+                        </div>
+                        <p class="pendiente__tipo">Trabajo</p>
+                        <div class="pendiente__acciones"><button class="btn btn--compacto">Hecho</button><a href="#">Editar</a></div>
+                    </article></li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="tramo" id="siguiente" aria-labelledby="t-siguiente">
+            <h2 id="t-siguiente">La semana que viene <small>del 21 al 27 de diciembre</small></h2>
+            <div class="dia">
+                <div class="dia__fecha">
+                    <span class="dia__num">21</span>
+                    <span class="dia__semana">lunes</span>
+                    <span class="falta">en 7 días</span>
+                </div>
+                <ul class="pendientes">
+                    <li><article class="pendiente" data-hijo="familia">
+                        <div class="pendiente__cabecera">
+                            <h3 class="pendiente__que">Pagar el comedor de enero</h3>
+                            <span class="quien"><span class="chip">Familia</span></span>
+                        </div>
+                        <p class="pendiente__tipo">Pago</p>
+                        <div class="pendiente__acciones"><button class="btn btn--compacto">Hecho</button><a href="#">Editar</a></div>
+                    </article></li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="tramo" id="adelante" aria-labelledby="t-adelante">
+            <h2 id="t-adelante">Más adelante</h2>
+            <div class="dia">
+                <div class="dia__fecha">
+                    <span class="dia__semana">Enero</span>
+                </div>
+                <ul class="mes">
+                    <li><article class="pendiente" data-color="coral">
+                        <span class="dia__num">8</span>
+                        <div>
+                            <h3 class="pendiente__que">Inscripción en natación</h3>
+                            <p class="pendiente__tipo">Trámite · <span class="chip" data-color="coral">Lucía</span> · en 25 días</p>
+                        </div>
+                    </article></li>
+                    <li><article class="pendiente" data-color="azul">
+                        <span class="dia__num">15</span>
+                        <div>
+                            <h3 class="pendiente__que">Libro de lectura del trimestre</h3>
+                            <p class="pendiente__tipo">Material · <span class="chip" data-color="azul">Mario</span> · en 32 días</p>
+                        </div>
+                    </article></li>
+                </ul>
+            </div>
+        </section>
+
+        <details class="hechos" style="margin-top: var(--space-xl)">
+            <summary>Hechos (6)</summary>
+        </details>
+    </div>
+</main>
+</body>
+</html>

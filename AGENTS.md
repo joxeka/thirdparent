@@ -91,7 +91,14 @@ para quien trabaje sin él.
 | --- | --- |
 | `home` | `portada` |
 | `common.config` | `acceso` |
-| `cuentas`, `familia` | `cuentas` |
+| `cuentas` | `cuentas` |
+| `hijos` | `hijos` |
+| `agenda` | `agenda` |
+| `pendientes` | `pendientes` |
+| `familia` | `panel-familia`, `agenda` (vista por días en el inicio, `/familia`) |
+| `common.web` | `acceso` (datos de cada familia) |
+| `correo` | `correo-del-cole` |
+| `comedor` | `comedor` |
 
 ## Procedimiento de edición
 

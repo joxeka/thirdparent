@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/publico}">
+<head>
+    <title>Ajustes de la familia</title>
+    <link rel="stylesheet" th:href="@{/css/familia.css}">
+</head>
+<body>
+<main id="contenido" layout:fragment="contenido" class="pagina">
+    <div class="container pagina--estrecha">
+        <h1>Ajustes de la familia</h1>
+
+        <p class="aviso aviso--ok" role="status" th:if="${hecho}" th:text="${hecho}">Guardado.</p>
+
+        <section class="ajustes__reglas" aria-labelledby="reglas-titulo">
+            <h2 id="reglas-titulo">De quién son los correos de cada remitente</h2>
+            <p class="campo__ayuda">Lo que llega de estos remitentes se apunta para quien dice la regla. Se añaden desde el historial del correo.</p>
+            <p class="vacio" th:if="${#lists.isEmpty(reglas)}">Todavía no hay ninguna.</p>
+            <ul class="reglas" th:unless="${#lists.isEmpty(reglas)}">
+                <li class="regla" th:each="r : ${reglas}">
+                    <span class="regla__remitente" th:text="${r.remitente}">profe.mario@cole.es</span>
+                    <span class="quien">
+                        <span class="chip" data-hijo="familia" th:if="${r.paraTodos}">Toda la familia</span>
+                        <span class="chip" th:each="h : ${r.hijos}" th:attr="data-color=${h.color}" th:text="${h.nombre}">Mario</span>
+                    </span>
+                    <form class="accion" th:action="@{/correo/reglas/{id}/borrar(id=${r.id})}" method="post">
+                        <button type="submit" class="btn btn--compacto" th:attr="aria-label='Borrar la regla de ' + ${r.remitente}">Borrar</button>
+                    </form>
+                </li>
+            </ul>
+        </section>
+
+        <p class="ajustes__volver"><a th:href="@{/familia}">Volver al inicio</a></p>
+    </div>
+</main>
+</body>
+</html>

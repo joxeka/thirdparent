@@ -16,7 +16,12 @@
 <header class="barra">
     <div class="container barra__fila">
         <a class="marca" th:href="@{/}" aria-label="ThirdParent, inicio">Third<span>Parent</span></a>
-        <nav class="barra__nav" aria-label="Principal">
+        <nav class="barra__nav barra__nav--app" aria-label="Principal" sec:authorize="isAuthenticated()">
+            <a th:href="@{/familia}" th:attr="aria-current=${ruta == '/familia' or #strings.startsWith(ruta ?: '', '/agenda') or #strings.startsWith(ruta ?: '', '/pendientes')} ? 'page'">Inicio</a>
+            <a th:href="@{/hijos}" th:attr="aria-current=${#strings.startsWith(ruta ?: '', '/hijos')} ? 'page'">Hijos</a>
+            <a th:href="@{/correo}" th:attr="aria-current=${#strings.startsWith(ruta ?: '', '/correo')} ? 'page'">Correo</a>
+        </nav>
+        <nav class="barra__nav" aria-label="Principal" sec:authorize="!isAuthenticated()">
             <a href="/#etapas">Por etapas</a>
             <a href="/#salud">Salud</a>
             <a href="/#privacidad">Privacidad</a>
@@ -27,7 +32,6 @@
             <a class="btn btn--primario btn--compacto" th:href="@{/registro}">Crear mi familia</a>
         </div>
         <div class="barra__cuenta" sec:authorize="isAuthenticated()">
-            <a class="barra__entrar" th:href="@{/familia}">Mi familia</a>
             <form th:action="@{/logout}" method="post">
                 <button class="btn btn--compacto" type="submit">Salir</button>
             </form>

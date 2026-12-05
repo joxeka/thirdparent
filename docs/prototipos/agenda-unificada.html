@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Prototipo · Agenda y pendientes juntos · ThirdParent</title>
+    <meta name="description" content="Prototipo estático de una sola vista con la agenda y los pendientes, con datos de ejemplo.">
+    <link href="https://api.fontshare.com/v2/css?f[]=chillax@500,600&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../src/main/resources/static/css/publico.css">
+    <link rel="stylesheet" href="../../src/main/resources/static/css/familia.css">
+    <style>
+        /* Solo lo nuevo de la propuesta; lo demás es el CSS real de la app. */
+        .vistas { display: inline-flex; padding: 4px; gap: 4px; border-radius: var(--radius-pill); background: var(--color-paper-2); }
+        .vistas a { padding: var(--space-2xs) var(--space-md); border-radius: var(--radius-pill); font-weight: 600; text-decoration: none; color: var(--color-ink-2); }
+        .vistas a[aria-current="page"] { background: var(--color-card); color: var(--color-ink); box-shadow: 0 1px 0 var(--color-rule); }
+        .vistas a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+        .filtros { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-sm) var(--space-lg); margin-bottom: var(--space-md); }
+
+        /* Carriles: lo que pasa y lo que hay que preparar */
+        .carriles { display: grid; grid-template-columns: 7.5rem minmax(0, 1.1fr) minmax(0, 1fr); gap: var(--space-md); padding-bottom: var(--space-xs); position: sticky; top: 0; z-index: 1; background: var(--color-paper); }
+        .carriles span { font-size: var(--text-sm); font-weight: 600; color: var(--color-ink-2); }
+        .carriles span:first-child { visibility: hidden; }
+        .dia-u { display: grid; grid-template-columns: 7.5rem minmax(0, 1.1fr) minmax(0, 1fr); gap: var(--space-md); padding-block: var(--space-md); border-top: 1px dashed var(--color-rule); }
+        .carril { display: grid; gap: var(--space-xs); align-content: start; list-style: none; margin: 0; padding: 0; }
+        .carril__nombre { display: none; }
+
+        /* Lo que pasa: una tarjeta sólida con la hora delante */
+        .evento { display: grid; grid-template-columns: 6rem minmax(0, 1fr); gap: 0 var(--space-sm); padding: var(--space-sm) var(--space-md) var(--space-sm) var(--space-sm); border-radius: 14px; background: var(--color-card); box-shadow: inset 4px 0 0 var(--c, var(--color-ink-2)), 0 1px 0 var(--color-rule), inset 0 0 0 1px var(--color-rule); }
+        .evento__hora { font-weight: 600; font-variant-numeric: tabular-nums; font-size: var(--text-md); padding-left: var(--space-xs); }
+        .evento__hora small { display: block; font-size: var(--text-xs); color: var(--color-muted); font-weight: 500; }
+        .evento__que { margin: 0; font-size: var(--text-md); font-weight: 600; line-height: 1.25; }
+        .evento__tipo { margin: 0; font-size: var(--text-sm); color: var(--color-ink-2); }
+        .evento__preparar { margin: var(--space-2xs) 0 0; font-size: var(--text-sm); font-weight: 600; }
+        .evento__preparar--vencido { color: var(--color-error); }
+        .evento .quien { margin-top: var(--space-2xs); }
+
+        /* Lo que hay que preparar: una nota con casilla para marcarla hecha */
+        .tarea { display: grid; grid-template-columns: 2rem minmax(0, 1fr); gap: 0 var(--space-sm); padding: var(--space-sm) var(--space-md) var(--space-sm) var(--space-sm); border-radius: 14px; background: var(--grain), var(--fibre), color-mix(in oklab, var(--c, var(--color-ink-2)) 10%, var(--color-paper)); box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--c, var(--color-ink-2)) 45%, transparent); border: 0; outline: 1.5px dashed color-mix(in oklab, var(--c, var(--color-ink-2)) 55%, transparent); outline-offset: -1.5px; }
+        .tarea__hecho { width: 26px; height: 26px; margin-top: 2px; border-radius: 50%; border: 2px solid var(--color-ink-2); background: var(--color-card); cursor: pointer; }
+        .tarea__hecho:hover { background: color-mix(in oklab, var(--color-mint-deep) 25%, var(--color-card)); }
+        .tarea__hecho:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+        .tarea__que { margin: 0; font-size: var(--text-md); font-weight: 600; line-height: 1.25; }
+        .tarea__tipo { margin: 0; font-size: var(--text-sm); color: var(--color-ink-2); }
+        .tarea__para { margin: var(--space-3xs) 0 0; font-size: var(--text-sm); color: var(--color-ink-2); }
+        .tarea .quien { margin-top: var(--space-2xs); }
+        .tarea--vencida { outline-color: var(--color-error); box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--color-error) 40%, transparent); }
+        .avance { display: flex; align-items: center; gap: var(--space-xs); margin-top: var(--space-2xs); font-size: var(--text-sm); font-weight: 600; color: var(--color-ink-2); }
+        .avance__barra { flex: 1; max-width: 8rem; height: 6px; border-radius: 3px; background: color-mix(in oklab, var(--color-ink) 12%, transparent); overflow: hidden; }
+        .avance__barra span { display: block; height: 100%; background: var(--color-mint-deep); }
+
+        /* Más adelante: filas compactas, con la misma marca de cada clase */
+        .filas-u { display: grid; gap: var(--space-xs); list-style: none; margin: 0; padding: 0; grid-column: 2 / -1; }
+        .fila-u { display: grid; grid-template-columns: 3rem minmax(0, 1fr) auto; align-items: center; gap: var(--space-sm); padding: var(--space-xs) var(--space-sm); border-radius: 12px; background: var(--color-card); box-shadow: inset 4px 0 0 var(--c, var(--color-ink-2)), inset 0 0 0 1px var(--color-rule); }
+        .fila-u--tarea { background: color-mix(in oklab, var(--c, var(--color-ink-2)) 8%, var(--color-paper)); box-shadow: none; outline: 1.5px dashed color-mix(in oklab, var(--c, var(--color-ink-2)) 55%, transparent); outline-offset: -1.5px; }
+        .fila-u__dia { font-size: var(--text-xl); font-weight: 600; text-align: center; }
+        .fila-u__que { font-weight: 600; }
+        .fila-u__detalle { display: block; font-size: var(--text-sm); font-weight: 500; color: var(--color-ink-2); }
+
+        .leyenda { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-lg); margin: 0 0 var(--space-lg); padding: 0; list-style: none; font-size: var(--text-sm); color: var(--color-ink-2); }
+        .leyenda li { display: inline-flex; align-items: center; gap: var(--space-xs); }
+        .muestra { width: 28px; height: 18px; border-radius: 5px; }
+        .muestra--evento { background: var(--color-card); box-shadow: inset 4px 0 0 var(--color-ink-2), inset 0 0 0 1px var(--color-rule); }
+        .muestra--tarea { background: var(--color-paper-2); outline: 1.5px dashed var(--color-ink-2); outline-offset: -1.5px; }
+
+        @media (max-width: 48rem) {
+            .carriles { display: none; }
+            .dia-u { grid-template-columns: 1fr; gap: var(--space-xs); }
+            .dia-u .fecha-grupo__fecha { position: static; grid-auto-flow: column; justify-content: start; align-items: baseline; gap: var(--space-xs); }
+            .dia-u .fecha-grupo__num { font-size: var(--text-xl); }
+            .dia-u .falta { margin-top: 0; }
+            .carril__nombre { display: block; font-size: var(--text-xs); font-weight: 600; color: var(--color-muted); margin-top: var(--space-2xs); }
+            .carril:empty { display: none; }
+            .filas-u { grid-column: 1; }
+        }
+    </style>
+</head>
+<body>
+<!-- Prototipo con datos inventados (hoy es lunes 14 de diciembre): no es la app. Sirve para decidir el diseño. -->
+<header class="barra">
+    <div class="container barra__fila">
+        <a class="marca" href="#">Third<span>Parent</span></a>
+        <nav class="barra__nav" aria-label="Principal">
+            <a href="#">Inicio</a>
+            <a href="#" aria-current="page">Agenda</a>
+            <a href="#">Hijos</a>
+            <a href="#">Correo</a>
+        </nav>
+    </div>
+</header>
+
+<main id="contenido" class="pagina">
+    <div class="container">
+        <div class="pagina__cabecera">
+            <div>
+                <h1>Agenda</h1>
+                <p class="pagina__sub">Lo que pasa y lo que hay que preparar, día a día.</p>
+            </div>
+            <div class="pasos">
+                <nav class="vistas" aria-label="Vista">
+                    <a href="#" aria-current="page">Por días</a>
+                    <a href="#">Semana</a>
+                </nav>
+                <a class="btn btn--compacto" href="#">Apuntar una cita</a>
+                <a class="btn btn--primario btn--compacto" href="#">Apuntar algo que preparar</a>
+            </div>
+        </div>
+
+        <div class="filtros">
+            <div class="filtro" role="group" aria-label="Ver lo de">
+                <a href="#" aria-current="true">Todos</a>
+                <a href="#" data-color="coral"><span class="chip" data-color="coral">Lucía</span></a>
+                <a href="#" data-color="azul"><span class="chip" data-color="azul">Mario</span></a>
+            </div>
+            <nav class="vistas" aria-label="Qué ver">
+                <a href="#" aria-current="page">Todo</a>
+                <a href="#">Lo que pasa</a>
+                <a href="#">Lo que preparar</a>
+            </nav>
+        </div>
+
+        <ul class="leyenda" aria-label="Cómo leerlo">
+            <li><span class="muestra muestra--evento" aria-hidden="true"></span>Lo que pasa: citas, cole, funciones, actividades</li>
+            <li><span class="muestra muestra--tarea" aria-hidden="true"></span>Lo que hay que preparar: comprar, llevar, pagar, entregar</li>
+        </ul>
+
+        <ul class="resumen" aria-label="Resumen">
+            <li class="resumen--vencido"><a href="#vencidos"><strong>1</strong>sin preparar a tiempo</a></li>
+            <li><a href="#hoy"><strong>3</strong>hoy</a></li>
+            <li><a href="#semana"><strong>7</strong>esta semana</a></li>
+            <li><a href="#siguiente"><strong>2</strong>la semana que viene</a></li>
+            <li><a href="#adelante"><strong>3</strong>más adelante</a></li>
+        </ul>
+
+        <div class="carriles" aria-hidden="true"><span>Día</span><span>Lo que pasa</span><span>Lo que hay que preparar</span></div>
+
+        <section class="tramo tramo--vencidos" id="vencidos" aria-labelledby="t-vencidos">
+            <h2 id="t-vencidos">Sin preparar a tiempo</h2>
+            <div class="dia-u">
+                <p class="fecha-grupo__fecha"><span class="fecha-grupo__num">11</span><span class="fecha-grupo__nombre">Viernes</span><span class="falta falta--vencido">hace 3 días</span></p>
+                <ul class="carril"></ul>
+                <ul class="carril">
+                    <li class="carril__nombre">Preparar</li>
+                    <li><article class="tarea tarea--vencida" data-color="coral">
+                        <button class="tarea__hecho" type="button" aria-label="Marcar hecho: Devolver la autorización firmada"></button>
+                        <div>
+                            <p class="tarea__que">Devolver la autorización firmada</p>
+                            <p class="tarea__tipo">Trámite</p>
+                            <p class="tarea__para">Para: Excursión a la granja, el miércoles</p>
+                            <span class="quien"><span class="chip" data-color="coral">Lucía</span></span>
+                        </div>
+                    </article></li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="tramo" id="hoy" aria-labelledby="t-hoy">
+            <h2 id="t-hoy">Hoy</h2>
+            <div class="dia-u">
+                <p class="fecha-grupo__fecha"><span class="fecha-grupo__num">14</span><span class="fecha-grupo__nombre">Lunes</span><span class="falta falta--hoy">hoy</span></p>
+                <ul class="carril">
+                    <li><article class="evento" data-color="azul">
+                        <p class="evento__hora">17:30<small>a 18:30</small></p>
+                        <div>
+                            <p class="evento__que">Natación</p>
+                            <p class="evento__tipo">Extraescolar, cada semana</p>
+                            <span class="quien"><span class="chip" data-color="azul">Mario</span></span>
+                        </div>
+                    </article></li>
+                    <li><article class="evento" data-color="coral">
+                        <p class="evento__hora">18:00</p>
+                        <div>
+                            <p class="evento__que">Pediatra: revisión de los 6 años</p>
+                            <p class="evento__tipo">Médico</p>
+                            <span class="quien"><span class="chip" data-color="coral">Lucía</span></span>
+                        </div>
+                    </article></li>
+                </ul>
+                <ul class="carril">
+                    <li class="carril__nombre">Preparar</li>
+                    <li><article class="tarea">
+                        <button class="tarea__hecho" type="button" aria-label="Marcar hecho: Pagar el comedor"></button>
+                        <div>
+                            <p class="tarea__que">Pagar el comedor</p>
+                            <p class="tarea__tipo">Pago, 65 €</p>
+                            <span class="quien"><span class="chip">Familia</span></span>
+                        </div>
+                    </article></li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="tramo" id="semana" aria-labelledby="t-semana">
+            <h2 id="t-semana">Esta semana <small>del 15 al 20 de diciembre</small></h2>
+            <div class="dia-u">
+                <p class="fecha-grupo__fecha"><span class="fecha-grupo__num">15</span><span class="fecha-grupo__nombre">Martes</span><span class="falta falta--pronto">mañana</span></p>
+                <ul class="carril">
+                    <li><article class="evento">
+                        <p class="evento__hora">Todo el día</p>
+                        <div>
+                            <p class="evento__que">Mercadillo solidario</p>
+                            <p class="evento__tipo">Cole</p>
+                            <p class="evento__preparar">1 cosa que preparar</p>
+                            <span class="quien"><span class="chip">Familia</span></span>
+                        </div>
+                    </article></li>
+                </ul>
+                <ul class="carril">
+                    <li class="carril__nombre">Preparar</li>
+                    <li><article class="tarea" data-color="azul">
+                        <button class="tarea__hecho" type="button" aria-label="Marcar hecho: Llevar 5 € para el mercadillo"></button>
+                        <div>
+                            <p class="tarea__que">Llevar 5 € para el mercadillo</p>
+                            <p class="tarea__tipo">Pago</p>
+                            <p class="tarea__para">Para: Mercadillo solidario</p>
+                            <span class="quien"><span class="chip" data-color="azul">Mario</span></span>
+                        </div>
+                    </article></li>
+                </ul>
+            </div>
+            <div class="dia-u">
+                <p class="fecha-grupo__fecha"><span class="fecha-grupo__num">16</span><span class="fecha-grupo__nombre">Miércoles</span><span class="falta falta--pronto">en 2 días</span></p>
+                <ul class="carril">
+                    <li><article class="evento" data-color="coral">
+                        <p class="evento__hora">9:00<small>a 16:30</small></p>
+                        <div>
+                            <p class="evento__que">Excursión a la granja</p>
+                            <p class="evento__tipo">Cole</p>
+                            <p class="evento__preparar evento__preparar--vencido">1 cosa sin preparar</p>
+                            <span class="quien"><span class="chip" data-color="coral">Lucía</span></span>
+                        </div>
+                    </article></li>
+                </ul>
+                <ul class="carril"></ul>
+            </div>
+            <div class="dia-u">
+                <p class="fecha-grupo__fecha"><span class="fecha-grupo__num">17</span><span class="fecha-grupo__nombre">Jueves</span><span class="falta">en 3 días</span></p>
+                <ul class="carril"></ul>
+                <ul class="carril">
+                    <li class="carril__nombre">Preparar</li>
+                    <li><article class="tarea" data-color="coral">
+                        <button class="tarea__hecho" type="button" aria-label="Marcar hecho: Disfraz de pastor"></button>
+                        <div>
+                            <p class="tarea__que">Disfraz de pastor</p>
+                            <p class="tarea__tipo">Disfraz</p>
+                            <p class="tarea__para">Para: Actuación de Navidad, el viernes</p>
+                            <p class="avance"><span>1 de 3 comprados</span><span class="avance__barra"><span style="width: 33%"></span></span></p>
+                            <span class="quien"><span class="chip" data-color="coral">Lucía</span></span>
+                        </div>
+                    </article></li>
+                    <li><article class="tarea" data-color="azul">
+                        <button class="tarea__hecho" type="button" aria-label="Marcar hecho: Cartulina y pegamento"></button>
+                        <div>
+                            <p class="tarea__que">Cartulina y pegamento</p>
+                            <p class="tarea__tipo">Material</p>
+                            <span class="quien"><span class="chip" data-color="azul">Mario</span></span>
+                        </div>
+                    </article></li>
+                </ul>
+            </div>
+            <div class="dia-u">
+                <p class="fecha-grupo__fecha"><span class="fecha-grupo__num">18</span><span class="fecha-grupo__nombre">Viernes</span><span class="falta">en 4 días</span></p>
+                <ul class="carril">
+                    <li><article class="evento" data-color="coral">
+                        <p class="evento__hora">16:00</p>
+                        <div>
+                            <p class="evento__que">Actuación de Navidad</p>
+                            <p class="evento__tipo">Cole, función</p>
+                            <p class="evento__preparar">1 cosa que preparar, para el jueves</p>
+                            <span class="quien"><span class="chip" data-color="coral">Lucía</span></span>
+                        </div>
+                    </article></li>
+                </ul>
+                <ul class="carril">
+                    <li class="carril__nombre">Preparar</li>
+                    <li><article class="tarea" data-color="azul">
+                        <button class="tarea__hecho" type="button" aria-label="Marcar hecho: Trabajo de los planetas"></button>
+                        <div>
+                            <p class="tarea__que">Trabajo de los planetas</p>
+                            <p class="tarea__tipo">Trabajo para entregar</p>
+                            <span class="quien"><span class="chip" data-color="azul">Mario</span></span>
+                        </div>
+                    </article></li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="tramo" id="siguiente" aria-labelledby="t-siguiente">
+            <h2 id="t-siguiente">La semana que viene <small>del 21 al 27 de diciembre</small></h2>
+            <div class="dia-u">
+                <p class="fecha-grupo__fecha"><span class="fecha-grupo__num">21</span><span class="fecha-grupo__nombre">Lunes</span><span class="falta">en 7 días</span></p>
+                <ul class="carril"></ul>
+                <ul class="carril">
+                    <li class="carril__nombre">Preparar</li>
+                    <li><article class="tarea">
+                        <button class="tarea__hecho" type="button" aria-label="Marcar hecho: Pagar el comedor de enero"></button>
+                        <div>
+                            <p class="tarea__que">Pagar el comedor de enero</p>
+                            <p class="tarea__tipo">Pago</p>
+                            <span class="quien"><span class="chip">Familia</span></span>
+                        </div>
+                    </article></li>
+                </ul>
+            </div>
+            <div class="dia-u">
+                <p class="fecha-grupo__fecha"><span class="fecha-grupo__num">22</span><span class="fecha-grupo__nombre">Martes</span><span class="falta">en 8 días</span></p>
+                <ul class="carril">
+                    <li><article class="evento">
+                        <p class="evento__hora">Todo el día</p>
+                        <div>
+                            <p class="evento__que">Último día de cole</p>
+                            <p class="evento__tipo">Cole</p>
+                            <span class="quien"><span class="chip">Familia</span></span>
+                        </div>
+                    </article></li>
+                </ul>
+                <ul class="carril"></ul>
+            </div>
+        </section>
+
+        <section class="tramo" id="adelante" aria-labelledby="t-adelante">
+            <h2 id="t-adelante">Más adelante</h2>
+            <div class="dia-u">
+                <p class="fecha-grupo__fecha"><span class="fecha-grupo__nombre">Enero de 2027</span></p>
+                <ul class="filas-u">
+                    <li><a class="fila-u" href="#" data-color="coral"><span class="fila-u__dia">8</span><span class="fila-u__que">Vacuna de los 6 años<span class="fila-u__detalle">Médico, 10:15, en 25 días</span></span><span class="chip" data-color="coral">Lucía</span></a></li>
+                    <li><a class="fila-u fila-u--tarea" href="#" data-color="coral"><span class="fila-u__dia">8</span><span class="fila-u__que">Inscripción en natación<span class="fila-u__detalle">Trámite que preparar, en 25 días</span></span><span class="chip" data-color="coral">Lucía</span></a></li>
+                    <li><a class="fila-u fila-u--tarea" href="#" data-color="azul"><span class="fila-u__dia">15</span><span class="fila-u__que">Libro de lectura del trimestre<span class="fila-u__detalle">Material que comprar, en 32 días</span></span><span class="chip" data-color="azul">Mario</span></a></li>
+                </ul>
+            </div>
+        </section>
+
+        <details class="hechos" style="margin-top: var(--space-xl)">
+            <summary>Hechos (6)</summary>
+        </details>
+    </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- De quién es una cosa: el nombre y el color de cada hijo, o «Familia» si es de todos. -->
+<th:block th:fragment="chips(hijos)">
+    <span class="chip" data-hijo="familia" th:if="${#lists.isEmpty(hijos)}">Familia</span>
+    <span class="chip" th:each="h : ${hijos}" th:attr="data-color=${h.color}" th:text="${h.nombre}">Lucía</span>
+</th:block>
+
+<!-- Botón que envía un POST con CSRF y vuelve a la página indicada. -->
+<form th:fragment="accion(url, texto, volver, clase, pulsado)" class="accion" th:action="@{${url}}" method="post">
+    <input type="hidden" name="volver" th:value="${volver}">
+    <button type="submit" th:class="${clase}" th:attr="aria-pressed=${pulsado}" th:text="${texto}">Hecho</button>
+</form>
+</body>
+</html>

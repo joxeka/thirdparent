@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Un pendiente con su fecha límite, de quién es, su material y sus acciones. -->
+<article th:fragment="tarjeta(p, volver)" class="pendiente" th:classappend="${p.vencido} ? 'pendiente--vencido'"
+         th:attr="data-color=${p.hijos.isEmpty() ? null : p.hijos[0].color}, data-hijo=${p.hijos.isEmpty() ? 'familia' : null}">
+    <div class="pendiente__cabecera">
+        <h3 class="pendiente__que" th:text="${p.titulo}">Comprar disfraz de pastor</h3>
+        <span class="quien"><th:block th:replace="~{fragmentos/familia :: chips(${p.hijos})}"></th:block></span>
+    </div>
+    <p class="pendiente__cuando">
+        <span class="sello" th:if="${p.vencido}">Vencido</span>
+        <th:block th:unless="${sinFecha == true}"><span th:text="${p.tipo.etiqueta} + ', antes del '">Disfraz, antes del </span><mark th:text="${#temporals.format(p.fechaLimite, 'EEEE d')}">viernes 18</mark></th:block>
+        <span th:if="${sinFecha == true}" th:text="${p.tipo.etiqueta}">Disfraz</span>
+        <span class="pendiente__para" th:if="${p.agendaTitulo != null}" th:text="'Para: ' + ${p.agendaTitulo}">Para: Actuación de Navidad</span>
+    </p>
+    <div class="material" th:if="${p.tieneMaterial()}">
+        <p class="material__avance" th:text="${p.comprados()} + ' de ' + ${#lists.size(p.materiales)} + ' comprados'">2 de 3 comprados</p>
+        <ul class="material__lista">
+            <li th:each="m : ${p.materiales}">
+                <form th:replace="~{fragmentos/familia :: accion(${'/pendientes/' + p.id + '/material/' + m.posicion}, ${m.texto}, ${volver}, 'material__elemento', ${m.comprado})}"></form>
+            </li>
+        </ul>
+    </div>
+    <div class="pendiente__acciones">
+        <form th:replace="~{fragmentos/familia :: accion(${'/pendientes/' + p.id + '/hecho'}, ${p.hecho} ? 'Deshacer' : 'Hecho', ${volver}, 'btn btn--compacto', null)}"></form>
+        <form th:replace="~{fragmentos/familia :: accion(${'/pendientes/' + p.id + '/importante'}, ${p.importante} ? 'Importante' : 'Marcar importante', ${volver}, 'marca-importante', ${p.importante})}"></form>
+        <a th:href="@{/pendientes/{id}/editar(id=${p.id})}">Editar<span class="visually-hidden" th:text="' ' + ${p.titulo}"></span></a>
+    </div>
+</article>
+</body>
+</html>
