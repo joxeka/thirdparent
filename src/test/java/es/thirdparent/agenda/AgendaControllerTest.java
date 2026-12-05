@@ -1,0 +1,125 @@
+package es.thirdparent.agenda;
+
+import static es.thirdparent.common.web.SesionDePrueba.FAMILIA;
+import static es.thirdparent.common.web.SesionDePrueba.sesion;
+import static org.hamcrest.Matchers.containsString;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.List;
+import java.util.Optional;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+
+import es.thirdparent.agenda.controller.AgendaController;
+import es.thirdparent.agenda.dto.AgendaForm;
+import es.thirdparent.agenda.dto.Ocurrencia;
+import es.thirdparent.agenda.model.TipoAgenda;
+import es.thirdparent.agenda.service.AgendaService;
+import es.thirdparent.common.config.SeguridadConfig;
+import es.thirdparent.common.web.SesionDePrueba;
+import es.thirdparent.correo.dto.OrigenCorreo;
+import es.thirdparent.correo.service.CorreoService;
+import es.thirdparent.hijos.dto.HijoVista;
+import es.thirdparent.hijos.service.HijosService;
+
+/**
+ * Spec agenda, «Cita con hora», «Hora de fin anterior» y «Apuntar más allá». Spec
+ * correo-del-cole, «Apuntar otra cosa del correo».
+ */
+@WebMvcTest(AgendaController.class)
+@Import({SeguridadConfig.class, SesionDePrueba.class})
+class AgendaControllerTest {
+
+    private static final LocalDate LUNES = LocalDate.of(2026, 12, 14);
+    private static final HijoVista LUCIA = new HijoVista(5L, "Lucía", "coral");
+
+    @Autowired
+    private MockMvc mvc;
+
+    @MockitoBean
+    private AgendaService agendaService;
+
+    @MockitoBean
+    private HijosService hijosService;
+
+    @MockitoBean
+    private CorreoService correoService;
+
+    /** Spec agenda, «Cita con hora». */
+    @Test
+    void citaConHoraParaLucia() throws Exception {
+        mvc.perform(post("/agenda").with(sesion()).with(csrf())
+                        .param("titulo", "Pediatra: revisión de los 6 años").param("tipo", "MEDICO")
+                        .param("fecha", "2026-12-14").param("horaInicio", "17:00").param("hijos", "5"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/familia"));
+        verify(agendaService).crear(eq(FAMILIA), argThat(f -> f.getHoraInicio().equals(LocalTime.of(17, 0))
+                && f.getHijos().equals(List.of(5L)) && f.getTipo() == TipoAgenda.MEDICO));
+    }
+
+    /** Spec agenda, «Apuntar más allá»: lo apuntado fuera de los próximos días se ve desde su fecha. */
+    @Test
+    void apuntarMasAllaVuelveASusDias() throws Exception {
+        mvc.perform(post("/agenda").with(sesion()).with(csrf())
+                        .param("titulo", "Revisión del dentista").param("tipo", "MEDICO")
+                        .param("fecha", "2027-01-20").param("horaInicio", "10:00"))
+                .andExpect(redirectedUrl("/familia?desde=2027-01-20"));
+    }
+
+    /** Spec agenda, «Hora de fin anterior». */
+    @Test
+    void horaDeFinAnteriorVuelveAlFormulario() throws Exception {
+        mvc.perform(post("/agenda").with(sesion()).with(csrf())
+                        .param("titulo", "Tutoría").param("tipo", "COLE").param("fecha", "2026-12-17")
+                        .param("horaInicio", "18:00").param("horaFin", "17:00"))
+                .andExpect(status().isOk())
+                .andExpect(model().attributeHasFieldErrors("cosa", "horaFin"))
+                .andExpect(content().string(containsString("La hora de fin tiene que ser posterior a la de inicio.")));
+        verify(agendaService, never()).crear(any(), any());
+    }
+
+    /** Spec correo-del-cole, «Apuntar otra cosa del correo». */
+    @Test
+    void apuntarOtraCosaDelCorreo() throws Exception {
+        AgendaForm desdeCorreo = new AgendaForm();
+        desdeCorreo.setTitulo("Función de Navidad");
+        desdeCorreo.setTipo(TipoAgenda.COLE);
+        when(correoService.formularioAgenda(FAMILIA, 5L, null)).thenReturn(desdeCorreo);
+        when(correoService.origen(FAMILIA, 5L)).thenReturn(Optional.of(new OrigenCorreo("Función de Navidad", null)));
+
+        mvc.perform(get("/agenda/nueva").param("correo", "5").with(sesion()))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("value=\"Funci&oacute;n de Navidad\"")))
+                .andExpect(content().string(containsString("name=\"correo\" value=\"5\"")));
+
+        mvc.perform(post("/agenda").with(sesion())
+                        .param("titulo", "Función de Navidad").param("tipo", "COLE").param("fecha", "2026-12-18")
+                        .param("correo", "5"))
+                .andExpect(status().isForbidden());
+        mvc.perform(post("/agenda").with(sesion()).with(csrf())
+                        .param("titulo", "Función de Navidad").param("tipo", "COLE").param("fecha", "2026-12-18")
+                        .param("correo", "5"))
+                .andExpect(redirectedUrl("/correo"));
+        verify(agendaService).crear(eq(FAMILIA), argThat(f -> f.getTitulo().equals("Función de Navidad")), eq(5L));
+        verify(correoService).apuntadoDesdeRevision(FAMILIA, 5L, null, "Función de Navidad (18 de diciembre)");
+    }
+}

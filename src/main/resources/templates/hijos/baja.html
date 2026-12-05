@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/publico}">
+<head>
+    <title>Dar de baja a un hijo</title>
+    <link rel="stylesheet" th:href="@{/css/familia.css}">
+</head>
+<body>
+<main id="contenido" layout:fragment="contenido" class="pagina">
+    <div class="container pagina--estrecha">
+        <h1>¿Dar de baja a <span th:text="${nombreHijo}">Mario</span>?</h1>
+        <div class="hoja-form">
+            <p th:if="${seBorran == 0}">No hay nada apuntado solo para <span th:text="${nombreHijo}">Mario</span>.</p>
+            <p th:if="${seBorran == 1}">Se borrará también <strong>1 cosa</strong> apuntada solo para <span th:text="${nombreHijo}">Mario</span>.</p>
+            <p th:if="${seBorran > 1}">Se borrarán también <strong th:text="${seBorran} + ' cosas'">3 cosas</strong> apuntadas solo para <span th:text="${nombreHijo}">Mario</span>.</p>
+            <p>Lo que comparte con sus hermanos se queda para ellos. Esto no se puede deshacer.</p>
+            <form class="hoja-form__botones" th:action="@{/hijos/{id}/baja(id=${id})}" method="post">
+                <button class="btn btn--peligro" type="submit">Dar de baja</button>
+                <a th:href="@{/hijos}">Cancelar</a>
+            </form>
+        </div>
+    </div>
+</main>
+</body>
+</html>

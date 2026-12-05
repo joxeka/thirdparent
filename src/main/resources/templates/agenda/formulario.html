@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/publico}">
+<head>
+    <title th:text="${cosaId == null} ? 'Apuntar en la agenda' : 'Editar en la agenda'">Apuntar en la agenda</title>
+    <link rel="stylesheet" th:href="@{/css/familia.css}">
+</head>
+<body>
+<main id="contenido" layout:fragment="contenido" class="pagina">
+    <div class="container pagina--estrecha">
+        <h1 th:text="${cosaId == null} ? 'Apuntar en la agenda' : 'Editar en la agenda'">Apuntar en la agenda</h1>
+
+        <p class="origen-correo" th:if="${origen}" data-origen="correo"><span th:text="${desdeCorreo != null} ? 'Desde el correo' : 'Apuntado desde el correo'">Apuntado desde el correo</span> «<span th:text="${origen.asunto}">Excursión a la granja</span>».
+            <a th:if="${origen.enlace}" th:href="${origen.enlace}" rel="noopener" target="_blank">Ver en Gmail</a></p>
+
+        <form class="hoja-form" th:action="${cosaId == null} ? @{/agenda} : @{/agenda/{id}(id=${cosaId})}" th:object="${cosa}" method="post" novalidate>
+            <div class="campo" th:classappend="${#fields.hasErrors('titulo')} ? 'campo--error'">
+                <label for="titulo">Qué es</label>
+                <input id="titulo" type="text" th:field="*{titulo}" maxlength="100" required autocomplete="off"
+                       th:attr="aria-invalid=${#fields.hasErrors('titulo')}, aria-describedby=${#fields.hasErrors('titulo')} ? 'titulo-error'">
+                <p class="campo__error" id="titulo-error" th:if="${#fields.hasErrors('titulo')}" th:errors="*{titulo}">Error</p>
+            </div>
+
+            <div class="campo" th:classappend="${#fields.hasErrors('tipo')} ? 'campo--error'">
+                <label for="tipo">Tipo</label>
+                <select id="tipo" th:field="*{tipo}" required>
+                    <option value="">Elige uno</option>
+                    <option th:each="t : ${tipos}" th:value="${t}" th:text="${t.etiqueta}">Médico</option>
+                </select>
+                <p class="campo__error" th:if="${#fields.hasErrors('tipo')}" th:errors="*{tipo}">Error</p>
+            </div>
+
+            <div class="campos-fila">
+                <div class="campo" th:classappend="${#fields.hasErrors('fecha')} ? 'campo--error'">
+                    <label for="fecha">Fecha</label>
+                    <input id="fecha" type="date" th:field="*{fecha}" required>
+                    <p class="campo__error" th:if="${#fields.hasErrors('fecha')}" th:errors="*{fecha}">Error</p>
+                </div>
+                <div class="campo" th:classappend="${#fields.hasErrors('horaInicio')} ? 'campo--error'">
+                    <label for="horaInicio">Desde</label>
+                    <input id="horaInicio" type="time" th:field="*{horaInicio}" aria-describedby="hora-ayuda">
+                    <p class="campo__error" th:if="${#fields.hasErrors('horaInicio')}" th:errors="*{horaInicio}">Error</p>
+                </div>
+                <div class="campo" th:classappend="${#fields.hasErrors('horaFin')} ? 'campo--error'">
+                    <label for="horaFin">Hasta</label>
+                    <input id="horaFin" type="time" th:field="*{horaFin}"
+                           th:attr="aria-invalid=${#fields.hasErrors('horaFin')}, aria-describedby=${#fields.hasErrors('horaFin')} ? 'horafin-error'">
+                    <p class="campo__error" id="horafin-error" th:if="${#fields.hasErrors('horaFin')}" th:errors="*{horaFin}">Error</p>
+                </div>
+            </div>
+            <p class="campo__ayuda" id="hora-ayuda">Sin hora, cuenta como de todo el día.</p>
+
+            <fieldset class="campo">
+                <legend>Para quién</legend>
+                <p class="campo__ayuda" th:if="${#lists.isEmpty(hijos)}">Aún no has añadido hijos: será de toda la familia.</p>
+                <p class="campo__ayuda" th:unless="${#lists.isEmpty(hijos)}">Si no eliges a nadie, es de toda la familia.</p>
+                <div class="casillas">
+                    <label class="casilla" th:each="h : ${hijos}" th:attr="data-color=${h.color}">
+                        <input type="checkbox" th:field="*{hijos}" th:value="${h.id}">
+                        <span class="chip" th:text="${h.nombre}">Lucía</span>
+                    </label>
+                </div>
+            </fieldset>
+
+            <fieldset class="campo">
+                <legend>Repetición</legend>
+                <label class="casilla">
+                    <input type="checkbox" th:field="*{repite}">
+                    <span>Se repite cada semana</span>
+                </label>
+                <div class="casillas" th:classappend="${#fields.hasErrors('dias')} ? 'campo--error'" aria-label="Días de la semana" role="group">
+                    <label class="casilla casilla--dia" th:each="d : ${diasSemana}">
+                        <input type="checkbox" th:field="*{dias}" th:value="${d.key}">
+                        <span th:text="${#strings.capitalize(d.value)}">Lun</span>
+                    </label>
+                </div>
+                <p class="campo__error" th:if="${#fields.hasErrors('dias')}" th:errors="*{dias}">Error</p>
+                <div class="campo" th:classappend="${#fields.hasErrors('fechaFin')} ? 'campo--error'">
+                    <label for="fechaFin">Hasta el día (opcional)</label>
+                    <input id="fechaFin" type="date" th:field="*{fechaFin}">
+                    <p class="campo__error" th:if="${#fields.hasErrors('fechaFin')}" th:errors="*{fechaFin}">Error</p>
+                </div>
+            </fieldset>
+
+            <div class="campo" th:classappend="${#fields.hasErrors('notas')} ? 'campo--error'">
+                <label for="notas">Notas (opcional)</label>
+                <textarea id="notas" th:field="*{notas}" rows="3" maxlength="1000"></textarea>
+                <p class="campo__error" th:if="${#fields.hasErrors('notas')}" th:errors="*{notas}">Error</p>
+            </div>
+
+            <th:block th:if="${desdeCorreo != null}">
+                <input type="hidden" name="correo" th:value="${desdeCorreo}">
+                <input type="hidden" name="sugerencia" th:if="${sugerencia != null}" th:value="${sugerencia}">
+            </th:block>
+            <div class="hoja-form__botones">
+                <button class="btn btn--primario" type="submit" th:text="${cosaId == null} ? 'Apuntar' : 'Guardar'">Apuntar</button>
+                <a th:if="${desdeCorreo != null}" th:href="@{/correo}">Cancelar</a>
+                <a th:unless="${desdeCorreo != null}" th:href="@{/familia}">Cancelar</a>
+            </div>
+        </form>
+
+        <form class="borrar" th:if="${cosaId != null}" th:action="@{/agenda/{id}/borrar(id=${cosaId})}" method="post">
+            <button class="btn btn--compacto btn--peligro" type="submit">Borrar de la agenda</button>
+            <p class="campo__ayuda">Si se repite, se borra toda la serie. Sus pendientes se quedan, sin ligar.</p>
+        </form>
+    </div>
+</main>
+</body>
+</html>

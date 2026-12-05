@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/publico}">
+<head>
+    <title th:text="${pendienteId == null} ? 'Apuntar un pendiente' : 'Editar un pendiente'">Apuntar un pendiente</title>
+    <link rel="stylesheet" th:href="@{/css/familia.css}">
+</head>
+<body>
+<main id="contenido" layout:fragment="contenido" class="pagina">
+    <div class="container pagina--estrecha">
+        <h1 th:text="${pendienteId == null} ? 'Apuntar un pendiente' : 'Editar un pendiente'">Apuntar un pendiente</h1>
+
+        <p class="origen-correo" th:if="${origen}" data-origen="correo"><span th:text="${desdeCorreo != null} ? 'Desde el correo' : 'Apuntado desde el correo'">Apuntado desde el correo</span> «<span th:text="${origen.asunto}">Excursión a la granja</span>».
+            <a th:if="${origen.enlace}" th:href="${origen.enlace}" rel="noopener" target="_blank">Ver en Gmail</a></p>
+
+        <form class="hoja-form" th:action="${pendienteId == null} ? @{/pendientes} : @{/pendientes/{id}(id=${pendienteId})}" th:object="${pendiente}" method="post" novalidate>
+            <div class="campo" th:classappend="${#fields.hasErrors('titulo')} ? 'campo--error'">
+                <label for="titulo">Qué hay que hacer</label>
+                <input id="titulo" type="text" th:field="*{titulo}" maxlength="100" required autocomplete="off"
+                       th:attr="aria-invalid=${#fields.hasErrors('titulo')}, aria-describedby=${#fields.hasErrors('titulo')} ? 'titulo-error'">
+                <p class="campo__error" id="titulo-error" th:if="${#fields.hasErrors('titulo')}" th:errors="*{titulo}">Error</p>
+            </div>
+
+            <div class="campos-fila">
+                <div class="campo" th:classappend="${#fields.hasErrors('tipo')} ? 'campo--error'">
+                    <label for="tipo">Tipo</label>
+                    <select id="tipo" th:field="*{tipo}" required>
+                        <option value="">Elige uno</option>
+                        <option th:each="t : ${tipos}" th:value="${t}" th:text="${t.etiqueta}">Disfraz</option>
+                    </select>
+                    <p class="campo__error" th:if="${#fields.hasErrors('tipo')}" th:errors="*{tipo}">Error</p>
+                </div>
+                <div class="campo" th:classappend="${#fields.hasErrors('fechaLimite')} ? 'campo--error'">
+                    <label for="fechaLimite">Fecha límite</label>
+                    <input id="fechaLimite" type="date" th:field="*{fechaLimite}" required
+                           th:attr="aria-invalid=${#fields.hasErrors('fechaLimite')}, aria-describedby=${#fields.hasErrors('fechaLimite')} ? 'fecha-error'">
+                    <p class="campo__error" id="fecha-error" th:if="${#fields.hasErrors('fechaLimite')}" th:errors="*{fechaLimite}">Error</p>
+                </div>
+            </div>
+
+            <div class="campo" th:classappend="${#fields.hasErrors('agendaId')} ? 'campo--error'">
+                <label for="agendaId">Es para algo de la agenda (opcional)</label>
+                <select id="agendaId" th:field="*{agendaId}" aria-describedby="agenda-ayuda">
+                    <option value="">No</option>
+                    <option th:each="c : ${ligables}" th:value="${c.id}"
+                            th:text="${c.titulo} + ', ' + ${#temporals.format(c.fecha, 'd ''de'' MMMM')}">Actuación de Navidad, 18 de diciembre</option>
+                </select>
+                <p class="campo__ayuda" id="agenda-ayuda">Como el disfraz de una actuación. La fecha límite no puede ser posterior.</p>
+                <p class="campo__error" th:if="${#fields.hasErrors('agendaId')}" th:errors="*{agendaId}">Error</p>
+            </div>
+
+            <fieldset class="campo">
+                <legend>Para quién</legend>
+                <p class="campo__ayuda" th:if="${#lists.isEmpty(hijos)}">Aún no has añadido hijos: será de toda la familia.</p>
+                <p class="campo__ayuda" th:unless="${#lists.isEmpty(hijos)}">Si no eliges a nadie, es de toda la familia.</p>
+                <div class="casillas">
+                    <label class="casilla" th:each="h : ${hijos}" th:attr="data-color=${h.color}">
+                        <input type="checkbox" th:field="*{hijos}" th:value="${h.id}">
+                        <span class="chip" th:text="${h.nombre}">Lucía</span>
+                    </label>
+                </div>
+            </fieldset>
+
+            <div class="campo" th:classappend="${#fields.hasErrors('material')} ? 'campo--error'">
+                <label for="material">Material que comprar (opcional)</label>
+                <textarea id="material" th:field="*{material}" rows="4" aria-describedby="material-ayuda"></textarea>
+                <p class="campo__ayuda" id="material-ayuda">Una cosa por línea. Luego podrás marcarlas como compradas.</p>
+                <p class="campo__error" th:if="${#fields.hasErrors('material')}" th:errors="*{material}">Error</p>
+            </div>
+
+            <div class="campo" th:classappend="${#fields.hasErrors('notas')} ? 'campo--error'">
+                <label for="notas">Notas (opcional)</label>
+                <textarea id="notas" th:field="*{notas}" rows="3" maxlength="1000"></textarea>
+                <p class="campo__error" th:if="${#fields.hasErrors('notas')}" th:errors="*{notas}">Error</p>
+            </div>
+
+            <th:block th:if="${desdeCorreo != null}">
+                <input type="hidden" name="correo" th:value="${desdeCorreo}">
+                <input type="hidden" name="sugerencia" th:if="${sugerencia != null}" th:value="${sugerencia}">
+            </th:block>
+            <div class="hoja-form__botones">
+                <button class="btn btn--primario" type="submit" th:text="${pendienteId == null} ? 'Apuntar' : 'Guardar'">Apuntar</button>
+                <a th:if="${desdeCorreo != null}" th:href="@{/correo}">Cancelar</a>
+                <a th:unless="${desdeCorreo != null}" th:href="@{/familia}">Cancelar</a>
+            </div>
+        </form>
+
+        <form class="borrar" th:if="${pendienteId != null}" th:action="@{/pendientes/{id}/borrar(id=${pendienteId})}" method="post">
+            <button class="btn btn--compacto btn--peligro" type="submit">Borrar el pendiente</button>
+        </form>
+    </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/publico}">
+<head>
+    <title>Tus hijos</title>
+    <link rel="stylesheet" th:href="@{/css/familia.css}">
+</head>
+<body>
+<main id="contenido" layout:fragment="contenido" class="pagina">
+    <div class="container">
+        <div class="pagina__cabecera">
+            <h1>Tus hijos</h1>
+            <a class="btn btn--primario btn--compacto" th:href="@{/hijos/nuevo}">Añadir un hijo</a>
+        </div>
+
+        <div class="tarjeta vacio" th:if="${#lists.isEmpty(hijos)}">
+            <p>Todavía no has añadido a ningún hijo. Con su nombre y su color, cada cosa que apuntes dirá de quién es.</p>
+        </div>
+
+        <ul class="fichas" th:unless="${#lists.isEmpty(hijos)}">
+            <li class="tarjeta ficha-hijo" th:each="h : ${hijos}" th:attr="data-color=${h.color.css}">
+                <span class="hijo__inicial" aria-hidden="true" th:text="${h.inicial()}">L</span>
+                <div>
+                    <h2 class="hijo__nombre" th:text="${h.nombre}">Lucía</h2>
+                    <p class="hijo__edad"><span th:text="${h.edad}">6 años</span>, color <span th:text="${#strings.toLowerCase(h.color.etiqueta)}">coral</span></p>
+                </div>
+                <div class="ficha-hijo__acciones">
+                    <a th:href="@{/hijos/{id}/editar(id=${h.id})}">Editar<span class="visually-hidden" th:text="' a ' + ${h.nombre}"></span></a>
+                    <a class="enlace-peligro" th:href="@{/hijos/{id}/baja(id=${h.id})}">Dar de baja<span class="visually-hidden" th:text="' a ' + ${h.nombre}"></span></a>
+                </div>
+            </li>
+        </ul>
+    </div>
+</main>
+</body>
+</html>

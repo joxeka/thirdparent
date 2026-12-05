@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/publico}">
+<head>
+    <title th:text="${hijoId == null} ? 'Añadir un hijo' : 'Editar a un hijo'">Añadir un hijo</title>
+    <link rel="stylesheet" th:href="@{/css/familia.css}">
+</head>
+<body>
+<main id="contenido" layout:fragment="contenido" class="pagina">
+    <div class="container pagina--estrecha">
+        <h1 th:text="${hijoId == null} ? 'Añadir un hijo' : 'Editar a ' + ${hijo.nombre}">Añadir un hijo</h1>
+
+        <form class="hoja-form" th:action="${hijoId == null} ? @{/hijos} : @{/hijos/{id}(id=${hijoId})}" th:object="${hijo}" method="post" novalidate>
+            <div class="campo" th:classappend="${#fields.hasErrors('nombre')} ? 'campo--error'">
+                <label for="nombre">Nombre</label>
+                <input id="nombre" type="text" th:field="*{nombre}" maxlength="40" required autocomplete="off"
+                       th:attr="aria-invalid=${#fields.hasErrors('nombre')}, aria-describedby=${#fields.hasErrors('nombre')} ? 'nombre-error'">
+                <p class="campo__error" id="nombre-error" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}">Error</p>
+            </div>
+
+            <div class="campo" th:classappend="${#fields.hasErrors('fechaNacimiento')} ? 'campo--error'">
+                <label for="fechaNacimiento">Fecha de nacimiento</label>
+                <input id="fechaNacimiento" type="date" th:field="*{fechaNacimiento}" required
+                       th:attr="aria-invalid=${#fields.hasErrors('fechaNacimiento')}, aria-describedby=${#fields.hasErrors('fechaNacimiento')} ? 'fecha-error'">
+                <p class="campo__error" id="fecha-error" th:if="${#fields.hasErrors('fechaNacimiento')}" th:errors="*{fechaNacimiento}">Error</p>
+            </div>
+
+            <fieldset class="campo paleta" th:classappend="${#fields.hasErrors('color')} ? 'campo--error'">
+                <legend>Su color</legend>
+                <p class="campo__ayuda">Así sabrás de un vistazo qué es suyo. Los colores de sus hermanos no se pueden repetir.</p>
+                <div class="paleta__opciones">
+                    <label class="paleta__opcion" th:each="c : ${colores}" th:attr="data-color=${c.css}">
+                        <input type="radio" th:field="*{color}" th:value="${c}" th:disabled="${!coloresLibres.contains(c)}">
+                        <span class="paleta__muestra" aria-hidden="true"></span>
+                        <span th:text="${c.etiqueta}">Coral</span>
+                        <span class="paleta__nota" th:unless="${coloresLibres.contains(c)}">(lo tiene un hermano)</span>
+                    </label>
+                </div>
+                <p class="campo__error" th:if="${#fields.hasErrors('color')}" th:errors="*{color}">Error</p>
+            </fieldset>
+
+            <div class="campo" th:classappend="${#fields.hasErrors('comedor')} ? 'campo--error'">
+                <label for="comedor">Comida del cole</label>
+                <select id="comedor" th:field="*{comedor}"
+                        th:attr="aria-invalid=${#fields.hasErrors('comedor')}, aria-describedby=${#fields.hasErrors('comedor')} ? 'comedor-error' : 'comedor-ayuda'">
+                    <option th:each="o : ${opcionesComedor}" th:value="${o.valor}" th:text="${o.etiqueta}">El que mande el cole</option>
+                </select>
+                <p class="campo__ayuda" id="comedor-ayuda">El menú del comedor llega por el correo del cole. Si el cole manda varios, elige el suyo.</p>
+                <p class="campo__error" id="comedor-error" th:if="${#fields.hasErrors('comedor')}" th:errors="*{comedor}">Error</p>
+            </div>
+
+            <fieldset class="campo pistas">
+                <legend>Para reconocer sus correos <span class="campo__opcional">(opcional)</span></legend>
+                <p class="campo__ayuda">Ayudan a saber de quién es cada correo del cole. Se envían al servicio de IA cada vez que se leen los correos, así que no escribas datos sensibles, como la religión o la salud: para eso, di de quién son los correos de su profesora desde el historial del correo.</p>
+                <div class="campo" th:classappend="${#fields.hasErrors('curso')} ? 'campo--error'">
+                    <label for="curso">Curso y clase</label>
+                    <input id="curso" type="text" th:field="*{curso}" maxlength="60" autocomplete="off"
+                           th:attr="aria-invalid=${#fields.hasErrors('curso')}, aria-describedby=${#fields.hasErrors('curso')} ? 'curso-error' : 'curso-ayuda'">
+                    <p class="campo__ayuda" id="curso-ayuda">Por ejemplo, «3º B de Primaria».</p>
+                    <p class="campo__error" id="curso-error" th:if="${#fields.hasErrors('curso')}" th:errors="*{curso}">Error</p>
+                </div>
+                <div class="campo" th:classappend="${#fields.hasErrors('tutor')} ? 'campo--error'">
+                    <label for="tutor">Tutor o tutora</label>
+                    <input id="tutor" type="text" th:field="*{tutor}" maxlength="100" autocomplete="off"
+                           th:attr="aria-invalid=${#fields.hasErrors('tutor')}, aria-describedby=${#fields.hasErrors('tutor')} ? 'tutor-error' : 'tutor-ayuda'">
+                    <p class="campo__ayuda" id="tutor-ayuda">Como firma en los correos.</p>
+                    <p class="campo__error" id="tutor-error" th:if="${#fields.hasErrors('tutor')}" th:errors="*{tutor}">Error</p>
+                </div>
+                <div class="campo" th:classappend="${#fields.hasErrors('actividades')} ? 'campo--error'">
+                    <label for="actividades">Extraescolares y actividades</label>
+                    <input id="actividades" type="text" th:field="*{actividades}" maxlength="200" autocomplete="off"
+                           th:attr="aria-invalid=${#fields.hasErrors('actividades')}, aria-describedby=${#fields.hasErrors('actividades')} ? 'actividades-error' : 'actividades-ayuda'">
+                    <p class="campo__ayuda" id="actividades-ayuda">Por ejemplo, «natación los martes, inglés».</p>
+                    <p class="campo__error" id="actividades-error" th:if="${#fields.hasErrors('actividades')}" th:errors="*{actividades}">Error</p>
+                </div>
+                <div class="campo" th:classappend="${#fields.hasErrors('otraPista')} ? 'campo--error'">
+                    <label for="otraPista">Otra pista</label>
+                    <input id="otraPista" type="text" th:field="*{otraPista}" maxlength="200" autocomplete="off"
+                           th:attr="aria-invalid=${#fields.hasErrors('otraPista')}, aria-describedby=${#fields.hasErrors('otraPista')} ? 'otraPista-error' : 'otraPista-ayuda'">
+                    <p class="campo__ayuda" id="otraPista-ayuda">Cualquier otra cosa que lo distinga en los correos.</p>
+                    <p class="campo__error" id="otraPista-error" th:if="${#fields.hasErrors('otraPista')}" th:errors="*{otraPista}">Error</p>
+                </div>
+            </fieldset>
+
+            <div class="hoja-form__botones">
+                <button class="btn btn--primario" type="submit" th:text="${hijoId == null} ? 'Añadir' : 'Guardar'">Añadir</button>
+                <a th:href="@{/hijos}">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</main>
+</body>
+</html>
