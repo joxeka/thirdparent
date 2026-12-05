@@ -24,6 +24,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import es.thirdparent.agenda.dto.AgendaForm;
 import es.thirdparent.agenda.model.TipoAgenda;
 import es.thirdparent.agenda.service.AgendaService;
+import es.thirdparent.asistente.service.AsistenteService;
 import es.thirdparent.common.web.NoEncontradoException;
 import es.thirdparent.common.web.RutaAgenda;
 import es.thirdparent.common.web.Volver;
@@ -50,9 +51,11 @@ public class AgendaController {
     private final HijosService hijosService;
     private final Clock reloj;
     private final CorreoService correoService;
+    private final AsistenteService asistenteService;
 
     public AgendaController(AgendaService agendaService, HijosService hijosService, Clock reloj,
-            CorreoService correoService) {
+            CorreoService correoService, AsistenteService asistenteService) {
+        this.asistenteService = asistenteService;
         this.agendaService = agendaService;
         this.hijosService = hijosService;
         this.reloj = reloj;
@@ -63,11 +66,21 @@ public class AgendaController {
     public String nueva(@AuthenticationPrincipal UsuarioAutenticado usuario,
             @RequestParam(name = "fecha", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha,
             @RequestParam(name = "correo", required = false) Long correoId,
-            @RequestParam(name = "sugerencia", required = false) Integer sugerencia, Model model) {
+            @RequestParam(name = "sugerencia", required = false) Integer sugerencia,
+            @RequestParam(name = "asistente", defaultValue = "false") boolean asistente, Model model) {
         if (correoId != null) {
             // Desde la revisión de un correo: con lo que sacó la IA, o con el asunto como título.
             AgendaForm form = correoService.formularioAgenda(usuario.familiaId(), correoId, sugerencia);
             return formulario(usuario, null, form, model, correoId, sugerencia);
+        }
+        if (asistente) {
+            // Desde «Apuntar hablando»: con lo que entendió el asistente.
+            AgendaForm form = asistenteService.formularioAgenda(usuario.familiaId());
+            if (form.getFecha() == null) {
+                form.setFecha(LocalDate.now(reloj));
+            }
+            model.addAttribute("asistente", true);
+            return formulario(usuario, null, form, model);
         }
         AgendaForm form = new AgendaForm();
         form.setFecha(fecha == null ? LocalDate.now(reloj) : fecha);
@@ -78,9 +91,13 @@ public class AgendaController {
     public String crear(@AuthenticationPrincipal UsuarioAutenticado usuario,
             @Valid @ModelAttribute("cosa") AgendaForm form, BindingResult errores,
             @RequestParam(name = "correo", required = false) Long correoId,
-            @RequestParam(name = "sugerencia", required = false) Integer sugerencia, Model model,
+            @RequestParam(name = "sugerencia", required = false) Integer sugerencia,
+            @RequestParam(name = "asistente", defaultValue = "false") boolean asistente, Model model,
             RedirectAttributes redirect) {
         Long familiaId = usuario.familiaId();
+        if (asistente) {
+            model.addAttribute("asistente", true);
+        }
         if (correoId != null && correoService.origen(familiaId, correoId).isEmpty()) {
             throw new NoEncontradoException();
         }
@@ -89,7 +106,19 @@ public class AgendaController {
             return formulario(usuario, null, form, model, correoId, sugerencia);
         }
         if (correoId == null) {
-            agendaService.crear(familiaId, form);
+            Long id = agendaService.crear(familiaId, form);
+            redirect.addFlashAttribute("hecho", "Apuntado en la agenda: " + form.getTitulo() + " ("
+                    + DIA_MES.format(form.getFecha()) + ").");
+            if (!form.isRepite()) {
+                redirect.addFlashAttribute("prepararPara", id);
+            }
+            if (asistente) {
+                if (!form.isRepite() && asistenteService.quedaPreparacion(familiaId)) {
+                    redirect.addFlashAttribute("prepararAsistente", true);
+                } else {
+                    asistenteService.olvidar();
+                }
+            }
         } else {
             agendaService.crear(familiaId, form, correoId);
         }
@@ -109,12 +138,15 @@ public class AgendaController {
 
     @PostMapping("/agenda/{id}")
     public String actualizar(@AuthenticationPrincipal UsuarioAutenticado usuario, @PathVariable Long id,
-            @Valid @ModelAttribute("cosa") AgendaForm form, BindingResult errores, Model model) {
+            @Valid @ModelAttribute("cosa") AgendaForm form, BindingResult errores, Model model,
+            RedirectAttributes redirect) {
         form.validarCruzado(errores);
         if (errores.hasErrors()) {
             return formulario(usuario, id, form, model);
         }
         agendaService.actualizar(usuario.familiaId(), id, form);
+        redirect.addFlashAttribute("hecho", "Guardado en la agenda: " + form.getTitulo() + " ("
+                + DIA_MES.format(form.getFecha()) + ").");
         return "redirect:" + RutaAgenda.para(form.getFecha(), LocalDate.now(reloj));
     }
 

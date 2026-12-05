@@ -104,6 +104,11 @@ public class Agenda {
         importante = !importante;
     }
 
+    /** Marca o desmarca como importante, desde el formulario. */
+    public void marcarImportante(boolean importante) {
+        this.importante = importante;
+    }
+
     public boolean seRepite() {
         return diasSemana != null;
     }

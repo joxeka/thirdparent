@@ -24,6 +24,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import es.thirdparent.asistente.service.AsistenteService;
 import es.thirdparent.agenda.dto.Ocurrencia;
 import es.thirdparent.agenda.model.TipoAgenda;
 import es.thirdparent.agenda.service.AgendaService;
@@ -57,6 +58,9 @@ class AgendaPorDiasControllerTest {
 
     @Autowired
     private MockMvc mvc;
+
+    @MockitoBean
+    private AsistenteService asistenteService;
 
     @MockitoBean
     private AgendaService agendaService;
@@ -175,5 +179,27 @@ class AgendaPorDiasControllerTest {
         mvc.perform(get("/agenda").param("hijo", "6").param("que", "preparar").with(sesion()))
                 .andExpect(redirectedUrl("/familia?hijo=6&que=preparar"));
         mvc.perform(get("/agenda").with(sesion())).andExpect(redirectedUrl("/familia"));
+    }
+
+    /** Spec asistente, «Sin clave de IA»: sin clave no hay botón; con ella, la ventana lleva el token CSRF. */
+    @Test
+    void botonDelAsistenteSoloConIa() throws Exception {
+        mvc.perform(get("/familia").with(sesion()))
+                .andExpect(content().string(not(containsString("id=\"asis-abrir\""))));
+        when(asistenteService.disponible()).thenReturn(true);
+        mvc.perform(get("/familia").with(sesion()))
+                .andExpect(content().string(containsString("id=\"asis-abrir\"")))
+                .andExpect(content().string(containsString("data-csrf=\"")))
+                .andExpect(content().string(containsString("/js/asistente.js")));
+    }
+
+    /** Spec agenda, «Preparar algo tras apuntar»: el aviso ofrece lo que hay que preparar, ligado. */
+    @Test
+    void avisoTrasApuntarConPreparar() throws Exception {
+        mvc.perform(get("/familia").with(sesion())
+                        .flashAttr("hecho", "Apuntado en la agenda: Actuación de Navidad (18 de diciembre).")
+                        .flashAttr("prepararPara", 40L))
+                .andExpect(content().string(containsString("Apuntado en la agenda: Actuación de Navidad (18 de diciembre).")))
+                .andExpect(content().string(containsString("href=\"/pendientes/nuevo?agenda=40\"")));
     }
 }

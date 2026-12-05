@@ -99,6 +99,7 @@ para quien trabaje sin él.
 | `common.web` | `acceso` (datos de cada familia) |
 | `correo` | `correo-del-cole` |
 | `comedor` | `comedor` |
+| `asistente` | `asistente` (todavía en el change `apuntar-hablando`) |
 
 ## Procedimiento de edición
 

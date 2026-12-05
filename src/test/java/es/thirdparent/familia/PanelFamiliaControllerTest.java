@@ -23,6 +23,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import es.thirdparent.asistente.service.AsistenteService;
 import es.thirdparent.agenda.dto.Ocurrencia;
 import es.thirdparent.agenda.model.TipoAgenda;
 import es.thirdparent.agenda.service.AgendaService;
@@ -58,6 +59,9 @@ class PanelFamiliaControllerTest {
 
     @Autowired
     private MockMvc mvc;
+
+    @MockitoBean
+    private AsistenteService asistenteService;
 
     @MockitoBean
     private AgendaService agendaService;

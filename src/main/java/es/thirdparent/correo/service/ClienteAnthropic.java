@@ -42,13 +42,25 @@ public class ClienteAnthropic implements ClienteIa {
 
     @Override
     public Extraccion extraer(CorreoEntrante correo, List<Adjunto> adjuntos, List<String> hijos) {
+        return comun.extraccion(enviar(peticion(correo, adjuntos, hijos)));
+    }
+
+    @Override
+    public String responder(String instrucciones, String texto, ObjectNode esquema) {
+        ObjectNode p = base(instrucciones, esquema);
+        p.putArray("messages").addObject().put("role", "user").putArray("content").addObject().put("type", "text")
+                .put("text", texto);
+        return enviar(p);
+    }
+
+    private String enviar(ObjectNode peticion) {
         String respuesta;
         try {
             respuesta = rest.post().uri("/v1/messages")
                     .header("x-api-key", ajustes.claveIa())
                     .header("anthropic-version", VERSION_API)
                     .contentType(MediaType.APPLICATION_JSON)
-                    .body(json.writeValueAsString(peticion(correo, adjuntos, hijos)))
+                    .body(json.writeValueAsString(peticion))
                     .retrieve()
                     .body(String.class);
         } catch (RestClientException e) {
@@ -57,12 +69,17 @@ public class ClienteAnthropic implements ClienteIa {
         return leer(respuesta);
     }
 
-    ObjectNode peticion(CorreoEntrante correo, List<Adjunto> adjuntos, List<String> hijos) {
+    private ObjectNode base(String instrucciones, ObjectNode esquema) {
         ObjectNode p = json.createObjectNode();
         p.put("model", ajustes.modeloIa());
         p.put("max_tokens", MAX_TOKENS);
-        p.put("system", PeticionIa.SISTEMA);
-        p.putObject("output_config").putObject("format").put("type", "json_schema").set("schema", comun.esquema());
+        p.put("system", instrucciones);
+        p.putObject("output_config").putObject("format").put("type", "json_schema").set("schema", esquema);
+        return p;
+    }
+
+    ObjectNode peticion(CorreoEntrante correo, List<Adjunto> adjuntos, List<String> hijos) {
+        ObjectNode p = base(PeticionIa.SISTEMA, comun.esquema());
         ArrayNode contenido = p.putArray("messages").addObject().put("role", "user").putArray("content");
         for (Adjunto a : adjuntos) {
             ObjectNode bloque = contenido.addObject().put("type", a.esPdf() ? "document" : "image");
@@ -76,7 +93,7 @@ public class ClienteAnthropic implements ClienteIa {
         return p;
     }
 
-    private Extraccion leer(String respuesta) {
+    private String leer(String respuesta) {
         try {
             JsonNode r = json.readTree(respuesta);
             String parada = r.path("stop_reason").asString("");
@@ -85,7 +102,7 @@ public class ClienteAnthropic implements ClienteIa {
             }
             for (JsonNode bloque : r.path("content")) {
                 if ("text".equals(bloque.path("type").asString(""))) {
-                    return comun.extraccion(bloque.path("text").asString(""));
+                    return bloque.path("text").asString("");
                 }
             }
             throw new IaNoDisponibleException("El servicio de IA no ha devuelto nada que leer");

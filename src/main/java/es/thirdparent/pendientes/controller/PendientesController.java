@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import es.thirdparent.agenda.service.AgendaService;
+import es.thirdparent.asistente.service.AsistenteService;
 import es.thirdparent.common.web.NoEncontradoException;
 import es.thirdparent.common.web.RutaAgenda;
 import es.thirdparent.common.web.Volver;
@@ -41,9 +42,11 @@ public class PendientesController {
     private final HijosService hijosService;
     private final CorreoService correoService;
     private final Clock reloj;
+    private final AsistenteService asistenteService;
 
     public PendientesController(PendientesService pendientesService, AgendaService agendaService,
-            HijosService hijosService, CorreoService correoService, Clock reloj) {
+            HijosService hijosService, CorreoService correoService, AsistenteService asistenteService, Clock reloj) {
+        this.asistenteService = asistenteService;
         this.reloj = reloj;
         this.pendientesService = pendientesService;
         this.agendaService = agendaService;
@@ -61,11 +64,18 @@ public class PendientesController {
     public String nuevo(@AuthenticationPrincipal UsuarioAutenticado usuario,
             @RequestParam(name = "agenda", required = false) Long agendaId,
             @RequestParam(name = "correo", required = false) Long correoId,
-            @RequestParam(name = "sugerencia", required = false) Integer sugerencia, Model model) {
+            @RequestParam(name = "sugerencia", required = false) Integer sugerencia,
+            @RequestParam(name = "asistente", defaultValue = "false") boolean asistente, Model model) {
         if (correoId != null) {
             // Desde la revisión de un correo: con lo que sacó la IA, o con el asunto como título.
             PendienteForm form = correoService.formularioPendiente(usuario.familiaId(), correoId, sugerencia);
             return formulario(usuario, null, form, model, correoId, sugerencia);
+        }
+        if (asistente) {
+            // Desde «Apuntar hablando»: lo que entendió el asistente, suelto o para la cita recién apuntada.
+            model.addAttribute("asistente", true);
+            return formulario(usuario, null, asistenteService.formularioPendiente(usuario.familiaId(), agendaId),
+                    model);
         }
         return formulario(usuario, null, pendientesService.nuevo(usuario.familiaId(), agendaId), model);
     }
@@ -74,9 +84,13 @@ public class PendientesController {
     public String crear(@AuthenticationPrincipal UsuarioAutenticado usuario,
             @Valid @ModelAttribute("pendiente") PendienteForm form, BindingResult errores,
             @RequestParam(name = "correo", required = false) Long correoId,
-            @RequestParam(name = "sugerencia", required = false) Integer sugerencia, Model model,
+            @RequestParam(name = "sugerencia", required = false) Integer sugerencia,
+            @RequestParam(name = "asistente", defaultValue = "false") boolean asistente, Model model,
             RedirectAttributes redirect) {
         Long familiaId = usuario.familiaId();
+        if (asistente) {
+            model.addAttribute("asistente", true);
+        }
         if (correoId != null && correoService.origen(familiaId, correoId).isEmpty()) {
             throw new NoEncontradoException();
         }
@@ -87,6 +101,11 @@ public class PendientesController {
         try {
             if (correoId == null) {
                 pendientesService.crear(familiaId, form);
+                if (asistente) {
+                    asistenteService.olvidar();
+                }
+                redirect.addFlashAttribute("hecho", "Apuntado en lo que hay que preparar: " + form.getTitulo()
+                        + " (antes del " + DIA.format(form.getFechaLimite()) + ").");
             } else {
                 pendientesService.crear(familiaId, form, correoId);
             }
@@ -110,7 +129,8 @@ public class PendientesController {
 
     @PostMapping("/pendientes/{id}")
     public String actualizar(@AuthenticationPrincipal UsuarioAutenticado usuario, @PathVariable Long id,
-            @Valid @ModelAttribute("pendiente") PendienteForm form, BindingResult errores, Model model) {
+            @Valid @ModelAttribute("pendiente") PendienteForm form, BindingResult errores, Model model,
+            RedirectAttributes redirect) {
         form.validarCruzado(errores);
         if (errores.hasErrors()) {
             return formulario(usuario, id, form, model);
@@ -121,6 +141,8 @@ public class PendientesController {
             rechazarFecha(errores, e);
             return formulario(usuario, id, form, model);
         }
+        redirect.addFlashAttribute("hecho", "Guardado en lo que hay que preparar: " + form.getTitulo()
+                + " (antes del " + DIA.format(form.getFechaLimite()) + ").");
         return "redirect:" + RutaAgenda.paraPendiente(form.getFechaLimite(), LocalDate.now(reloj));
     }
 

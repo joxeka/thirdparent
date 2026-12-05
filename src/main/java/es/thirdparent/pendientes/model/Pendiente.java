@@ -117,6 +117,11 @@ public class Pendiente {
         importante = !importante;
     }
 
+    /** Marca o desmarca como importante, desde el formulario. */
+    public void marcarImportante(boolean importante) {
+        this.importante = importante;
+    }
+
     /** Marca o desmarca como comprado el elemento en esa posición; fuera de rango no hace nada. */
     public void alternarMaterial(int posicion) {
         if (posicion >= 0 && posicion < materiales.size()) {

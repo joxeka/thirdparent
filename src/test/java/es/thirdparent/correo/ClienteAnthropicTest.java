@@ -154,4 +154,21 @@ class ClienteAnthropicTest {
         assertThatThrownBy(() -> ia.extraer(correo, List.of(), List.of()))
                 .isInstanceOf(IaNoDisponibleException.class);
     }
+
+    /** Spec asistente, «Qué se envía», con Anthropic. */
+    @Test
+    void responderEnviaSoloElTextoYDevuelveLaSalida() throws Exception {
+        AtomicReference<String> cuerpo = new AtomicReference<>();
+        servidor.expect(requestTo(URL + "/v1/messages"))
+                .andExpect(peticion -> cuerpo.set(((MockClientHttpRequest) peticion).getBodyAsString()))
+                .andRespond(withSuccess(respuesta("{\"ok\":true}"), MediaType.APPLICATION_JSON));
+
+        String salida = ia.responder("Instrucciones", "La frase", json.createObjectNode().put("type", "object"));
+
+        assertThat(salida).isEqualTo("{\"ok\":true}");
+        JsonNode p = json.readTree(cuerpo.get());
+        assertThat(p.path("system").asString()).isEqualTo("Instrucciones");
+        assertThat(p.path("messages").get(0).path("content")).hasSize(1);
+        assertThat(p.path("messages").get(0).path("content").get(0).path("text").asString()).isEqualTo("La frase");
+    }
 }

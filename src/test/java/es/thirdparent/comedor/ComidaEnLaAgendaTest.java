@@ -25,6 +25,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import es.thirdparent.asistente.service.AsistenteService;
 import es.thirdparent.agenda.service.AgendaService;
 import es.thirdparent.comedor.dto.ComidaDelDia;
 import es.thirdparent.comedor.service.ComedorService;
@@ -54,6 +55,9 @@ class ComidaEnLaAgendaTest {
 
     @Autowired
     private Clock reloj;
+
+    @MockitoBean
+    private AsistenteService asistenteService;
 
     @MockitoBean
     private PanelFamiliaService panelFamiliaService;

@@ -72,6 +72,7 @@ public class PendientesService {
         f.setHijos(p.getHijos().stream().map(Hijo::getId).toList());
         f.setAgendaId(p.getAgendaId());
         f.setMaterial(String.join("\n", p.getMateriales().stream().map(m -> m.getTexto()).toList()));
+        f.setImportante(p.isImportante());
         return f;
     }
 
@@ -174,6 +175,7 @@ public class PendientesService {
                 form.getHijos().isEmpty() ? List.of() : hijos.findByFamiliaIdAndIdIn(familiaId, form.getHijos()));
         p.actualizar(form.getTitulo(), form.getTipo(), form.getFechaLimite(), form.getNotas(), agendaId, deQuien,
                 form.elementosDeMaterial());
+        p.marcarImportante(form.isImportante());
     }
 
     private Pendiente buscar(Long familiaId, Long id) {

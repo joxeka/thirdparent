@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--/* Botón flotante y ventana del asistente «Apuntar hablando», en el inicio de la familia. */-->
+<th:block th:fragment="ventana">
+    <link rel="stylesheet" th:href="@{/css/asistente.css}">
+    <button class="btn btn--primario abrir-asis" type="button" id="asis-abrir" aria-haspopup="dialog" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+        Apuntar hablando
+    </button>
+    <dialog class="asis" id="asis" aria-labelledby="asis-titulo"
+            th:attr="data-csrf-cabecera=${_csrf.headerName}, data-csrf=${_csrf.token}, data-url=@{/asistente}">
+        <header class="asis__cabecera">
+            <h2 id="asis-titulo">Apuntar hablando</h2>
+            <button class="cerrar" type="button" id="asis-cerrar" aria-label="Cerrar">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+        </header>
+        <div class="charla" id="asis-charla" role="log" aria-live="polite" aria-relevant="additions" aria-label="Conversación">
+            <div class="msg msg--asis"><p>Dime qué quieres apuntar. Por ejemplo: «la tutoría de Lucía el jueves a las 5» o «el viernes hay que llevar 3 euros para la excursión».</p></div>
+        </div>
+        <form class="asis__pie" id="asis-pie" autocomplete="off">
+            <p class="oyendo" id="asis-oyendo" aria-live="polite"></p>
+            <div class="asis__fila">
+                <button class="micro" type="button" id="asis-micro" aria-pressed="false" aria-describedby="asis-aviso">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+                    <span class="visually-hidden" id="asis-micro-texto">Hablar</span>
+                </button>
+                <label class="visually-hidden" for="asis-texto">O escríbelo</label>
+                <input class="texto" id="asis-texto" type="text" maxlength="500" placeholder="O escríbelo aquí" enterkeyhint="send">
+                <button class="enviar" type="submit">Enviar</button>
+            </div>
+            <p class="aviso-voz" id="asis-aviso">Nada se apunta hasta que lo confirmes.</p>
+        </form>
+    </dialog>
+    <script th:src="@{/js/asistente.js}" defer></script>
+</th:block>
+</body>
+</html>

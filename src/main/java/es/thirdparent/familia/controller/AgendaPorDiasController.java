@@ -12,6 +12,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import es.thirdparent.asistente.service.AsistenteService;
 import es.thirdparent.common.web.RutaAgenda;
 import es.thirdparent.correo.service.CorreoService;
 import es.thirdparent.cuentas.service.UsuarioAutenticado;
@@ -31,15 +32,17 @@ public class AgendaPorDiasController {
     private final PanelFamiliaService panelFamiliaService;
     private final HijosService hijosService;
     private final CorreoService correoService;
+    private final AsistenteService asistenteService;
     private final Clock reloj;
 
     public AgendaPorDiasController(AgendaPorDiasService agendaPorDiasService,
             PanelFamiliaService panelFamiliaService, HijosService hijosService, CorreoService correoService,
-            Clock reloj) {
+            AsistenteService asistenteService, Clock reloj) {
         this.agendaPorDiasService = agendaPorDiasService;
         this.panelFamiliaService = panelFamiliaService;
         this.hijosService = hijosService;
         this.correoService = correoService;
+        this.asistenteService = asistenteService;
         this.reloj = reloj;
     }
 
@@ -67,6 +70,7 @@ public class AgendaPorDiasController {
         model.addAttribute("nombre", usuario.nombre());
         model.addAttribute("importantes", panelFamiliaService.importantes(familiaId, filtro));
         model.addAttribute("avisosCorreo", correoService.avisos(familiaId));
+        model.addAttribute("asistente", asistenteService.disponible());
         return "familia/inicio";
     }
 

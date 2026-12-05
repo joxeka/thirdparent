@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--/* Un turno del asistente: lo apuntado, sus mensajes y, como mucho, una pregunta o la revisión. */-->
+<div th:fragment="turno" class="turno" th:attr="data-revision=${turno.enRevision()}">
+    <div class="hecho" role="status" th:if="${turno.apuntado}">
+        <p><strong>Apuntado.</strong> <span th:text="${turno.apuntado}">Tutoría, jueves 10 de diciembre a las 17:00.</span>
+            <a th:href="@{${turno.enlace}}">Verlo en la agenda</a></p>
+    </div>
+    <div class="msg msg--asis" th:each="m : ${turno.mensajes}"><p th:text="${m}">¿Qué día es?</p></div>
+    <div class="respuestas" role="group" aria-label="Respuestas rápidas" th:unless="${#lists.isEmpty(turno.opciones)}">
+        <button type="button" th:each="o : ${turno.opciones}" th:attr="data-campo=${turno.pregunta}, data-valor=${o.valor}, data-etiqueta=${o.etiqueta}">
+            <span th:if="${o.color}" class="chip" th:attr="data-color=${o.color}" th:text="${o.etiqueta}">Lucía</span>
+            <th:block th:unless="${o.color}" th:text="${o.etiqueta}">Toda la familia</th:block>
+        </button>
+    </div>
+    <section class="confirmar" th:if="${turno.enRevision()}" aria-labelledby="asis-revision">
+        <h3 id="asis-revision" tabindex="-1">Revisa antes de apuntar</h3>
+        <div th:each="c, it : ${turno.revision}" class="bloque" th:classappend="${!c.agenda} ? 'bloque--tarea'"
+             th:attr="data-color=${c.color()}, data-hijo=${c.color() == null} ? 'familia'">
+            <p class="bloque__titulo" th:text="${c.agenda} ? 'En la agenda' : (${it.index > 0} ? 'Lo que hay que preparar para ello' : 'Lo que hay que preparar')">En la agenda</p>
+            <dl>
+                <div><dt>Qué</dt><dd th:text="${c.titulo}">Tutoría</dd></div>
+                <div><dt>Tipo</dt><dd th:text="${c.tipo}">Cole</dd></div>
+                <div><dt th:text="${c.agenda} ? 'Día' : 'Hasta'">Día</dt>
+                    <dd><span th:text="${c.dia}">jueves 10 de diciembre</span>
+                        <button th:if="${it.index == 0}" type="button" class="cambiar" data-cambiar="FECHA">Cambiar<span class="visually-hidden"> el día</span></button></dd></div>
+                <div th:if="${c.hora}"><dt>Hora</dt>
+                    <dd><span th:text="${c.hora}">17:00</span>
+                        <button type="button" class="cambiar" data-cambiar="HORA">Cambiar<span class="visually-hidden"> la hora</span></button></dd></div>
+                <div><dt>Para</dt>
+                    <dd><span class="quien"><span th:if="${#lists.isEmpty(c.para)}">Toda la familia</span><span th:each="h : ${c.para}" class="chip" th:attr="data-color=${h.color}" th:text="${h.nombre}">Lucía</span></span>
+                        <button th:if="${it.index == 0}" type="button" class="cambiar" data-cambiar="HIJOS">Cambiar<span class="visually-hidden"> para quién</span></button></dd></div>
+            </dl>
+            <p class="bloque__pie" th:if="${c.agenda}">
+                <span th:text="${#lists.size(turno.revision) > 1} ? 'Lleva algo que preparar.' : 'Sin nada que preparar.'">Sin nada que preparar.</span>
+                <button type="button" class="cambiar" data-cambiar="PREPARAR">Cambiar<span class="visually-hidden"> lo que hay que preparar</span></button>
+            </p>
+        </div>
+        <p class="confirmar__ayuda">¿Otro título o tipo? Dilo, por ejemplo: «es del médico».</p>
+        <div class="confirmar__botones">
+            <button class="btn btn--primario" type="button" data-accion="apuntar">Apuntar</button>
+            <a class="enlace" th:href="@{/asistente/formulario}">Abrir en el formulario</a>
+            <button class="enlace" type="button" data-accion="descartar">Descartar</button>
+        </div>
+    </section>
+    <p class="msg msg--asis" th:if="${turno.formulario}"><a th:href="@{/asistente/formulario}">Abrir el formulario</a></p>
+</div>
+</body>
+</html>

@@ -153,4 +153,23 @@ class ClienteOpenAiTest {
         assertThatThrownBy(() -> ia.extraer(correo, List.of(), List.of()))
                 .isInstanceOf(IaNoDisponibleException.class);
     }
+
+    /** Spec asistente, «Qué se envía»: la petición genérica lleva solo las instrucciones, el texto y el esquema. */
+    @Test
+    void responderEnviaSoloElTextoYDevuelveLaSalida() throws Exception {
+        AtomicReference<String> cuerpo = new AtomicReference<>();
+        servidor.expect(requestTo(URL + "/v1/responses"))
+                .andExpect(peticion -> cuerpo.set(((MockClientHttpRequest) peticion).getBodyAsString()))
+                .andRespond(withSuccess(respuesta("{\"ok\":true}"), MediaType.APPLICATION_JSON));
+
+        String salida = ia.responder("Instrucciones", "La frase", json.createObjectNode().put("type", "object"));
+
+        assertThat(salida).isEqualTo("{\"ok\":true}");
+        JsonNode p = json.readTree(cuerpo.get());
+        assertThat(p.path("instructions").asString()).isEqualTo("Instrucciones");
+        assertThat(p.path("store").asBoolean()).isFalse();
+        assertThat(p.path("input").get(0).path("content")).hasSize(1);
+        assertThat(p.path("input").get(0).path("content").get(0).path("text").asString()).isEqualTo("La frase");
+        assertThat(p.path("text").path("format").path("strict").asBoolean()).isTrue();
+    }
 }

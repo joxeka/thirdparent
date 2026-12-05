@@ -2,6 +2,8 @@ package es.thirdparent.correo.service;
 
 import java.util.List;
 
+import tools.jackson.databind.node.ObjectNode;
+
 /**
  * Servicio de IA que lee un correo y dice qué hay que apuntar. Hay uno por proveedor ({@link ClienteOpenAi} y
  * {@link ClienteAnthropic}); cuál se usa lo decide {@code IA_PROVEEDOR}.
@@ -17,4 +19,12 @@ public interface ClienteIa {
      * @throws IaNoDisponibleException si el servicio falla o su respuesta no se puede usar; el correo se reintenta
      */
     Extraccion extraer(CorreoEntrante correo, List<Adjunto> adjuntos, List<String> hijos);
+
+    /**
+     * Petición de texto con salida estructurada: devuelve el JSON que cumple {@code esquema}. La usa el asistente;
+     * quien llama decide qué se envía y lee la respuesta.
+     *
+     * @throws IaNoDisponibleException si el servicio falla o no devuelve una respuesta completa
+     */
+    String responder(String instrucciones, String texto, ObjectNode esquema);
 }

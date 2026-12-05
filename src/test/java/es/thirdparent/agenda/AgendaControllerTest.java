@@ -1,5 +1,6 @@
 package es.thirdparent.agenda;
 
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
 import static es.thirdparent.common.web.SesionDePrueba.FAMILIA;
 import static es.thirdparent.common.web.SesionDePrueba.sesion;
 import static org.hamcrest.Matchers.containsString;
@@ -29,6 +30,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import es.thirdparent.asistente.service.AsistenteService;
 import es.thirdparent.agenda.controller.AgendaController;
 import es.thirdparent.agenda.dto.AgendaForm;
 import es.thirdparent.agenda.dto.Ocurrencia;
@@ -54,6 +56,9 @@ class AgendaControllerTest {
 
     @Autowired
     private MockMvc mvc;
+
+    @MockitoBean
+    private AsistenteService asistenteService;
 
     @MockitoBean
     private AgendaService agendaService;
@@ -121,5 +126,50 @@ class AgendaControllerTest {
                 .andExpect(redirectedUrl("/correo"));
         verify(agendaService).crear(eq(FAMILIA), argThat(f -> f.getTitulo().equals("Función de Navidad")), eq(5L));
         verify(correoService).apuntadoDesdeRevision(FAMILIA, 5L, null, "Función de Navidad (18 de diciembre)");
+    }
+
+    /** Spec agenda, «Preparar algo tras apuntar». */
+    @Test
+    void trasApuntarOfrecePrepararAlgo() throws Exception {
+        when(agendaService.crear(eq(FAMILIA), any(AgendaForm.class))).thenReturn(40L);
+        mvc.perform(post("/agenda").with(sesion()).with(csrf())
+                        .param("titulo", "Actuación de Navidad").param("tipo", "COLE").param("fecha", "2026-12-18"))
+                .andExpect(flash().attribute("hecho", "Apuntado en la agenda: Actuación de Navidad (18 de diciembre)."))
+                .andExpect(flash().attribute("prepararPara", 40L));
+    }
+
+    /** Spec agenda, «Preparar algo tras apuntar»: lo que se repite no se ofrece. */
+    @Test
+    void loQueSeRepiteNoOfrecePreparar() throws Exception {
+        mvc.perform(post("/agenda").with(sesion()).with(csrf())
+                        .param("titulo", "Natación").param("tipo", "EXTRAESCOLAR").param("fecha", "2026-12-15")
+                        .param("repite", "true").param("dias", "TUESDAY"))
+                .andExpect(flash().attributeExists("hecho"))
+                .andExpect(flash().attributeCount(1));
+    }
+
+    /** Spec panel-familia, «Importante desde el formulario». */
+    @Test
+    void importanteDesdeElFormulario() throws Exception {
+        mvc.perform(get("/agenda/nueva").with(sesion()))
+                .andExpect(content().string(containsString("name=\"importante\"")));
+        mvc.perform(post("/agenda").with(sesion()).with(csrf())
+                        .param("titulo", "Pediatra").param("tipo", "MEDICO").param("fecha", "2026-12-16")
+                        .param("importante", "true"))
+                .andExpect(status().is3xxRedirection());
+        verify(agendaService).crear(eq(FAMILIA), argThat(AgendaForm::isImportante));
+    }
+
+    /** Spec asistente, «Revisión antes de apuntar»: el formulario se abre relleno con lo entendido. */
+    @Test
+    void formularioRellenoDesdeElAsistente() throws Exception {
+        AgendaForm entendido = new AgendaForm();
+        entendido.setTitulo("Tutoría");
+        entendido.setTipo(TipoAgenda.COLE);
+        entendido.setFecha(LocalDate.of(2026, 12, 17));
+        when(asistenteService.formularioAgenda(FAMILIA)).thenReturn(entendido);
+        mvc.perform(get("/agenda/nueva").param("asistente", "true").with(sesion()))
+                .andExpect(content().string(containsString("value=\"Tutor&iacute;a\"")))
+                .andExpect(content().string(containsString("name=\"asistente\" value=\"true\"")));
     }
 }

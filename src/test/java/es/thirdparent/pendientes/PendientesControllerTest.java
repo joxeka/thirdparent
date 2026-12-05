@@ -1,5 +1,6 @@
 package es.thirdparent.pendientes;
 
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
 import static es.thirdparent.common.web.SesionDePrueba.FAMILIA;
 import static es.thirdparent.common.web.SesionDePrueba.sesion;
 import static org.hamcrest.Matchers.containsString;
@@ -29,6 +30,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import es.thirdparent.asistente.service.AsistenteService;
 import es.thirdparent.agenda.dto.CosaLigable;
 import es.thirdparent.agenda.service.AgendaService;
 import es.thirdparent.common.config.SeguridadConfig;
@@ -60,6 +62,9 @@ class PendientesControllerTest {
 
     @Autowired
     private MockMvc mvc;
+
+    @MockitoBean
+    private AsistenteService asistenteService;
 
     @MockitoBean
     private PendientesService pendientesService;
@@ -190,5 +195,25 @@ class PendientesControllerTest {
                         .param("titulo", "Devolver la autorización").param("tipo", "TRAMITE")
                         .param("fechaLimite", "2026-12-11"))
                 .andExpect(redirectedUrl("/familia"));
+    }
+
+    /** Spec agenda, «Aviso al apuntar algo que preparar». */
+    @Test
+    void avisoAlApuntarAlgoQuePreparar() throws Exception {
+        mvc.perform(post("/pendientes").with(sesion()).with(csrf())
+                        .param("titulo", "Comprar disfraz de pastor").param("tipo", "DISFRAZ")
+                        .param("fechaLimite", "2026-12-17"))
+                .andExpect(flash().attribute("hecho",
+                        "Apuntado en lo que hay que preparar: Comprar disfraz de pastor (antes del 17 de diciembre)."));
+    }
+
+    /** Spec panel-familia, «Importante desde el formulario», en un pendiente. */
+    @Test
+    void pendienteImportanteDesdeElFormulario() throws Exception {
+        mvc.perform(post("/pendientes").with(sesion()).with(csrf())
+                        .param("titulo", "Pagar la excursión").param("tipo", "PAGO")
+                        .param("fechaLimite", "2026-12-17").param("importante", "true"))
+                .andExpect(status().is3xxRedirection());
+        verify(pendientesService).crear(eq(FAMILIA), argThat(PendienteForm::isImportante));
     }
 }

@@ -68,6 +68,7 @@ public class AgendaService {
         f.setRepite(a.seRepite());
         f.setDias(new ArrayList<>(a.dias()));
         f.setFechaFin(a.getFechaFin());
+        f.setImportante(a.isImportante());
         return f;
     }
 
@@ -160,6 +161,7 @@ public class AgendaService {
                 : EnumSet.noneOf(DayOfWeek.class);
         a.actualizar(form.getTitulo(), form.getTipo(), form.getFecha(), form.getHoraInicio(), form.getHoraFin(),
                 form.getNotas(), dias, form.getFechaFin(), deQuien);
+        a.marcarImportante(form.isImportante());
     }
 
     private Agenda buscar(Long familiaId, Long id) {

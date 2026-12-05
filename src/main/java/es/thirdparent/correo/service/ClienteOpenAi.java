@@ -39,12 +39,24 @@ public class ClienteOpenAi implements ClienteIa {
 
     @Override
     public Extraccion extraer(CorreoEntrante correo, List<Adjunto> adjuntos, List<String> hijos) {
+        return comun.extraccion(enviar(peticion(correo, adjuntos, hijos)));
+    }
+
+    @Override
+    public String responder(String instrucciones, String texto, ObjectNode esquema) {
+        ObjectNode p = base(instrucciones, esquema);
+        p.putArray("input").addObject().put("role", "user").putArray("content").addObject().put("type", "input_text")
+                .put("text", texto);
+        return enviar(p);
+    }
+
+    private String enviar(ObjectNode peticion) {
         String respuesta;
         try {
             respuesta = rest.post().uri("/v1/responses")
                     .header("Authorization", "Bearer " + ajustes.claveIa())
                     .contentType(MediaType.APPLICATION_JSON)
-                    .body(json.writeValueAsString(peticion(correo, adjuntos, hijos)))
+                    .body(json.writeValueAsString(peticion))
                     .retrieve()
                     .body(String.class);
         } catch (RestClientException e) {
@@ -53,14 +65,19 @@ public class ClienteOpenAi implements ClienteIa {
         return leer(respuesta);
     }
 
-    ObjectNode peticion(CorreoEntrante correo, List<Adjunto> adjuntos, List<String> hijos) {
+    private ObjectNode base(String instrucciones, ObjectNode esquema) {
         ObjectNode p = json.createObjectNode();
         p.put("model", ajustes.modeloIa());
-        p.put("instructions", PeticionIa.SISTEMA);
+        p.put("instructions", instrucciones);
         p.put("max_output_tokens", MAX_TOKENS);
         p.put("store", false);
         p.putObject("text").putObject("format").put("type", "json_schema").put("name", "apuntar")
-                .put("strict", true).set("schema", comun.esquema());
+                .put("strict", true).set("schema", esquema);
+        return p;
+    }
+
+    ObjectNode peticion(CorreoEntrante correo, List<Adjunto> adjuntos, List<String> hijos) {
+        ObjectNode p = base(PeticionIa.SISTEMA, comun.esquema());
         ArrayNode contenido = p.putArray("input").addObject().put("role", "user").putArray("content");
         for (Adjunto a : adjuntos) {
             String datos = "data:" + a.tipo() + ";base64," + Base64.getEncoder().encodeToString(a.datos());
@@ -74,7 +91,7 @@ public class ClienteOpenAi implements ClienteIa {
         return p;
     }
 
-    private Extraccion leer(String respuesta) {
+    private String leer(String respuesta) {
         JsonNode r;
         try {
             r = json.readTree(respuesta);
@@ -92,7 +109,7 @@ public class ClienteOpenAi implements ClienteIa {
             for (JsonNode parte : salida.path("content")) {
                 switch (parte.path("type").asString("")) {
                     case "output_text" -> {
-                        return comun.extraccion(parte.path("text").asString(""));
+                        return parte.path("text").asString("");
                     }
                     case "refusal" -> throw new IaNoDisponibleException("El servicio de IA no ha querido leerlo");
                     default -> {

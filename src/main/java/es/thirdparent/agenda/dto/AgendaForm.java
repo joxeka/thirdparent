@@ -42,6 +42,8 @@ public class AgendaForm {
 
     private boolean repite;
 
+    private boolean importante;
+
     private List<DayOfWeek> dias = new ArrayList<>();
 
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
@@ -106,6 +108,14 @@ public class AgendaForm {
 
     public void setNotas(String notas) {
         this.notas = notas == null || notas.isBlank() ? null : notas.strip();
+    }
+
+    public boolean isImportante() {
+        return importante;
+    }
+
+    public void setImportante(boolean importante) {
+        this.importante = importante;
     }
 
     public List<Long> getHijos() {

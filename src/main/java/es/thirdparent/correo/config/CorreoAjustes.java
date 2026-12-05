@@ -76,6 +76,11 @@ public record CorreoAjustes(ProveedorIa proveedor, String claveIa, String claveC
         return proveedor == null ? ProveedorIa.OPENAI : proveedor;
     }
 
+    /** ¿Hay clave del servicio de IA? Basta para el asistente, que no lee buzones. */
+    public boolean iaConfigurada() {
+        return claveIa != null && !claveIa.isBlank();
+    }
+
     /** ¿Está configurada la función? */
     public boolean activo() {
         return claveIa != null && !claveIa.isBlank() && claveCifrado != null && !claveCifrado.isBlank();

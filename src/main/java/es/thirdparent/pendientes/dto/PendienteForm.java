@@ -38,6 +38,8 @@ public class PendienteForm {
 
     private String material;
 
+    private boolean importante;
+
     /** Elementos del material, sin líneas vacías. */
     public List<String> elementosDeMaterial() {
         if (material == null) {
@@ -82,6 +84,14 @@ public class PendienteForm {
 
     public void setNotas(String notas) {
         this.notas = notas == null || notas.isBlank() ? null : notas.strip();
+    }
+
+    public boolean isImportante() {
+        return importante;
+    }
+
+    public void setImportante(boolean importante) {
+        this.importante = importante;
     }
 
     public List<Long> getHijos() {

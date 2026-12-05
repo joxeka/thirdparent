@@ -68,12 +68,21 @@
                 <p class="campo__error" id="material-error" th:if="${#fields.hasErrors('material')}" th:errors="*{material}">Error</p>
             </div>
 
+            <div class="campo">
+                <label class="casilla">
+                    <input type="checkbox" th:field="*{importante}">
+                    <span>Importante</span>
+                </label>
+                <p class="campo__ayuda">Sale arriba, en el bloque Importante del inicio.</p>
+            </div>
+
             <div class="campo" th:classappend="${#fields.hasErrors('notas')} ? 'campo--error'">
                 <label for="notas">Notas (opcional)</label>
                 <textarea id="notas" th:field="*{notas}" rows="3" maxlength="1000" th:attr="aria-invalid=${#fields.hasErrors('notas')}, aria-describedby=${#fields.hasErrors('notas')} ? 'notas-error'"></textarea>
                 <p class="campo__error" id="notas-error" th:if="${#fields.hasErrors('notas')}" th:errors="*{notas}">Error</p>
             </div>
 
+            <input type="hidden" name="asistente" value="true" th:if="${asistente}">
             <th:block th:if="${desdeCorreo != null}">
                 <input type="hidden" name="correo" th:value="${desdeCorreo}">
                 <input type="hidden" name="sugerencia" th:if="${sugerencia != null}" th:value="${sugerencia}">

@@ -4,15 +4,10 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.Arrays;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
-import java.util.Set;
 
-import es.thirdparent.agenda.model.TipoAgenda;
 import es.thirdparent.common.config.RelojConfig;
-import es.thirdparent.pendientes.model.TipoPendiente;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ArrayNode;
@@ -63,27 +58,7 @@ final class PeticionIa {
     }
 
     ObjectNode esquema() {
-        ObjectNode cosa = objeto();
-        ObjectNode props = cosa.putObject("properties");
-        props.putObject("clase").put("type", "string").putArray("enum").add("agenda").add("pendiente");
-        props.putObject("titulo").put("type", "string");
-        Set<String> nombresDeTipos = new LinkedHashSet<>();
-        Arrays.stream(TipoAgenda.values()).map(Enum::name).forEach(nombresDeTipos::add);
-        Arrays.stream(TipoPendiente.values()).map(Enum::name).forEach(nombresDeTipos::add);
-        ArrayNode tipos = props.putObject("tipo").put("type", "string").putArray("enum");
-        nombresDeTipos.forEach(tipos::add);
-        props.set("fecha", textoONulo());
-        props.set("hora_inicio", textoONulo());
-        props.set("hora_fin", textoONulo());
-        props.putObject("hijos").put("type", "array").putObject("items").put("type", "string");
-        props.putObject("material").put("type", "array").putObject("items").put("type", "string");
-        ObjectNode ligada = props.putObject("ligada_a");
-        ligada.putArray("anyOf").add(json.createObjectNode().put("type", "integer"))
-                .add(json.createObjectNode().put("type", "null"));
-        props.set("notas", textoONulo());
-        requeridos(cosa, "clase", "titulo", "tipo", "fecha", "hora_inicio", "hora_fin", "hijos", "material",
-                "ligada_a", "notas");
-
+        ObjectNode cosa = EsquemaCosa.cosa(json);
         ObjectNode dia = objeto();
         ObjectNode pd = dia.putObject("properties");
         pd.putObject("fecha").put("type", "string");
