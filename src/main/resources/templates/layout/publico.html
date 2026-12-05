@@ -5,9 +5,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title layout:title-pattern="$CONTENT_TITLE · $LAYOUT_TITLE">ThirdParent</title>
-    <meta name="description" content="ThirdParent ayuda a madres y padres con todo lo relacionado con sus hijos: salud, colegio, actividades y crianza, en un mismo sitio.">
-    <link rel="preconnect" href="https://api.fontshare.com">
-    <link href="https://api.fontshare.com/v2/css?f[]=chillax@500,600&amp;display=swap" rel="stylesheet">
+    <meta name="description" content="ThirdParent ayuda a madres y padres con todo lo relacionado con sus hijos: el cole, las actividades, las citas y lo que hay que preparar, en un mismo sitio.">
+    <link rel="preload" th:href="@{/fonts/lexend/lexend-latin.woff2}" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" th:href="@{/css/publico.css}">
 </head>
 <body>
@@ -23,9 +22,7 @@
         </nav>
         <nav class="barra__nav" aria-label="Principal" sec:authorize="!isAuthenticated()">
             <a href="/#etapas">Por etapas</a>
-            <a href="/#salud">Salud</a>
             <a href="/#privacidad">Privacidad</a>
-            <a href="/#preguntas">Preguntas</a>
         </nav>
         <div class="barra__cuenta" sec:authorize="!isAuthenticated()">
             <a class="barra__entrar" th:href="@{/login}">Entrar</a>
@@ -49,8 +46,7 @@
             <nav class="pie__nav" aria-label="Pie">
                 <a href="/#etapas">Por etapas</a>
                 <a href="/#privacidad">Privacidad</a>
-                <a href="/#preguntas">Preguntas</a>
-            </nav>
+                </nav>
             <p class="pie__legal">© <span th:text="${#temporals.format(#temporals.createNow(), 'yyyy')}">2026</span> ThirdParent</p>
         </div>
     </div>

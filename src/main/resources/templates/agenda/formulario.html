@@ -11,7 +11,7 @@
         <h1 th:text="${cosaId == null} ? 'Apuntar en la agenda' : 'Editar en la agenda'">Apuntar en la agenda</h1>
 
         <p class="origen-correo" th:if="${origen}" data-origen="correo"><span th:text="${desdeCorreo != null} ? 'Desde el correo' : 'Apuntado desde el correo'">Apuntado desde el correo</span> «<span th:text="${origen.asunto}">Excursión a la granja</span>».
-            <a th:if="${origen.enlace}" th:href="${origen.enlace}" rel="noopener" target="_blank">Ver en Gmail</a></p>
+            <a th:if="${origen.enlace}" th:href="${origen.enlace}" rel="noopener" target="_blank">Ver en Gmail<span class="visually-hidden"> (se abre en otra pestaña)</span></a></p>
 
         <form class="hoja-form" th:action="${cosaId == null} ? @{/agenda} : @{/agenda/{id}(id=${cosaId})}" th:object="${cosa}" method="post" novalidate>
             <div class="campo" th:classappend="${#fields.hasErrors('titulo')} ? 'campo--error'">
@@ -23,23 +23,23 @@
 
             <div class="campo" th:classappend="${#fields.hasErrors('tipo')} ? 'campo--error'">
                 <label for="tipo">Tipo</label>
-                <select id="tipo" th:field="*{tipo}" required>
+                <select id="tipo" th:field="*{tipo}" required th:attr="aria-invalid=${#fields.hasErrors('tipo')}, aria-describedby=${#fields.hasErrors('tipo')} ? 'tipo-error'">
                     <option value="">Elige uno</option>
                     <option th:each="t : ${tipos}" th:value="${t}" th:text="${t.etiqueta}">Médico</option>
                 </select>
-                <p class="campo__error" th:if="${#fields.hasErrors('tipo')}" th:errors="*{tipo}">Error</p>
+                <p class="campo__error" id="tipo-error" th:if="${#fields.hasErrors('tipo')}" th:errors="*{tipo}">Error</p>
             </div>
 
             <div class="campos-fila">
                 <div class="campo" th:classappend="${#fields.hasErrors('fecha')} ? 'campo--error'">
                     <label for="fecha">Fecha</label>
-                    <input id="fecha" type="date" th:field="*{fecha}" required>
-                    <p class="campo__error" th:if="${#fields.hasErrors('fecha')}" th:errors="*{fecha}">Error</p>
+                    <input id="fecha" type="date" th:field="*{fecha}" required th:attr="aria-invalid=${#fields.hasErrors('fecha')}, aria-describedby=${#fields.hasErrors('fecha')} ? 'fecha-error'">
+                    <p class="campo__error" id="fecha-error" th:if="${#fields.hasErrors('fecha')}" th:errors="*{fecha}">Error</p>
                 </div>
                 <div class="campo" th:classappend="${#fields.hasErrors('horaInicio')} ? 'campo--error'">
                     <label for="horaInicio">Desde</label>
-                    <input id="horaInicio" type="time" th:field="*{horaInicio}" aria-describedby="hora-ayuda">
-                    <p class="campo__error" th:if="${#fields.hasErrors('horaInicio')}" th:errors="*{horaInicio}">Error</p>
+                    <input id="horaInicio" type="time" th:field="*{horaInicio}" th:attr="aria-invalid=${#fields.hasErrors('horaInicio')}, aria-describedby=${#fields.hasErrors('horaInicio')} ? 'hora-ayuda horainicio-error' : 'hora-ayuda'">
+                    <p class="campo__error" id="horainicio-error" th:if="${#fields.hasErrors('horaInicio')}" th:errors="*{horaInicio}">Error</p>
                 </div>
                 <div class="campo" th:classappend="${#fields.hasErrors('horaFin')} ? 'campo--error'">
                     <label for="horaFin">Hasta</label>
@@ -68,24 +68,24 @@
                     <input type="checkbox" th:field="*{repite}">
                     <span>Se repite cada semana</span>
                 </label>
-                <div class="casillas" th:classappend="${#fields.hasErrors('dias')} ? 'campo--error'" aria-label="Días de la semana" role="group">
+                <div class="casillas" th:classappend="${#fields.hasErrors('dias')} ? 'campo--error'" aria-label="Días de la semana" role="group" th:attr="aria-describedby=${#fields.hasErrors('dias')} ? 'dias-error'">
                     <label class="casilla casilla--dia" th:each="d : ${diasSemana}">
                         <input type="checkbox" th:field="*{dias}" th:value="${d.key}">
                         <span th:text="${#strings.capitalize(d.value)}">Lun</span>
                     </label>
                 </div>
-                <p class="campo__error" th:if="${#fields.hasErrors('dias')}" th:errors="*{dias}">Error</p>
+                <p class="campo__error" id="dias-error" th:if="${#fields.hasErrors('dias')}" th:errors="*{dias}">Error</p>
                 <div class="campo" th:classappend="${#fields.hasErrors('fechaFin')} ? 'campo--error'">
                     <label for="fechaFin">Hasta el día (opcional)</label>
-                    <input id="fechaFin" type="date" th:field="*{fechaFin}">
-                    <p class="campo__error" th:if="${#fields.hasErrors('fechaFin')}" th:errors="*{fechaFin}">Error</p>
+                    <input id="fechaFin" type="date" th:field="*{fechaFin}" th:attr="aria-invalid=${#fields.hasErrors('fechaFin')}, aria-describedby=${#fields.hasErrors('fechaFin')} ? 'fechafin-error'">
+                    <p class="campo__error" id="fechafin-error" th:if="${#fields.hasErrors('fechaFin')}" th:errors="*{fechaFin}">Error</p>
                 </div>
             </fieldset>
 
             <div class="campo" th:classappend="${#fields.hasErrors('notas')} ? 'campo--error'">
                 <label for="notas">Notas (opcional)</label>
-                <textarea id="notas" th:field="*{notas}" rows="3" maxlength="1000"></textarea>
-                <p class="campo__error" th:if="${#fields.hasErrors('notas')}" th:errors="*{notas}">Error</p>
+                <textarea id="notas" th:field="*{notas}" rows="3" maxlength="1000" th:attr="aria-invalid=${#fields.hasErrors('notas')}, aria-describedby=${#fields.hasErrors('notas')} ? 'notas-error'"></textarea>
+                <p class="campo__error" id="notas-error" th:if="${#fields.hasErrors('notas')}" th:errors="*{notas}">Error</p>
             </div>
 
             <th:block th:if="${desdeCorreo != null}">

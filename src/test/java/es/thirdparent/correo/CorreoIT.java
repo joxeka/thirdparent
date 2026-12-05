@@ -233,7 +233,7 @@ class CorreoIT {
         mvc.perform(get("/correo").session(ana))
                 .andExpect(content().string(containsString("ana@gmail.com")))
                 .andExpect(content().string(not(containsString(CLAVE))))
-                .andExpect(content().string(containsString("Excursión a la granja</a>")))
+                .andExpect(content().string(containsString("<span>Excursión a la granja</span><span class=\"visually-hidden\"> (se abre en otra pestaña)</span></a>")))
                 .andExpect(content().string(containsString("apuntado")));
         mvc.perform(get("/familia").session(ana))
                 .andExpect(content().string(containsString("Excursión a la granja")))

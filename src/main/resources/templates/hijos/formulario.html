@@ -25,9 +25,9 @@
                 <p class="campo__error" id="fecha-error" th:if="${#fields.hasErrors('fechaNacimiento')}" th:errors="*{fechaNacimiento}">Error</p>
             </div>
 
-            <fieldset class="campo paleta" th:classappend="${#fields.hasErrors('color')} ? 'campo--error'">
+            <fieldset class="campo paleta" th:classappend="${#fields.hasErrors('color')} ? 'campo--error'" th:attr="aria-describedby=${#fields.hasErrors('color')} ? 'color-ayuda color-error' : 'color-ayuda'">
                 <legend>Su color</legend>
-                <p class="campo__ayuda">Así sabrás de un vistazo qué es suyo. Los colores de sus hermanos no se pueden repetir.</p>
+                <p class="campo__ayuda" id="color-ayuda">Así sabrás de un vistazo qué es suyo. Los colores de sus hermanos no se pueden repetir.</p>
                 <div class="paleta__opciones">
                     <label class="paleta__opcion" th:each="c : ${colores}" th:attr="data-color=${c.css}">
                         <input type="radio" th:field="*{color}" th:value="${c}" th:disabled="${!coloresLibres.contains(c)}">
@@ -36,7 +36,7 @@
                         <span class="paleta__nota" th:unless="${coloresLibres.contains(c)}">(lo tiene un hermano)</span>
                     </label>
                 </div>
-                <p class="campo__error" th:if="${#fields.hasErrors('color')}" th:errors="*{color}">Error</p>
+                <p class="campo__error" id="color-error" th:if="${#fields.hasErrors('color')}" th:errors="*{color}">Error</p>
             </fieldset>
 
             <div class="campo" th:classappend="${#fields.hasErrors('comedor')} ? 'campo--error'">

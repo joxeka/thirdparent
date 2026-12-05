@@ -105,12 +105,17 @@ Al conectar o cambiar de etiqueta, ThirdParent SHALL leer solo los correos de la
 - **THEN** se leen los correos de los últimos 30 días, hasta 200
 
 ### Requirement: Lectura en curso
-Mientras se leen los correos de la familia, `/correo` SHALL indicarlo y recargarse sola hasta que la lectura termine.
+Mientras se leen los correos de la familia, `/correo` SHALL indicarlo y avisar cuando la lectura termine, con un enlace para ver el resultado. La página MUST NOT recargarse sola.
 
 #### Scenario: Leyendo
 - **GIVEN** una lectura en curso
 - **WHEN** la familia abre `/correo`
-- **THEN** ve que se está leyendo y la página se recarga sola hasta que termina
+- **THEN** ve que se está leyendo y la página no se recarga sola
+
+#### Scenario: Termina la lectura con la página abierta
+- **GIVEN** la familia en `/correo` durante una lectura
+- **WHEN** la lectura termina
+- **THEN** la página avisa de que ha terminado, con un enlace para ver lo apuntado, sin recargarse
 
 ### Requirement: Qué se envía y qué se guarda
 De cada correo SHALL enviarse al servicio de IA solo su fecha, su asunto, su texto y sus adjuntos en PDF o imagen de hasta el tamaño configurado, junto con la fecha de hoy y los nombres de los hijos de la familia con sus pistas. MUST NOT enviarse ningún otro dato de la familia, tampoco el remitente ni las reglas por remitente.

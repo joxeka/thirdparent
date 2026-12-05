@@ -21,16 +21,20 @@ La portada SHALL presentar las etapas de la crianza en orden, desde la espera ha
 - **WHEN** el visitante abre `/`
 - **THEN** ve las cinco etapas, de «Preparar la llegada» a «Adolescencia», una detrás de otra
 
-### Requirement: Ejemplos ilustrativos
-Los ejemplos de producto de la portada MUST ser ilustrativos y no SHALL mostrar datos de ninguna familia real. La portada MUST NOT mostrar cifras, precios ni testimonios que no existan.
-
-#### Scenario: Semana de ejemplo
-- **WHEN** un visitante con lector de pantalla llega a la semana de ejemplo
-- **THEN** se le indica que es un ejemplo con datos inventados
-
 ### Requirement: Compromiso de privacidad
 La portada SHALL explicar que los datos de los hijos pertenecen a su familia: solo la familia los ve y los cambia, se piden los justos y no se ceden a terceros.
 
 #### Scenario: Sección de privacidad
 - **WHEN** un visitante abre `/`
 - **THEN** ve la sección «Los datos de tus hijos son tuyos.»
+
+### Requirement: Ejemplos de producto
+Los ejemplos de producto de la portada MUST ser ilustrativos y no SHALL mostrar datos de ninguna familia real. La portada MUST NOT mostrar cifras, precios ni testimonios que no existan. El ejemplo de la primera pantalla SHALL reproducir la agenda de la familia: días con su comida del cole, lo que pasa como tarjeta con su hora y lo que hay que preparar como nota punteada, cada cosa con el nombre y el color de su hijo.
+
+#### Scenario: Agenda de ejemplo
+- **WHEN** un visitante abre `/`
+- **THEN** junto al titular ve una agenda de ejemplo con los carriles «Lo que pasa» y «Lo que hay que preparar»
+
+#### Scenario: Ejemplo con lector de pantalla
+- **WHEN** un visitante con lector de pantalla llega a la agenda de ejemplo
+- **THEN** se le indica que es un ejemplo con datos inventados

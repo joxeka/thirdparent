@@ -48,9 +48,20 @@ class PortadaTest {
                 .andExpect(content().string(not(containsString("class=\"etapa\" id=\"etapa-1\" hidden"))));
     }
 
-    /** Spec portada, «Semana de ejemplo». */
+    /** Spec portada, «Agenda de ejemplo»: se parece a la agenda real, con sus dos carriles. */
     @Test
-    void laSemanaDeEjemploAvisaDeQueEsInventada() throws Exception {
+    void elEjemploEsUnaAgendaConSusDosCarriles() throws Exception {
+        mvc.perform(get("/"))
+                .andExpect(content().string(containsString("aria-label=\"Ejemplo de la agenda de una familia en ThirdParent\"")))
+                .andExpect(content().string(containsString("<span>Lo que pasa</span><span>Lo que hay que preparar</span>")))
+                .andExpect(content().string(containsString("class=\"evento\" data-color=\"coral\"")))
+                .andExpect(content().string(containsString("class=\"tarea\" data-color=\"azul\"")))
+                .andExpect(content().string(containsString("Comida del cole")));
+    }
+
+    /** Spec portada, «Ejemplo con lector de pantalla». */
+    @Test
+    void laAgendaDeEjemploAvisaDeQueEsInventada() throws Exception {
         mvc.perform(get("/"))
                 .andExpect(content().string(containsString("Ejemplo ilustrativo con datos inventados.")));
     }

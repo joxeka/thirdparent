@@ -11,7 +11,7 @@
         <h1 th:text="${pendienteId == null} ? 'Apuntar un pendiente' : 'Editar un pendiente'">Apuntar un pendiente</h1>
 
         <p class="origen-correo" th:if="${origen}" data-origen="correo"><span th:text="${desdeCorreo != null} ? 'Desde el correo' : 'Apuntado desde el correo'">Apuntado desde el correo</span> «<span th:text="${origen.asunto}">Excursión a la granja</span>».
-            <a th:if="${origen.enlace}" th:href="${origen.enlace}" rel="noopener" target="_blank">Ver en Gmail</a></p>
+            <a th:if="${origen.enlace}" th:href="${origen.enlace}" rel="noopener" target="_blank">Ver en Gmail<span class="visually-hidden"> (se abre en otra pestaña)</span></a></p>
 
         <form class="hoja-form" th:action="${pendienteId == null} ? @{/pendientes} : @{/pendientes/{id}(id=${pendienteId})}" th:object="${pendiente}" method="post" novalidate>
             <div class="campo" th:classappend="${#fields.hasErrors('titulo')} ? 'campo--error'">
@@ -24,11 +24,11 @@
             <div class="campos-fila">
                 <div class="campo" th:classappend="${#fields.hasErrors('tipo')} ? 'campo--error'">
                     <label for="tipo">Tipo</label>
-                    <select id="tipo" th:field="*{tipo}" required>
+                    <select id="tipo" th:field="*{tipo}" required th:attr="aria-invalid=${#fields.hasErrors('tipo')}, aria-describedby=${#fields.hasErrors('tipo')} ? 'tipo-error'">
                         <option value="">Elige uno</option>
                         <option th:each="t : ${tipos}" th:value="${t}" th:text="${t.etiqueta}">Disfraz</option>
                     </select>
-                    <p class="campo__error" th:if="${#fields.hasErrors('tipo')}" th:errors="*{tipo}">Error</p>
+                    <p class="campo__error" id="tipo-error" th:if="${#fields.hasErrors('tipo')}" th:errors="*{tipo}">Error</p>
                 </div>
                 <div class="campo" th:classappend="${#fields.hasErrors('fechaLimite')} ? 'campo--error'">
                     <label for="fechaLimite">Fecha límite</label>
@@ -40,13 +40,13 @@
 
             <div class="campo" th:classappend="${#fields.hasErrors('agendaId')} ? 'campo--error'">
                 <label for="agendaId">Es para algo de la agenda (opcional)</label>
-                <select id="agendaId" th:field="*{agendaId}" aria-describedby="agenda-ayuda">
+                <select id="agendaId" th:field="*{agendaId}" th:attr="aria-invalid=${#fields.hasErrors('agendaId')}, aria-describedby=${#fields.hasErrors('agendaId')} ? 'agenda-ayuda agenda-error' : 'agenda-ayuda'">
                     <option value="">No</option>
                     <option th:each="c : ${ligables}" th:value="${c.id}"
                             th:text="${c.titulo} + ', ' + ${#temporals.format(c.fecha, 'd ''de'' MMMM')}">Actuación de Navidad, 18 de diciembre</option>
                 </select>
                 <p class="campo__ayuda" id="agenda-ayuda">Como el disfraz de una actuación. La fecha límite no puede ser posterior.</p>
-                <p class="campo__error" th:if="${#fields.hasErrors('agendaId')}" th:errors="*{agendaId}">Error</p>
+                <p class="campo__error" id="agenda-error" th:if="${#fields.hasErrors('agendaId')}" th:errors="*{agendaId}">Error</p>
             </div>
 
             <fieldset class="campo">
@@ -63,15 +63,15 @@
 
             <div class="campo" th:classappend="${#fields.hasErrors('material')} ? 'campo--error'">
                 <label for="material">Material que comprar (opcional)</label>
-                <textarea id="material" th:field="*{material}" rows="4" aria-describedby="material-ayuda"></textarea>
+                <textarea id="material" th:field="*{material}" rows="4" th:attr="aria-invalid=${#fields.hasErrors('material')}, aria-describedby=${#fields.hasErrors('material')} ? 'material-ayuda material-error' : 'material-ayuda'"></textarea>
                 <p class="campo__ayuda" id="material-ayuda">Una cosa por línea. Luego podrás marcarlas como compradas.</p>
-                <p class="campo__error" th:if="${#fields.hasErrors('material')}" th:errors="*{material}">Error</p>
+                <p class="campo__error" id="material-error" th:if="${#fields.hasErrors('material')}" th:errors="*{material}">Error</p>
             </div>
 
             <div class="campo" th:classappend="${#fields.hasErrors('notas')} ? 'campo--error'">
                 <label for="notas">Notas (opcional)</label>
-                <textarea id="notas" th:field="*{notas}" rows="3" maxlength="1000"></textarea>
-                <p class="campo__error" th:if="${#fields.hasErrors('notas')}" th:errors="*{notas}">Error</p>
+                <textarea id="notas" th:field="*{notas}" rows="3" maxlength="1000" th:attr="aria-invalid=${#fields.hasErrors('notas')}, aria-describedby=${#fields.hasErrors('notas')} ? 'notas-error'"></textarea>
+                <p class="campo__error" id="notas-error" th:if="${#fields.hasErrors('notas')}" th:errors="*{notas}">Error</p>
             </div>
 
             <th:block th:if="${desdeCorreo != null}">

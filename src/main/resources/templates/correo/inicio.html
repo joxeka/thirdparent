@@ -4,8 +4,6 @@
 <head>
     <title>El correo del cole</title>
     <link rel="stylesheet" th:href="@{/css/familia.css}">
-    <!-- Mientras se leen los correos, la página se recarga sola para mostrar el resultado. -->
-    <meta th:if="${leyendo}" http-equiv="refresh" content="10">
 </head>
 <body>
 <main id="contenido" layout:fragment="contenido" class="pagina">
@@ -43,7 +41,7 @@
                     <summary>Cómo conseguir una contraseña de aplicación</summary>
                     <ol>
                         <li>Tu cuenta de Google necesita la verificación en dos pasos.</li>
-                        <li>Entra en <a href="https://myaccount.google.com/apppasswords" rel="noopener" target="_blank">myaccount.google.com/apppasswords</a>.</li>
+                        <li>Entra en <a href="https://myaccount.google.com/apppasswords" rel="noopener" target="_blank">myaccount.google.com/apppasswords<span class="visually-hidden"> (se abre en otra pestaña)</span></a>.</li>
                         <li>Crea una con el nombre «ThirdParent» y copia las 16 letras que te da.</li>
                     </ol>
                 </details>
@@ -83,10 +81,12 @@
                     <dd><a th:href="@{/familia/ajustes}">De quién son los correos de cada uno</a></dd>
                     <dt>Última lectura</dt>
                     <dd>
-                        <span th:if="${leyendo}">Leyendo ahora…</span>
+                        <span th:if="${leyendo}" data-leyendo>Leyendo ahora… <a th:href="@{/correo}">Comprobar si ha terminado</a></span>
                         <span th:unless="${leyendo}" th:text="${buzon.ultimaLectura == null} ? 'Todavía ninguna' : ${#temporals.format(buzon.ultimaLectura, 'd ''de'' MMMM, HH:mm')}">Hoy</span>
                     </dd>
                 </dl>
+                <!--/* Mientras se lee, correo.js avisa aquí cuando termina, sin recargar la página. */-->
+                <p class="aviso aviso--ok" role="status" data-correo="terminado" th:if="${leyendo}"></p>
                 <div class="correo__acciones">
                     <form th:action="@{/correo/leer}" method="post" th:if="${!buzon.caida and !buzon.sinEtiqueta()}">
                         <button class="btn btn--primario btn--compacto" type="submit">Leer ahora</button>
@@ -125,7 +125,7 @@
                             </ul>
                         </div>
                         <div class="correo__acciones">
-                            <a th:if="${c.enlace}" th:href="${c.enlace}" rel="noopener" target="_blank">Ver en Gmail</a>
+                            <a th:if="${c.enlace}" th:href="${c.enlace}" rel="noopener" target="_blank">Ver en Gmail<span class="visually-hidden"> (se abre en otra pestaña)</span></a>
                             <form th:action="@{/correo/{id}/reintentar(id=${c.id})}" method="post">
                                 <button class="enlace-boton" type="submit">Volver a leer</button>
                             </form>
@@ -143,7 +143,7 @@
                 <ul class="correo__lista" th:unless="${#lists.isEmpty(historial)}">
                     <li th:each="c : ${historial}">
                         <p class="correo__asunto">
-                            <a th:if="${c.enlace}" th:href="${c.enlace}" rel="noopener" target="_blank" th:text="${c.asunto}">Excursión a la granja</a>
+                            <a th:if="${c.enlace}" th:href="${c.enlace}" rel="noopener" target="_blank"><span th:text="${c.asunto}">Excursión a la granja</span><span class="visually-hidden"> (se abre en otra pestaña)</span></a>
                             <span th:unless="${c.enlace}" th:text="${c.asunto}">Excursión a la granja</span>
                         </p>
                         <p class="correo__fecha">
@@ -166,5 +166,8 @@
         </th:block>
     </div>
 </main>
+<th:block layout:fragment="scripts">
+    <script th:if="${leyendo}" th:src="@{/js/correo.js}" defer></script>
+</th:block>
 </body>
 </html>

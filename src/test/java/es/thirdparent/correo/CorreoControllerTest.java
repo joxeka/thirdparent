@@ -106,20 +106,23 @@ class CorreoControllerTest {
                 .andExpect(content().string(containsString("action=\"/correo/desconectar\"")));
     }
 
-    /** Spec correo-del-cole, «Leyendo»: mientras se lee, la página lo dice y se recarga sola. */
+    /** Spec correo-del-cole, «Leyendo»: mientras se lee, la página lo dice y avisa al terminar sin recargarse. */
     @Test
-    void mientrasLeeLaPaginaSeRecargaSola() throws Exception {
+    void mientrasLeeLaPaginaAvisaAlTerminarSinRecargarse() throws Exception {
         when(correoService.disponible()).thenReturn(true);
         when(correoService.buzon(FAMILIA)).thenReturn(Optional.of(CONECTADO));
         when(lectura.leyendo(FAMILIA)).thenReturn(true);
 
         mvc.perform(get("/correo").with(sesion()))
                 .andExpect(content().string(containsString("Leyendo ahora")))
-                .andExpect(content().string(containsString("http-equiv=\"refresh\"")));
+                .andExpect(content().string(containsString("role=\"status\" data-correo=\"terminado\"")))
+                .andExpect(content().string(containsString("/js/correo.js")))
+                .andExpect(content().string(not(containsString("http-equiv=\"refresh\""))));
 
         when(lectura.leyendo(FAMILIA)).thenReturn(false);
         mvc.perform(get("/correo").with(sesion()))
-                .andExpect(content().string(not(containsString("http-equiv=\"refresh\""))));
+                .andExpect(content().string(not(containsString("/js/correo.js"))))
+                .andExpect(content().string(not(containsString("data-leyendo"))));
     }
 
     /** Spec correo-del-cole, «Contraseña rechazada»: vuelve al formulario con el aviso y sin la contraseña. */

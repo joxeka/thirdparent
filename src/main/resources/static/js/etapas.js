@@ -6,6 +6,9 @@
   const pestanas = [...selector.querySelectorAll('[role="tab"]')];
   const paneles = pestanas.map((p) => document.getElementById(p.getAttribute('aria-controls')));
 
+  // Con pestañas, la lista deja de ser lista: sus elementos pasan a ser paneles.
+  paneles[0].parentElement.setAttribute('role', 'presentation');
+
   paneles.forEach((panel, i) => {
     panel.setAttribute('role', 'tabpanel');
     panel.setAttribute('aria-labelledby', pestanas[i].id);

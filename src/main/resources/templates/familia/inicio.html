@@ -99,7 +99,7 @@
                     <span class="falta" th:classappend="'falta--' + ${#strings.toLowerCase(d.urgencia)}" th:text="${d.falta}">mañana</span>
                 </p>
 
-                <ul class="carril" th:if="${agenda.que.pasa()}">
+                <ul class="carril" th:if="${agenda.que.pasa()}" th:attr="aria-label='Lo que pasa el ' + ${#temporals.format(d.fecha, 'EEEE d')}">
                     <li th:if="${d.comida != null}"><div th:replace="~{fragmentos/comedor :: comida(${d.comida})}"></div></li>
                     <li th:each="e : ${d.eventos}" th:with="o=${e.cosa}">
                         <article class="evento" th:classappend="${o.importante} ? 'importante'"
@@ -123,8 +123,8 @@
                     </li>
                 </ul>
 
-                <ul class="carril" th:if="${agenda.que.preparar()}">
-                    <li class="carril__nombre" th:unless="${#lists.isEmpty(d.tareas)} or ${agenda.que.name() != 'TODO'}">Preparar</li>
+                <ul class="carril" th:if="${agenda.que.preparar()}" th:attr="aria-label='Lo que hay que preparar para el ' + ${#temporals.format(d.fecha, 'EEEE d')}">
+                    <li class="carril__nombre" aria-hidden="true" th:unless="${#lists.isEmpty(d.tareas)} or ${agenda.que.name() != 'TODO'}">Preparar</li>
                     <li th:each="p : ${d.tareas}">
                         <th:block th:replace="~{familia/inicio :: tarea(${p}, ${volver})}"></th:block>
                     </li>
@@ -156,7 +156,7 @@
          th:attr="data-color=${p.hijos.isEmpty() ? null : p.hijos[0].color}, data-hijo=${p.hijos.isEmpty() ? 'familia' : null}">
     <form class="accion" th:action="@{/pendientes/{id}/hecho(id=${p.id})}" method="post">
         <input type="hidden" name="volver" th:value="${volver}">
-        <button type="submit" class="tarea__hecho" th:attr="aria-pressed=${p.hecho}, aria-label=(${p.hecho} ? 'Deshacer: ' : 'Marcar hecho: ') + ${p.titulo}"></button>
+        <button type="submit" class="tarea__hecho" th:attr="aria-pressed=${p.hecho}, aria-label='Marcar hecho: ' + ${p.titulo}"></button>
     </form>
     <div>
         <h3 class="tarea__que"><a th:href="@{/pendientes/{id}/editar(id=${p.id})}" th:text="${p.titulo}">Disfraz de pastor</a></h3>

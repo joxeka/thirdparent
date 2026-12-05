@@ -3,51 +3,102 @@
       layout:decorate="~{layout/publico}">
 <head>
     <title>Un tercer par de manos para criar</title>
+    <link rel="stylesheet" th:href="@{/css/familia.css}">
 </head>
 <body>
 <main id="contenido" layout:fragment="contenido">
 
-    <!-- Portada: la frase, una línea y la acción, junto a la semana de una familia -->
+    <!-- Portada: la frase, una línea y la acción, junto a la agenda de una familia -->
     <section class="portada" aria-labelledby="portada-titulo">
         <div class="container portada__rejilla">
             <div class="portada__texto">
                 <h1 id="portada-titulo">Un tercer par de manos para criar.</h1>
-                <p class="lead">Salud, colegio, extraescolares y dudas de crianza, ordenados en un solo sitio.</p>
+                <p class="lead">El cole, las extraescolares, las citas y lo que hay que preparar, ordenados en un solo sitio.</p>
                 <div class="acciones">
                     <a class="btn btn--primario" th:href="@{/registro}">Crear mi familia</a>
                     <a class="btn" href="#etapas">Ver cómo ayuda</a>
                 </div>
             </div>
 
-            <figure class="semana" aria-label="Ejemplo de la semana de una familia en ThirdParent">
-                <div class="semana__hoja">
-                    <div class="semana__cabecera">
-                        <p class="semana__titulo">Esta semana</p>
-                        <p class="semana__fechas">9 al 13 de marzo</p>
+            <!--/* La agenda de una familia inventada, con las mismas piezas que la agenda real (familia.css). */-->
+            <figure class="semana" aria-label="Ejemplo de la agenda de una familia en ThirdParent">
+                <div class="semana__hoja ejemplo">
+                    <div class="ejemplo__cabecera">
+                        <p class="ejemplo__hola">Hola, Ana.</p>
+                        <p class="ejemplo__hoy">Lunes, 14 de diciembre</p>
                     </div>
-                    <ol class="semana__tira">
-                        <li class="ficha ficha--menta">
-                            <span class="ficha__dia">Lunes</span>
-                            <span class="ficha__que">Revisión de los 6 años</span>
-                            <span class="ficha__quien">Lucía, a las 17:00</span>
-                        </li>
-                        <li class="ficha ficha--pera">
-                            <span class="ficha__dia">Miércoles</span>
-                            <span class="ficha__que">Excursión al museo</span>
-                            <span class="ficha__quien">Autorización firmada</span>
-                        </li>
-                        <li class="ficha ficha--coral">
-                            <span class="ficha__dia">Jueves</span>
-                            <span class="ficha__que">Reunión de tutoría</span>
-                            <span class="ficha__quien">Falta confirmar hora</span>
-                        </li>
-                        <li class="ficha ficha--azul">
-                            <span class="ficha__dia">Viernes</span>
-                            <span class="ficha__que">Natación</span>
-                            <span class="ficha__quien">Mario, a las 17:30</span>
-                        </li>
-                    </ol>
-                    <p class="semana__resumen">Tres cosas resueltas y <mark>una pendiente</mark>.</p>
+                    <div class="ejemplo__carriles" aria-hidden="true"><span>Lo que pasa</span><span>Lo que hay que preparar</span></div>
+
+                    <div class="ejemplo__dia">
+                        <p class="ejemplo__fecha"><span class="fecha-grupo__num">14</span> <span class="fecha-grupo__nombre">lunes</span> <span class="falta falta--hoy">hoy</span></p>
+                        <ul class="carril" aria-label="Lo que pasa el lunes 14">
+                            <li>
+                                <div class="comida">
+                                    <p class="comida__titulo">Comida del cole</p>
+                                    <p class="comida__platos">Macarrones · Merluza · Fruta</p>
+                                </div>
+                            </li>
+                            <li>
+                                <div class="evento" data-color="coral">
+                                    <p class="evento__hora">17:00 <small>a 17:30</small></p>
+                                    <div>
+                                        <p class="evento__que">Revisión de los 6 años</p>
+                                        <p class="evento__tipo">Médico</p>
+                                        <span class="quien"><span class="chip">Lucía</span></span>
+                                    </div>
+                                </div>
+                            </li>
+                        </ul>
+                        <ul class="carril" aria-label="Lo que hay que preparar para el lunes 14">
+                            <li>
+                                <div class="tarea" data-color="azul">
+                                    <span class="tarea__hecho" aria-hidden="true"></span>
+                                    <div>
+                                        <p class="tarea__que">Firmar la autorización</p>
+                                        <p class="tarea__tipo">Trámite</p>
+                                        <p class="tarea__para">Para: Excursión a la granja</p>
+                                        <span class="quien"><span class="chip">Mario</span></span>
+                                    </div>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="ejemplo__dia">
+                        <p class="ejemplo__fecha"><span class="fecha-grupo__num">15</span> <span class="fecha-grupo__nombre">martes</span> <span class="falta falta--pronto">mañana</span></p>
+                        <ul class="carril" aria-label="Lo que pasa el martes 15">
+                            <li>
+                                <div class="comida">
+                                    <p class="comida__titulo">Comida del cole</p>
+                                    <p class="comida__platos">Lentejas · Pollo asado · Yogur</p>
+                                </div>
+                            </li>
+                            <li>
+                                <div class="evento" data-color="azul">
+                                    <p class="evento__hora">17:30 <small>a 18:30</small></p>
+                                    <div>
+                                        <p class="evento__que">Natación</p>
+                                        <p class="evento__tipo">Extraescolar, cada semana</p>
+                                        <span class="quien"><span class="chip">Mario</span></span>
+                                    </div>
+                                </div>
+                            </li>
+                        </ul>
+                        <ul class="carril" aria-label="Lo que hay que preparar para el martes 15">
+                            <li>
+                                <div class="tarea" data-color="coral">
+                                    <span class="tarea__hecho" aria-hidden="true"></span>
+                                    <div>
+                                        <p class="tarea__que">Disfraz de pastor</p>
+                                        <p class="tarea__tipo">Disfraz</p>
+                                        <p class="tarea__para">Para: Función de Navidad</p>
+                                        <p class="avance">1 de 3 comprados <span class="avance__barra" aria-hidden="true"><span style="width: 33%"></span></span></p>
+                                        <span class="quien"><span class="chip">Lucía</span></span>
+                                    </div>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
                 </div>
                 <figcaption class="visually-hidden">Ejemplo ilustrativo con datos inventados.</figcaption>
             </figure>
@@ -77,7 +128,7 @@
                 <li class="etapa" id="etapa-2">
                     <h3>Los primeros años</h3>
                     <ul>
-                        <li>Calendario de vacunas y revisiones</li>
+                        <li>Citas del pediatra y revisiones</li>
                         <li>Sueño, comidas y crecimiento</li>
                         <li>Escuela infantil y plazos</li>
                     </ul>
@@ -110,28 +161,6 @@
         </div>
     </section>
 
-    <!-- Salud: la ficha de un hijo construida como el producto -->
-    <section class="salud" id="salud" aria-labelledby="salud-titulo">
-        <div class="container salud__rejilla">
-            <div class="salud__texto">
-                <h2 id="salud-titulo">Su historia de salud, siempre a mano.</h2>
-                <p class="lead">Vacunas, alergias, revisiones y la talla de cada año, listas para enseñarlas en la consulta.</p>
-            </div>
-            <div class="ficha-salud" aria-label="Ejemplo de ficha de salud">
-                <div class="ficha-salud__cabecera">
-                    <p class="ficha-salud__nombre">Lucía</p>
-                    <p class="ficha-salud__edad">6 años</p>
-                </div>
-                <ul class="vacunas">
-                    <li class="vacunas__fila vacunas__fila--hecha"><span>Triple vírica</span><span>Puesta</span></li>
-                    <li class="vacunas__fila vacunas__fila--hecha"><span>Varicela</span><span>Puesta</span></li>
-                    <li class="vacunas__fila vacunas__fila--proxima"><span>Dosis de los 6 años</span><span>Pedir cita</span></li>
-                </ul>
-                <p class="ficha-salud__nota">Alergia apuntada: <mark>frutos secos</mark></p>
-            </div>
-        </div>
-    </section>
-
     <!-- Privacidad: hoja de tinta rasgada -->
     <section class="privacidad" id="privacidad" aria-labelledby="privacidad-titulo">
         <div class="container privacidad__rejilla">
@@ -144,31 +173,13 @@
         </div>
     </section>
 
-    <!-- Preguntas -->
-    <section class="preguntas" id="preguntas" aria-labelledby="preguntas-titulo">
-        <div class="container preguntas__rejilla">
-            <h2 id="preguntas-titulo">Preguntas que nos hacéis.</h2>
-            <div class="preguntas__lista">
-                <details>
-                    <summary>¿Para qué edades sirve?</summary>
-                    <p>Desde el embarazo hasta la adolescencia. Cada etapa tiene su parte y la web cambia con la edad de tus hijos.</p>
-                </details>
-                <details>
-                    <summary>¿Sustituye al pediatra?</summary>
-                    <p>No. Te ayuda a tenerlo todo ordenado y a preparar las visitas; las decisiones de salud, siempre con tu pediatra.</p>
-                </details>
-                <details>
-                    <summary>¿Quién puede ver lo que apunto?</summary>
-                    <p>Solo las personas de tu familia. Nadie más tiene acceso a los datos de tus hijos.</p>
-                </details>
-            </div>
-        </div>
-    </section>
-
     <!-- Cierre: la acción de la portada en una banda pera -->
     <section class="cierre" aria-labelledby="cierre-titulo">
         <div class="container cierre__fila">
-            <h2 id="cierre-titulo">Empieza por lo que más te pesa hoy.</h2>
+            <div class="cierre__texto">
+                <h2 id="cierre-titulo">Deja de llevarlo todo en la cabeza.</h2>
+                <p class="lead">Crea tu familia en un minuto y apunta lo primero que tengas pendiente.</p>
+            </div>
             <a class="btn btn--primario btn--tinta" th:href="@{/registro}">Crear mi familia</a>
         </div>
     </section>
