@@ -1,0 +1,45 @@
+schema: spec-driven
+
+# Project context (optional)
+# Add only constraints that should guide OpenSpec artifacts and workflows.
+# Include constraints an agent cannot infer by reading the code.
+# Keep general project documentation and discoverable codebase facts out.
+# Example:
+#   context: |
+#     Designs and tasks must cover Windows, macOS, and Linux
+#     Write all artifacts in Spanish
+context: |
+  Escribe los artefactos en español. Los encabezados y palabras clave que lee
+  OpenSpec van en inglés (## Purpose, ## ADDED/MODIFIED Requirements,
+  ### Requirement:, #### Scenario:, SHALL/MUST, GIVEN/WHEN/THEN/AND); todo lo
+  demás, en español.
+
+# Per-artifact rules (optional)
+# Add custom rules for specific artifacts.
+# Example:
+#   rules:
+#     proposal:
+#       - Keep proposals under 500 words
+#       - Always state what is out of scope
+#     tasks:
+#       - Break tasks into chunks of max 2 hours
+rules:
+  specs:
+    - Cada requisito lleva SHALL o MUST en su texto y cada escenario, un paso GIVEN o WHEN y otro THEN, para que pase openspec validate --strict.
+    - Sin nombres de clases, métodos, tablas ni rutas de código; sí se nombran las rutas públicas (p. ej., /admin/**), porque son comportamiento observable.
+    - Los valores configurables se describen como ajustes («la antelación configurada de los recordatorios»), no como cifras; las constantes fijas que no se configuran sí se escriben.
+    - Las cifras de ejemplo van en los escenarios, no en el texto del requisito.
+    - Cada regla transversal tiene una sola capacidad dueña; las demás no la repiten.
+    - Describe el comportamiento del código en master; si parece un fallo, no lo conviertas en requisito y anótalo como pregunta abierta en design.md.
+
+# Per-operation guidance (optional)
+# Add advisory guidance for how apply and archive work should be conducted.
+# This is separate from artifact rules above.
+# Example:
+#   operations:
+#     apply:
+#       guidance:
+#         - Keep test summaries concise
+#     archive:
+#       guidance:
+#         - Summarize the archive outcome before finishing

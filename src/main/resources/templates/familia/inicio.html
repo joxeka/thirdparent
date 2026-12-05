@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/publico}">
+<head>
+    <title>Tu familia</title>
+</head>
+<body>
+<main id="contenido" layout:fragment="contenido">
+    <section class="acceso">
+        <div class="container acceso__rejilla">
+            <div class="acceso__texto">
+                <h1>Hola, <span th:text="${nombre}">Ana</span>.</h1>
+                <p class="lead">La cuenta de tu familia ya está creada.</p>
+            </div>
+            <div class="hoja-form">
+                <h2 class="hoja-form__titulo">Lo siguiente: tus hijos</h2>
+                <p>Muy pronto podrás añadir a tus hijos y ver lo que toca según su edad.</p>
+            </div>
+        </div>
+    </section>
+</main>
+</body>
+</html>

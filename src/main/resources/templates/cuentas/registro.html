@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/publico}">
+<head>
+    <title>Crea la cuenta de tu familia</title>
+</head>
+<body>
+<main id="contenido" layout:fragment="contenido">
+    <section class="acceso">
+        <div class="container acceso__rejilla">
+            <div class="acceso__texto">
+                <h1>Crea la cuenta de tu familia.</h1>
+                <p class="lead">Solo lo básico. Lo de tus hijos lo añades después, cuando quieras.</p>
+            </div>
+
+            <form class="hoja-form" th:action="@{/registro}" th:object="${registro}" method="post" novalidate>
+                <div class="aviso" th:if="${correoRepetido}" role="alert">
+                    Ya hay una cuenta con ese correo. <a th:href="@{/login}">Entra con ella</a>.
+                </div>
+
+                <div class="campo" th:classappend="${#fields.hasErrors('nombre')} ? 'campo--error'">
+                    <label for="nombre">Tu nombre</label>
+                    <input id="nombre" type="text" th:field="*{nombre}" autocomplete="given-name" maxlength="80" required
+                           th:attr="aria-invalid=${#fields.hasErrors('nombre')}, aria-describedby=${#fields.hasErrors('nombre')} ? 'nombre-error'">
+                    <p class="campo__error" id="nombre-error" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}">Error</p>
+                </div>
+
+                <div class="campo" th:classappend="${#fields.hasErrors('correo')} ? 'campo--error'">
+                    <label for="correo">Correo</label>
+                    <input id="correo" type="email" th:field="*{correo}" autocomplete="email" maxlength="254" required
+                           th:attr="aria-invalid=${#fields.hasErrors('correo')}, aria-describedby=${#fields.hasErrors('correo')} ? 'correo-error'">
+                    <p class="campo__error" id="correo-error" th:if="${#fields.hasErrors('correo')}" th:errors="*{correo}">Error</p>
+                </div>
+
+                <div class="campo" th:classappend="${#fields.hasErrors('contrasena')} ? 'campo--error'">
+                    <label for="contrasena">Contraseña</label>
+                    <input id="contrasena" type="password" name="contrasena" value="" autocomplete="new-password"
+                           minlength="10" maxlength="128" required
+                           th:attr="aria-invalid=${#fields.hasErrors('contrasena')}, aria-describedby=${#fields.hasErrors('contrasena')} ? 'contrasena-ayuda contrasena-error' : 'contrasena-ayuda'">
+                    <p class="campo__ayuda" id="contrasena-ayuda">Al menos 10 caracteres.</p>
+                    <p class="campo__error" id="contrasena-error" th:if="${#fields.hasErrors('contrasena')}" th:errors="*{contrasena}">Error</p>
+                </div>
+
+                <div class="campo campo--casilla" th:classappend="${#fields.hasErrors('aceptaPrivacidad')} ? 'campo--error'">
+                    <input id="aceptaPrivacidad" type="checkbox" th:field="*{aceptaPrivacidad}" required
+                           th:attr="aria-invalid=${#fields.hasErrors('aceptaPrivacidad')}, aria-describedby=${#fields.hasErrors('aceptaPrivacidad')} ? 'privacidad-error'">
+                    <label for="aceptaPrivacidad">He leído y acepto la política de privacidad.</label>
+                    <p class="campo__error" id="privacidad-error" th:if="${#fields.hasErrors('aceptaPrivacidad')}" th:errors="*{aceptaPrivacidad}">Error</p>
+                </div>
+
+                <button class="btn btn--primario btn--ancho" type="submit">Crear mi familia</button>
+                <p class="hoja-form__pie">¿Ya tienes cuenta? <a th:href="@{/login}">Entra</a></p>
+            </form>
+        </div>
+    </section>
+</main>
+</body>
+</html>

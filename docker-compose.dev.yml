@@ -1,0 +1,18 @@
+# Solo para desarrollo local: PostgreSQL de ThirdParent en el puerto 5433, para no
+# chocar con otras bases de datos del equipo. No es la configuración de producción.
+#   docker compose -f docker-compose.dev.yml up -d
+services:
+  db:
+    image: postgres:16
+    container_name: thirdparent-db
+    environment:
+      POSTGRES_DB: thirdparent
+      POSTGRES_USER: ${DB_USERNAME:-thirdparent}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Define DB_PASSWORD en .env}
+    ports:
+      - "5433:5432"
+    volumes:
+      - thirdparent-db:/var/lib/postgresql/data
+
+volumes:
+  thirdparent-db:

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/publico}">
+<head>
+    <title>Un tercer par de manos para criar</title>
+</head>
+<body>
+<main id="contenido" layout:fragment="contenido">
+
+    <!-- Portada: la frase, una línea y la acción, junto a la semana de una familia -->
+    <section class="portada" aria-labelledby="portada-titulo">
+        <div class="container portada__rejilla">
+            <div class="portada__texto">
+                <h1 id="portada-titulo">Un tercer par de manos para criar.</h1>
+                <p class="lead">Salud, colegio, extraescolares y dudas de crianza, ordenados en un solo sitio.</p>
+                <div class="acciones">
+                    <a class="btn btn--primario" th:href="@{/registro}">Crear mi familia</a>
+                    <a class="btn" href="#etapas">Ver cómo ayuda</a>
+                </div>
+            </div>
+
+            <figure class="semana" aria-label="Ejemplo de la semana de una familia en ThirdParent">
+                <div class="semana__hoja">
+                    <div class="semana__cabecera">
+                        <p class="semana__titulo">Esta semana</p>
+                        <p class="semana__fechas">9 al 13 de marzo</p>
+                    </div>
+                    <ol class="semana__tira">
+                        <li class="ficha ficha--menta">
+                            <span class="ficha__dia">Lunes</span>
+                            <span class="ficha__que">Revisión de los 6 años</span>
+                            <span class="ficha__quien">Lucía, a las 17:00</span>
+                        </li>
+                        <li class="ficha ficha--pera">
+                            <span class="ficha__dia">Miércoles</span>
+                            <span class="ficha__que">Excursión al museo</span>
+                            <span class="ficha__quien">Autorización firmada</span>
+                        </li>
+                        <li class="ficha ficha--coral">
+                            <span class="ficha__dia">Jueves</span>
+                            <span class="ficha__que">Reunión de tutoría</span>
+                            <span class="ficha__quien">Falta confirmar hora</span>
+                        </li>
+                        <li class="ficha ficha--azul">
+                            <span class="ficha__dia">Viernes</span>
+                            <span class="ficha__que">Natación</span>
+                            <span class="ficha__quien">Mario, a las 17:30</span>
+                        </li>
+                    </ol>
+                    <p class="semana__resumen">Tres cosas resueltas y <mark>una pendiente</mark>.</p>
+                </div>
+                <figcaption class="visually-hidden">Ejemplo ilustrativo con datos inventados.</figcaption>
+            </figure>
+        </div>
+    </section>
+
+    <!-- Por etapas: cada etapa de la crianza con lo que ThirdParent ordena en ella -->
+    <section class="etapas" id="etapas" aria-labelledby="etapas-titulo">
+        <div class="container">
+            <h2 id="etapas-titulo">Cada etapa trae sus propias dudas.</h2>
+            <div class="etapas__selector" role="tablist" aria-label="Etapas" hidden>
+                <button type="button" role="tab" aria-selected="true" aria-controls="etapa-1" id="tab-1">Esperando</button>
+                <button type="button" role="tab" aria-selected="false" aria-controls="etapa-2" id="tab-2" tabindex="-1">0 a 3 años</button>
+                <button type="button" role="tab" aria-selected="false" aria-controls="etapa-3" id="tab-3" tabindex="-1">3 a 6 años</button>
+                <button type="button" role="tab" aria-selected="false" aria-controls="etapa-4" id="tab-4" tabindex="-1">6 a 12 años</button>
+                <button type="button" role="tab" aria-selected="false" aria-controls="etapa-5" id="tab-5" tabindex="-1">Adolescencia</button>
+            </div>
+            <ol class="etapas__lista">
+                <li class="etapa" id="etapa-1">
+                    <h3>Preparar la llegada</h3>
+                    <ul>
+                        <li>Citas y pruebas del embarazo</li>
+                        <li>Lo que de verdad hace falta comprar</li>
+                        <li>Permisos de nacimiento y trámites</li>
+                    </ul>
+                </li>
+                <li class="etapa" id="etapa-2">
+                    <h3>Los primeros años</h3>
+                    <ul>
+                        <li>Calendario de vacunas y revisiones</li>
+                        <li>Sueño, comidas y crecimiento</li>
+                        <li>Escuela infantil y plazos</li>
+                    </ul>
+                </li>
+                <li class="etapa" id="etapa-3">
+                    <h3>Empieza el cole</h3>
+                    <ul>
+                        <li>Matrícula, uniformes y listas</li>
+                        <li>Rabietas, límites y rutinas</li>
+                        <li>Cumpleaños y primeras amistades</li>
+                    </ul>
+                </li>
+                <li class="etapa" id="etapa-4">
+                    <h3>Primaria</h3>
+                    <ul>
+                        <li>Deberes, notas y tutorías</li>
+                        <li>Extraescolares y horarios</li>
+                        <li>Pantallas y tiempo libre</li>
+                    </ul>
+                </li>
+                <li class="etapa" id="etapa-5">
+                    <h3>Adolescencia</h3>
+                    <ul>
+                        <li>Móvil, redes y seguridad</li>
+                        <li>Instituto y orientación</li>
+                        <li>Hablar sin acabar discutiendo</li>
+                    </ul>
+                </li>
+            </ol>
+        </div>
+    </section>
+
+    <!-- Salud: la ficha de un hijo construida como el producto -->
+    <section class="salud" id="salud" aria-labelledby="salud-titulo">
+        <div class="container salud__rejilla">
+            <div class="salud__texto">
+                <h2 id="salud-titulo">Su historia de salud, siempre a mano.</h2>
+                <p class="lead">Vacunas, alergias, revisiones y la talla de cada año, listas para enseñarlas en la consulta.</p>
+            </div>
+            <div class="ficha-salud" aria-label="Ejemplo de ficha de salud">
+                <div class="ficha-salud__cabecera">
+                    <p class="ficha-salud__nombre">Lucía</p>
+                    <p class="ficha-salud__edad">6 años</p>
+                </div>
+                <ul class="vacunas">
+                    <li class="vacunas__fila vacunas__fila--hecha"><span>Triple vírica</span><span>Puesta</span></li>
+                    <li class="vacunas__fila vacunas__fila--hecha"><span>Varicela</span><span>Puesta</span></li>
+                    <li class="vacunas__fila vacunas__fila--proxima"><span>Dosis de los 6 años</span><span>Pedir cita</span></li>
+                </ul>
+                <p class="ficha-salud__nota">Alergia apuntada: <mark>frutos secos</mark></p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Privacidad: hoja de tinta rasgada -->
+    <section class="privacidad" id="privacidad" aria-labelledby="privacidad-titulo">
+        <div class="container privacidad__rejilla">
+            <h2 id="privacidad-titulo">Los datos de tus hijos son tuyos.</h2>
+            <ul class="privacidad__lista">
+                <li><strong>Solo tu familia</strong> ve y cambia su información.</li>
+                <li><strong>Pedimos lo justo:</strong> nada que no haga falta.</li>
+                <li><strong>No se los pasamos a nadie</strong> para anuncios ni estudios.</li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- Preguntas -->
+    <section class="preguntas" id="preguntas" aria-labelledby="preguntas-titulo">
+        <div class="container preguntas__rejilla">
+            <h2 id="preguntas-titulo">Preguntas que nos hacéis.</h2>
+            <div class="preguntas__lista">
+                <details>
+                    <summary>¿Para qué edades sirve?</summary>
+                    <p>Desde el embarazo hasta la adolescencia. Cada etapa tiene su parte y la web cambia con la edad de tus hijos.</p>
+                </details>
+                <details>
+                    <summary>¿Sustituye al pediatra?</summary>
+                    <p>No. Te ayuda a tenerlo todo ordenado y a preparar las visitas; las decisiones de salud, siempre con tu pediatra.</p>
+                </details>
+                <details>
+                    <summary>¿Quién puede ver lo que apunto?</summary>
+                    <p>Solo las personas de tu familia. Nadie más tiene acceso a los datos de tus hijos.</p>
+                </details>
+            </div>
+        </div>
+    </section>
+
+    <!-- Cierre: la acción de la portada en una banda pera -->
+    <section class="cierre" aria-labelledby="cierre-titulo">
+        <div class="container cierre__fila">
+            <h2 id="cierre-titulo">Empieza por lo que más te pesa hoy.</h2>
+            <a class="btn btn--primario btn--tinta" th:href="@{/registro}">Crear mi familia</a>
+        </div>
+    </section>
+
+</main>
+
+<th:block layout:fragment="scripts">
+    <script th:src="@{/js/etapas.js}" defer></script>
+</th:block>
+</body>
+</html>

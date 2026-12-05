@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title layout:title-pattern="$CONTENT_TITLE · $LAYOUT_TITLE">ThirdParent</title>
+    <meta name="description" content="ThirdParent ayuda a madres y padres con todo lo relacionado con sus hijos: salud, colegio, actividades y crianza, en un mismo sitio.">
+    <link rel="preconnect" href="https://api.fontshare.com">
+    <link href="https://api.fontshare.com/v2/css?f[]=chillax@500,600&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/publico.css}">
+</head>
+<body>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+
+<header class="barra">
+    <div class="container barra__fila">
+        <a class="marca" th:href="@{/}" aria-label="ThirdParent, inicio">Third<span>Parent</span></a>
+        <nav class="barra__nav" aria-label="Principal">
+            <a href="/#etapas">Por etapas</a>
+            <a href="/#salud">Salud</a>
+            <a href="/#privacidad">Privacidad</a>
+            <a href="/#preguntas">Preguntas</a>
+        </nav>
+        <div class="barra__cuenta" sec:authorize="!isAuthenticated()">
+            <a class="barra__entrar" th:href="@{/login}">Entrar</a>
+            <a class="btn btn--primario btn--compacto" th:href="@{/registro}">Crear mi familia</a>
+        </div>
+        <div class="barra__cuenta" sec:authorize="isAuthenticated()">
+            <a class="barra__entrar" th:href="@{/familia}">Mi familia</a>
+            <form th:action="@{/logout}" method="post">
+                <button class="btn btn--compacto" type="submit">Salir</button>
+            </form>
+        </div>
+    </div>
+</header>
+
+<main id="contenido" layout:fragment="contenido"></main>
+
+<footer class="pie">
+    <div class="container">
+        <p class="pie__frase">Criar es cosa de equipo. Nosotros ponemos el orden.</p>
+        <div class="pie__fila">
+            <a class="marca" th:href="@{/}">Third<span>Parent</span></a>
+            <nav class="pie__nav" aria-label="Pie">
+                <a href="/#etapas">Por etapas</a>
+                <a href="/#privacidad">Privacidad</a>
+                <a href="/#preguntas">Preguntas</a>
+            </nav>
+            <p class="pie__legal">© <span th:text="${#temporals.format(#temporals.createNow(), 'yyyy')}">2026</span> ThirdParent</p>
+        </div>
+    </div>
+</footer>
+
+<th:block layout:fragment="scripts"></th:block>
+</body>
+</html>

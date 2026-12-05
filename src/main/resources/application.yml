@@ -1,0 +1,37 @@
+spring:
+  application:
+    name: thirdparent
+
+  # La web es solo en español: fechas y números con formato español para todos,
+  # también para quien no manda Accept-Language.
+  web:
+    locale: es_ES
+    locale-resolver: fixed
+
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5433/thirdparent}
+    username: ${DB_USERNAME:thirdparent}
+    password: ${DB_PASSWORD:}
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: Europe/Madrid
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+  thymeleaf:
+    cache: true
+    encoding: UTF-8
+
+server:
+  port: 8080
+  # Detrás de un proxy inverso: confía en X-Forwarded-* para construir URLs https.
+  forward-headers-strategy: framework

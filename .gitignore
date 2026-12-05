@@ -1,0 +1,20 @@
+# Secretos locales
+.env
+
+# Build
+/build/
+/.gradle/
+HELP.md
+
+# IDE
+/.idea/
+*.iml
+/.vscode/
+/out/
+/bin/
+
+# macOS
+.DS_Store
+
+# Registro y capturas locales de la herramienta de diseño
+/.hallmark/

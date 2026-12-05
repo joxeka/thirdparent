@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/publico}">
+<head>
+    <title>Entrar</title>
+</head>
+<body>
+<main id="contenido" layout:fragment="contenido">
+    <section class="acceso">
+        <div class="container acceso__rejilla">
+            <div class="acceso__texto">
+                <h1>Hola de nuevo.</h1>
+                <p class="lead">Entra para ver lo de tu familia.</p>
+            </div>
+
+            <form class="hoja-form" th:action="@{/login}" method="post">
+                <div class="aviso" th:if="${param.error}" role="alert">Correo o contraseña incorrectos.</div>
+                <div class="aviso aviso--ok" th:if="${param.logout}" role="status">Has cerrado la sesión.</div>
+
+                <div class="campo">
+                    <label for="correo">Correo</label>
+                    <input id="correo" type="email" name="correo" autocomplete="email" required>
+                </div>
+                <div class="campo">
+                    <label for="contrasena">Contraseña</label>
+                    <input id="contrasena" type="password" name="contrasena" autocomplete="current-password" required>
+                </div>
+
+                <button class="btn btn--primario btn--ancho" type="submit">Entrar</button>
+                <p class="hoja-form__pie">¿Aún no tienes cuenta? <a th:href="@{/registro}">Crea la de tu familia</a></p>
+            </form>
+        </div>
+    </section>
+</main>
+</body>
+</html>

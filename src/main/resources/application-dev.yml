@@ -1,0 +1,17 @@
+spring:
+  jpa:
+    show-sql: true
+    hibernate:
+      # Con Flyway activo, dev usa exactamente el mismo esquema que producción.
+      ddl-auto: validate
+  # Plantillas y estáticos leídos directamente de src/: un cambio de HTML o CSS se
+  # ve al recargar, sin reiniciar ni recompilar. Rutas relativas a la raíz del
+  # proyecto, que es el directorio de trabajo de gradlew bootRun.
+  thymeleaf:
+    cache: false
+    prefix: file:src/main/resources/templates/
+  web:
+    resources:
+      static-locations: file:src/main/resources/static/, classpath:/static/
+      cache:
+        period: 0
