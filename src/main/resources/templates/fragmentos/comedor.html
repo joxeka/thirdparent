@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--/* Lo que comen en el cole un día: una línea por menú; con varios menús, cada una dice para quién es. */-->
+<div th:fragment="comida(c)" class="comida" data-comida="cole">
+    <p class="comida__titulo">Comida del cole</p>
+    <ul class="comida__lineas">
+        <li th:each="l : ${c.lineas}" class="comida__linea">
+            <span class="quien" th:if="${c.variosMenus()}"><th:block th:replace="~{fragmentos/familia :: chips(${l.hijos})}"></th:block></span>
+            <span class="comida__platos" th:text="${#strings.listJoin(l.platos(), ' · ')}">Macarrones · Merluza · Fruta</span>
+        </li>
+    </ul>
+</div>
+</body>
+</html>
