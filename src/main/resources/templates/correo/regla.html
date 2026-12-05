@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/publico}">
+<head>
+    <title>De quién son sus correos</title>
+    <link rel="stylesheet" th:href="@{/css/familia.css}">
+</head>
+<body>
+<main id="contenido" layout:fragment="contenido" class="pagina">
+    <div class="container pagina--estrecha">
+        <h1>De quién son sus correos</h1>
+        <p class="pagina__sub">Lo que llegue de <strong th:text="${remitente}">profe.mario@cole.es</strong> se apuntará para quien elijas, sin preguntárselo a la IA. Lo ya apuntado no cambia.</p>
+
+        <form class="hoja-form" th:action="@{/correo/{id}/regla(id=${correoId})}" th:object="${regla}" method="post">
+            <fieldset class="campo" th:classappend="${sinQuien} ? 'campo--error'">
+                <legend>Sus correos son de</legend>
+                <div class="casillas">
+                    <label class="casilla" th:each="h : ${hijos}" th:attr="data-color=${h.color}">
+                        <input type="checkbox" th:field="*{hijos}" th:value="${h.id}">
+                        <span class="chip" th:text="${h.nombre}">Mario</span>
+                    </label>
+                    <label class="casilla" data-hijo="familia">
+                        <input type="checkbox" th:field="*{paraTodos}">
+                        <span class="chip" data-hijo="familia">Toda la familia</span>
+                    </label>
+                </div>
+                <p class="campo__error" th:if="${sinQuien}">Elige al menos un hijo o toda la familia.</p>
+            </fieldset>
+            <div class="hoja-form__botones">
+                <button class="btn btn--primario" type="submit">Recordar</button>
+                <a th:href="@{/correo}">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</main>
+</body>
+</html>

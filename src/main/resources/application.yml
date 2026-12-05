@@ -22,6 +22,8 @@ spring:
       hibernate:
         jdbc:
           time_zone: Europe/Madrid
+        # Colecciones perezosas (material de los pendientes) en lotes, sin N+1.
+        default_batch_fetch_size: 50
 
   flyway:
     enabled: true
@@ -35,3 +37,35 @@ server:
   port: 8080
   # Detrás de un proxy inverso: confía en X-Forwarded-* para construir URLs https.
   forward-headers-strategy: framework
+
+thirdparent:
+  # Correo del cole. Sin IA_API_KEY o sin CORREO_CLAVE_CIFRADO la función queda desactivada.
+  correo:
+    # openai o anthropic; el modelo, si no se da, es el del proveedor (gpt-6.2-astra o claude-opus-5-5)
+    proveedor: ${IA_PROVEEDOR:openai}
+    clave-ia: ${IA_API_KEY:}
+    clave-cifrado: ${CORREO_CLAVE_CIFRADO:}
+    modelo: ${IA_MODELO:}
+    intervalo: PT15M
+    # Al conectar se leen los correos de la última semana, como mucho los 25 más recientes. Los buzones VIP
+    # (direcciones de Gmail separadas por comas en CORREO_BUZONES_VIP) leen 30 días y hasta 200 correos.
+    primera-lectura:
+      dias: 7
+      maximo: 25
+      dias-vip: 30
+      maximo-vip: 200
+      buzones-vip: ${CORREO_BUZONES_VIP:}
+    tamano-maximo-adjunto: 10MB
+    intentos-ia: 3
+    imap:
+      host: imap.gmail.com
+      puerto: 993
+      ssl: true
+      tiempo-maximo: PT30S
+    # Plataformas de los colegios que mandan las circulares como enlace y no como adjunto.
+    dominios-enlaces: alexiaedu.com
+
+logging:
+  level:
+    # El JDK registra la dirección completa (con el token de acceso de Alexia) cuando una cookie no es válida.
+    java.net.CookieManager: off

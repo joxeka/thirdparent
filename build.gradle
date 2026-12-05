@@ -27,6 +27,7 @@ repositories {
 // Boot 4.2.0. Aquí van todas, en un único bloque: no se vuelve a la versión por defecto
 // de Boot sin justificarlo.
 ext['archunit.version'] = '1.5.1'
+ext['greenmail.version'] = '2.1.3'
 
 dependencies {
     // Web + Thymeleaf
@@ -45,6 +46,9 @@ dependencies {
     implementation 'org.flywaydb:flyway-database-postgresql'
     runtimeOnly 'org.postgresql:postgresql'
 
+    // Correo del cole: lectura IMAP de Gmail (Jakarta Mail)
+    implementation 'org.springframework.boot:spring-boot-starter-mail'
+
     // Utilidades
     compileOnly 'org.projectlombok:lombok'
     annotationProcessor 'org.projectlombok:lombok'
@@ -57,6 +61,8 @@ dependencies {
     testImplementation 'org.springframework.boot:spring-boot-starter-security-test'
     testImplementation 'org.springframework.boot:spring-boot-starter-data-jpa-test'
     testImplementation "com.tngtech.archunit:archunit-junit5:${property('archunit.version')}"
+    // Servidor IMAP en memoria: las pruebas nunca leen un buzón real
+    testImplementation "com.icegreen:greenmail-junit5:${property('greenmail.version')}"
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 

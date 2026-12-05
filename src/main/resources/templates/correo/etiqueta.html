@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/publico}">
+<head>
+    <title>Elige la etiqueta</title>
+    <link rel="stylesheet" th:href="@{/css/familia.css}">
+</head>
+<body>
+<main id="contenido" layout:fragment="contenido" class="pagina">
+    <div class="container pagina--estrecha correo">
+        <h1>¿Qué etiqueta leo?</h1>
+        <p class="aviso" role="alert" th:if="${aviso}" th:text="${aviso}">Aviso.</p>
+        <p class="vacio">Solo leeré los correos de la etiqueta que elijas en <strong th:text="${buzon.direccion}">tu buzón</strong>. Lo mejor es una etiqueta donde Gmail guarde solo los correos del cole.</p>
+
+        <form class="hoja-form" th:action="@{/correo/etiqueta}" method="post">
+            <p class="vacio" th:if="${#lists.isEmpty(etiquetas)}">Tu buzón no tiene ninguna etiqueta. Crea una en Gmail, con un filtro que le mande los correos del cole, y vuelve aquí.</p>
+            <fieldset class="campo" th:unless="${#lists.isEmpty(etiquetas)}">
+                <legend>Etiquetas de tu buzón</legend>
+                <label class="casilla" th:each="e, i : ${etiquetas}">
+                    <input type="radio" name="etiqueta" th:value="${e}" th:checked="${e == buzon.etiqueta}" required>
+                    <span th:text="${e}">Colegio</span>
+                </label>
+            </fieldset>
+            <div class="hoja-form__botones">
+                <button class="btn btn--primario" type="submit" th:unless="${#lists.isEmpty(etiquetas)}">Usar esta etiqueta</button>
+                <a th:href="@{/correo}">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</main>
+</body>
+</html>
