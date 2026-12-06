@@ -32,7 +32,10 @@ import es.thirdparent.pendientes.repository.PendienteRepository;
 import es.thirdparent.pendientes.service.FechaLimitePosteriorException;
 import es.thirdparent.pendientes.service.PendientesService;
 
-/** Spec pendientes, «Fecha límite posterior», «Pendiente vencido» y «Material del trabajo», sin base de datos. */
+/**
+ * Spec pendientes, «Fecha límite posterior», «Pendiente vencido», «Material del trabajo» y «Disfraz para la actuación»,
+ * sin base de datos.
+ */
 class PendientesServiceTest {
 
     private static final Long FAMILIA = 1L;
@@ -69,12 +72,30 @@ class PendientesServiceTest {
         trabajo.alternarMaterial(0);
         trabajo.alternarMaterial(1);
         when(repo.findByFamiliaIdAndHechoFalseOrderByFechaLimiteAscIdAsc(FAMILIA)).thenReturn(List.of(trabajo));
-        when(agenda.titulos(eq(FAMILIA), anyCollection())).thenReturn(Map.of());
+        when(agenda.ligadas(eq(FAMILIA), anyCollection())).thenReturn(Map.of());
 
         PendienteVista vista = servicio.sinHacer(FAMILIA).getFirst();
 
         assertThat(vista.vencido()).isTrue();
         assertThat(vista.comprados()).isEqualTo(2);
         assertThat(vista.materiales()).hasSize(3);
+    }
+
+    /** Spec pendientes, «Disfraz para la actuación»: muestra para qué cosa de la agenda es y de qué día. */
+    @Test
+    void unPendienteLigadoSabeElTituloYLaFechaDeSuCosa() {
+        Pendiente disfraz = new Pendiente(FAMILIA, Instant.EPOCH);
+        disfraz.actualizar("Comprar disfraz de pastor", TipoPendiente.DISFRAZ, LocalDate.of(2026, 12, 18), null, 7L,
+                Set.of(), List.of());
+        when(repo.findByFamiliaIdAndHechoFalseOrderByFechaLimiteAscIdAsc(FAMILIA)).thenReturn(List.of(disfraz));
+        when(agenda.ligadas(FAMILIA, List.of(7L))).thenReturn(
+                Map.of(7L, new CosaLigable(7L, "Actuación de Navidad", LocalDate.of(2026, 12, 18))));
+
+        PendienteVista vista = servicio.sinHacer(FAMILIA).getFirst();
+
+        assertThat(vista.agendaTitulo()).isEqualTo("Actuación de Navidad");
+        assertThat(vista.agendaFecha()).isEqualTo(LocalDate.of(2026, 12, 18));
+        assertThat(vista.plazo(LocalDate.of(2026, 12, 17))).isEqualTo("Vence mañana");
+        assertThat(vista.plazo(LocalDate.of(2026, 12, 20))).isEqualTo("Vencido hace 2 días");
     }
 }

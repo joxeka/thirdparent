@@ -43,6 +43,16 @@
             <a class="btn btn--primario" th:href="@{/hijos/nuevo}">Añadir a mi primer hijo</a>
         </section>
 
+        <section class="prisa" aria-labelledby="prisa-titulo" th:unless="${#lists.isEmpty(agenda.prisa)}" data-bloque="prisa">
+            <h2 id="prisa-titulo">Corre prisa</h2>
+            <p class="prisa__sub">Lo que se ha pasado de fecha o vence en los próximos dos días, primero lo que vence antes.</p>
+            <ol class="prisa__lista">
+                <li th:each="p : ${agenda.prisa}">
+                    <th:block th:replace="~{familia/inicio :: tarea(${p}, ${volver})}"></th:block>
+                </li>
+            </ol>
+        </section>
+
         <section class="importantes" aria-labelledby="importantes-titulo" th:if="${agenda.empiezaHoy(hoy)}">
             <h2 id="importantes-titulo">Importante</h2>
             <p class="importantes__vacio" th:if="${#lists.isEmpty(importantes)}">Lo que marques como importante saldrá aquí hasta que lo resuelvas.</p>
@@ -52,6 +62,8 @@
                     <span class="importante__que" th:text="${i.titulo()}">Firmar la autorización</span>
                     <span class="importante__cuando" th:if="${i.esPendiente()}">Antes del <mark th:text="${#temporals.format(i.fecha, 'EEEE d')}">miércoles 16</mark></span>
                     <span class="importante__cuando" th:unless="${i.esPendiente()}">El <mark th:text="${#temporals.format(i.fecha, 'EEEE d ''de'' MMMM')}">martes 15</mark></span>
+                    <span class="importante__para" th:if="${i.esPendiente() and i.pendiente.tieneCita()}"
+                          th:text="'Para: ' + ${i.pendiente.agendaTitulo} + (${i.pendiente.agendaFecha != null} ? ', ' + ${#temporals.format(i.pendiente.agendaFecha, 'EEEE d ''de'' MMMM')} : '')">Para: Excursión, jueves 10 de diciembre</span>
                     <span class="quien"><th:block th:replace="~{fragmentos/familia :: chips(${i.hijos()})}"></th:block></span>
                     <th:block th:with="url=${i.esPendiente() ? '/pendientes/' + i.pendiente.id + '/importante' : '/agenda/' + i.agenda.id + '/importante'}">
                         <form th:replace="~{fragmentos/familia :: accion(${url}, 'Quitar de importantes', ${volver}, 'enlace-boton', null)}"></form>
@@ -117,8 +129,15 @@
                             <div>
                                 <h3 class="evento__que"><a th:href="@{/agenda/{id}/editar(id=${o.id})}" th:text="${o.titulo}">Natación</a></h3>
                                 <p class="evento__tipo" th:text="${o.tipo.etiqueta} + (${o.repetida} ? ', cada semana' : '')">Extraescolar, cada semana</p>
-                                <p class="evento__preparar" th:if="${e.preparar > 0}" th:classappend="${e.sinPreparar} ? 'evento__preparar--vencido'"
-                                   th:text="${e.preparar} + (${e.preparar == 1} ? ' cosa ' : ' cosas ') + (${e.sinPreparar} ? 'sin preparar a tiempo' : 'que preparar')">1 cosa que preparar</p>
+                                <div class="evento__preparar" th:if="${e.preparar > 0}" th:classappend="${e.sinPreparar} ? 'evento__preparar--vencido'">
+                                    <p class="evento__preparar-titulo" th:text="'Para preparar' + (${e.sinPreparar} ? ' (hay algo sin preparar a tiempo)' : '')">Para preparar</p>
+                                    <ul>
+                                        <li th:each="p : ${e.pendientes}" th:classappend="${p.vencido} ? 'vencido'">
+                                            <a th:href="@{/pendientes/{id}/editar(id=${p.id})}" th:text="${p.titulo}">Disfraz de pastor</a>
+                                            <span class="evento__antes" th:text="${p.vencido} ? ${p.plazo(hoy)} : 'antes del ' + ${#temporals.format(p.fechaLimite, 'EEEE d')}">antes del jueves 17</span>
+                                        </li>
+                                    </ul>
+                                </div>
                                 <span class="quien"><th:block th:replace="~{fragmentos/familia :: chips(${o.hijos})}"></th:block></span>
                                 <div class="acciones-u">
                                     <form th:replace="~{fragmentos/familia :: accion(${'/agenda/' + o.id + '/importante'}, ${o.importante} ? 'Importante' : 'Marcar importante', ${volver}, 'marca-importante', ${o.importante})}"></form>
@@ -158,17 +177,34 @@
     <th:block th:if="${asistente}" th:insert="~{asistente/ventana :: ventana}"></th:block>
 </main>
 
-<!--/* Algo que preparar: una nota punteada con su casilla de hecho, su material y para qué es. */-->
+<!--/* Algo que preparar: una nota punteada con su casilla de hecho, su aviso de plazo, su cita, su material y de quién es. */-->
 <article th:fragment="tarea(p, volver)" class="tarea" th:classappend="${p.vencido} ? 'tarea--vencida' : (${p.hecho} ? 'tarea--hecha')"
+         th:with="urg=${p.hecho ? null : #strings.toLowerCase(p.urgencia(hoy))}"
          th:attr="data-color=${p.hijos.isEmpty() ? null : p.hijos[0].color}, data-hijo=${p.hijos.isEmpty() ? 'familia' : null}">
     <form class="accion" th:action="@{/pendientes/{id}/hecho(id=${p.id})}" method="post">
         <input type="hidden" name="volver" th:value="${volver}">
         <button type="submit" class="tarea__hecho" th:attr="aria-pressed=${p.hecho}, aria-label='Marcar hecho: ' + ${p.titulo}"></button>
     </form>
-    <div>
+    <div class="tarea__cuerpo">
         <h3 class="tarea__que"><a th:href="@{/pendientes/{id}/editar(id=${p.id})}" th:text="${p.titulo}">Disfraz de pastor</a></h3>
-        <p class="tarea__tipo"><span class="sello" th:if="${p.vencido}">Vencido</span> <span th:text="${p.tipo.etiqueta}">Disfraz</span></p>
-        <p class="tarea__para" th:if="${p.agendaTitulo != null}" th:text="'Para: ' + ${p.agendaTitulo}">Para: Actuación de Navidad</p>
+        <p class="tarea__meta">
+            <span class="plazo" th:if="${urg != null and urg != 'normal'}" th:classappend="'plazo--' + ${urg}">
+                <svg th:if="${urg == 'vencido'}" class="plazo__icono" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5 15 14H1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 6v3.5M8 11.6v.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                <svg th:unless="${urg == 'vencido'}" class="plazo__icono" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 4.6V8l2.4 1.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                <span th:text="${p.plazo(hoy)}">Vence mañana</span>
+            </span>
+            <span class="plazo plazo--normal" th:if="${urg == 'normal'}" th:text="'Antes del ' + ${#temporals.format(p.fechaLimite, 'EEEE d')}">Antes del sábado 12</span>
+            <span class="tarea__tipo" th:text="${p.tipo.etiqueta}">Disfraz</span>
+        </p>
+        <p class="cita-de" th:if="${p.tieneCita() and p.agendaId != cosaId}">
+            <svg class="cita-de__icono" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.8" y="3" width="12.4" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M1.8 6.5h12.4M5 1.5v3M11 1.5v3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            <span>
+                <span class="cita-de__para">Para:</span>
+                <a class="cita-de__que" th:href="@{/agenda/{id}/editar(id=${p.agendaId})}" th:text="${p.agendaTitulo}">Actuación de Navidad</a>
+                <span class="cita-de__cuando" th:if="${p.agendaFecha != null}" th:text="${#temporals.format(p.agendaFecha, 'EEEE d ''de'' MMMM')}">viernes 18 de diciembre</span>
+            </span>
+        </p>
+        <span class="quien"><th:block th:replace="~{fragmentos/familia :: chips(${p.hijos})}"></th:block></span>
         <details class="material" th:if="${p.tieneMaterial()}">
             <summary class="avance">
                 <span th:text="${p.comprados()} + ' de ' + ${#lists.size(p.materiales)} + ' comprados'">1 de 3 comprados</span>
@@ -180,7 +216,6 @@
                 </li>
             </ul>
         </details>
-        <span class="quien"><th:block th:replace="~{fragmentos/familia :: chips(${p.hijos})}"></th:block></span>
         <div class="acciones-u">
             <form th:replace="~{fragmentos/familia :: accion(${'/pendientes/' + p.id + '/importante'}, ${p.importante} ? 'Importante' : 'Marcar importante', ${volver}, 'marca-importante', ${p.importante})}"></form>
         </div>

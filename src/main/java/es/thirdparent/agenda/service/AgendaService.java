@@ -124,15 +124,16 @@ public class AgendaService {
                 .map(a -> new CosaLigable(a.getId(), a.getTitulo(), a.getFecha()));
     }
 
-    /** Títulos de las cosas indicadas de la familia, por id. */
+    /** Título y fecha de las cosas indicadas de la familia, por id, para decir a qué cita pertenece un pendiente. */
     @Transactional(readOnly = true)
-    public java.util.Map<Long, String> titulos(Long familiaId, java.util.Collection<Long> ids) {
+    public java.util.Map<Long, CosaLigable> ligadas(Long familiaId, java.util.Collection<Long> ids) {
         if (ids.isEmpty()) {
             return java.util.Map.of();
         }
         return agenda.findAllById(ids).stream()
                 .filter(a -> a.getFamiliaId().equals(familiaId))
-                .collect(java.util.stream.Collectors.toMap(Agenda::getId, Agenda::getTitulo));
+                .collect(java.util.stream.Collectors.toMap(Agenda::getId,
+                        a -> new CosaLigable(a.getId(), a.getTitulo(), a.getFecha())));
     }
 
     /** Cuántas cosas se borrarían con este hijo. */

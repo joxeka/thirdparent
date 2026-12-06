@@ -119,14 +119,15 @@ class PanelFamiliaControllerTest {
                 .contains("Extraescolar, cada semana");
     }
 
-    /** Spec panel-familia, «Cosa de dos hijos»; Importantes con su botón para quitarlo. */
+    /** Spec panel-familia, «Cosa de dos hijos»; Importantes con su botón para quitarlo y, si es para una cita, cuál. */
     @Test
     void loImportanteVaEncimaConLosNombresDeCadaHijo() throws Exception {
         hijos(MARIO, LUCIA);
         Ocurrencia cumple = new Ocurrencia(3L, "Cumpleaños de Hugo", TipoAgenda.CUMPLEANOS, HOY.plusDays(1),
                 LocalTime.of(12, 0), null, true, false, List.of(MARIO, LUCIA));
         PendienteVista autorizacion = new PendienteVista(9L, "Firmar la autorización", TipoPendiente.TRAMITE,
-                HOY.plusDays(2), false, true, false, List.of(LUCIA), List.of(), null);
+                HOY.plusDays(2), false, true, false, List.of(LUCIA), List.of(), "Excursión al museo", 8L,
+                HOY.plusDays(4));
         when(panelFamiliaService.importantes(FAMILIA, null)).thenReturn(List.of(
                 new Importante(cumple.fecha(), cumple, null), new Importante(autorizacion.fechaLimite(), null,
                         autorizacion)));
@@ -139,6 +140,7 @@ class PanelFamiliaControllerTest {
                 .contains("<span class=\"chip\" data-color=\"azul\">Mario</span>")
                 .contains("<span class=\"chip\" data-color=\"coral\">Luc")
                 .contains("Antes del <mark>miércoles 16</mark>")
+                .contains("Para: Excursión al museo, viernes 18 de diciembre")
                 .contains("action=\"/agenda/3/importante\"").contains("action=\"/pendientes/9/importante\"")
                 .contains("name=\"_csrf\"").contains("Quitar de importantes");
     }

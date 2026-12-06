@@ -31,6 +31,7 @@ import es.thirdparent.common.web.Volver;
 import es.thirdparent.correo.service.CorreoService;
 import es.thirdparent.cuentas.service.UsuarioAutenticado;
 import es.thirdparent.hijos.service.HijosService;
+import es.thirdparent.pendientes.service.PendientesService;
 
 /** Cosas de la agenda: alta, edición, borrado e importante. La vista por días está en el panel de la familia. */
 @Controller
@@ -52,9 +53,11 @@ public class AgendaController {
     private final Clock reloj;
     private final CorreoService correoService;
     private final AsistenteService asistenteService;
+    private final PendientesService pendientesService;
 
     public AgendaController(AgendaService agendaService, HijosService hijosService, Clock reloj,
-            CorreoService correoService, AsistenteService asistenteService) {
+            CorreoService correoService, AsistenteService asistenteService, PendientesService pendientesService) {
+        this.pendientesService = pendientesService;
         this.asistenteService = asistenteService;
         this.agendaService = agendaService;
         this.hijosService = hijosService;
@@ -180,6 +183,12 @@ public class AgendaController {
         model.addAttribute("tipos", TipoAgenda.values());
         model.addAttribute("hijos", hijosService.vistas(usuario.familiaId()));
         model.addAttribute("diasSemana", DIAS);
+        if (id != null) {
+            // En el detalle de una cita, lo que hay que preparar para ella.
+            model.addAttribute("preparar", pendientesService.deCita(familiaId, id));
+            model.addAttribute("hoy", LocalDate.now(reloj));
+            model.addAttribute("volver", "/agenda/" + id + "/editar");
+        }
         return "agenda/formulario";
     }
 }

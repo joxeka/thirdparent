@@ -4,6 +4,7 @@ import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.temporal.TemporalAdjusters;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -21,9 +22,11 @@ import es.thirdparent.pendientes.dto.Plazos.Urgencia;
  * agrupan en tramos (hoy, esta semana, la semana que viene y, después, cada semana) y los días vacíos no salen.
  *
  * @param masAdelante pendientes sin hacer con fecha límite posterior al último día
+ * @param prisa si empieza hoy, lo que corre prisa: pendientes sin hacer vencidos o que vencen pronto, primero lo que
+ *            vence antes y, el mismo día, lo importante
  */
 public record AgendaPorDias(LocalDate desde, LocalDate hasta, Que que, List<Tramo> tramos,
-        List<PendienteVista> hechos, int masAdelante) {
+        List<PendienteVista> hechos, int masAdelante, List<PendienteVista> prisa) {
 
     /** Qué carriles se ven. */
     public enum Que {
@@ -88,10 +91,18 @@ public record AgendaPorDias(LocalDate desde, LocalDate hasta, Que que, List<Tram
     /**
      * Una cosa de la agenda en su día, con lo que hay que preparar para ella.
      *
-     * @param preparar pendientes sin hacer ligados a ella
-     * @param sinPreparar si alguno de ellos ya está vencido
+     * @param pendientes pendientes sin hacer ligados a ella, por fecha límite
      */
-    public record Evento(Ocurrencia cosa, int preparar, boolean sinPreparar) {
+    public record Evento(Ocurrencia cosa, List<PendienteVista> pendientes) {
+
+        public int preparar() {
+            return pendientes.size();
+        }
+
+        /** Si alguno de sus pendientes ya está vencido. */
+        public boolean sinPreparar() {
+            return pendientes.stream().anyMatch(PendienteVista::vencido);
+        }
     }
 
     public boolean empiezaHoy(LocalDate hoy) {
@@ -105,7 +116,7 @@ public record AgendaPorDias(LocalDate desde, LocalDate hasta, Que que, List<Tram
     /**
      * @param cosas lo de la agenda entre {@code desde} y {@code hasta}, ya filtrado
      * @param tareas pendientes sin hacer, ya filtrados, por fecha límite
-     * @param ligados todos los pendientes sin hacer, para contar los de cada cosa de la agenda
+     * @param ligados todos los pendientes sin hacer, para enseñar los de cada cosa de la agenda
      * @param hechos pendientes hechos de esos días
      */
     public static AgendaPorDias componer(LocalDate hoy, LocalDate desde, int dias, Que que, List<Ocurrencia> cosas,
@@ -118,14 +129,9 @@ public record AgendaPorDias(LocalDate desde, LocalDate hasta, Que que, List<Tram
             List<PendienteVista> tareas, List<PendienteVista> ligados, List<PendienteVista> hechos,
             Map<LocalDate, ComidaDelDia> comidas) {
         LocalDate hasta = desde.plusDays(dias - 1L);
-        Map<Long, Integer> preparar = new HashMap<>();
-        Map<Long, Boolean> sinPreparar = new HashMap<>();
-        for (PendienteVista p : ligados) {
-            if (p.agendaId() != null) {
-                preparar.merge(p.agendaId(), 1, Integer::sum);
-                sinPreparar.merge(p.agendaId(), p.vencido(), Boolean::logicalOr);
-            }
-        }
+        Map<Long, List<PendienteVista>> preparar = new HashMap<>();
+        ligados.stream().filter(p -> p.agendaId() != null)
+                .forEach(p -> preparar.computeIfAbsent(p.agendaId(), id -> new ArrayList<>()).add(p));
 
         List<Tramo> tramos = new ArrayList<>();
         if (desde.equals(hoy) && que.preparar()) {
@@ -144,7 +150,7 @@ public record AgendaPorDias(LocalDate desde, LocalDate hasta, Que que, List<Tram
         for (LocalDate d = desde; !d.isAfter(hasta); d = d.plusDays(1)) {
             LocalDate dia = d;
             List<Evento> eventos = que.pasa() ? cosas.stream().filter(o -> o.fecha().equals(dia))
-                    .map(o -> new Evento(o, preparar.getOrDefault(o.id(), 0), sinPreparar.getOrDefault(o.id(), false)))
+                    .map(o -> new Evento(o, List.copyOf(preparar.getOrDefault(o.id(), List.of()))))
                     .toList() : List.of();
             List<PendienteVista> deHoy = que.preparar()
                     ? tareas.stream().filter(p -> p.fechaLimite().equals(dia)).toList() : List.of();
@@ -159,8 +165,12 @@ public record AgendaPorDias(LocalDate desde, LocalDate hasta, Que que, List<Tram
         porClave.values().forEach(t -> tramos.add(new Tramo(t.clave(), t.titulo(), t.detalle(), List.copyOf(t.dias()))));
 
         int masAdelante = que.preparar() ? (int) tareas.stream().filter(p -> p.fechaLimite().isAfter(hasta)).count() : 0;
+        List<PendienteVista> prisa = desde.equals(hoy) ? tareas.stream().filter(p -> p.correPrisa(hoy))
+                .sorted(Comparator.comparing(PendienteVista::fechaLimite)
+                        .thenComparing(PendienteVista::importante, Comparator.reverseOrder()))
+                .toList() : List.of();
         return new AgendaPorDias(desde, hasta, que, List.copyOf(tramos), que.preparar() ? hechos : List.of(),
-                masAdelante);
+                masAdelante, prisa);
     }
 
     private static String clave(LocalDate hoy, LocalDate dia) {

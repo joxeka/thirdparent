@@ -55,6 +55,13 @@ public class PendientesService {
                 .findByFamiliaIdAndHechoTrueAndFechaLimiteBetweenOrderByFechaLimiteAscIdAsc(familiaId, desde, hasta));
     }
 
+    /** Lo que hay que preparar para una cosa de la agenda: primero lo que falta, por fecha límite; después lo hecho. */
+    @Transactional(readOnly = true)
+    public List<PendienteVista> deCita(Long familiaId, Long agendaId) {
+        return vistas(familiaId,
+                pendientes.findByFamiliaIdAndAgendaIdOrderByHechoAscFechaLimiteAscIdAsc(familiaId, agendaId));
+    }
+
     @Transactional(readOnly = true)
     public List<PendienteVista> hechos(Long familiaId) {
         return vistas(familiaId, pendientes.findByFamiliaIdAndHechoTrueOrderByFechaLimiteDescIdDesc(familiaId));
@@ -183,7 +190,7 @@ public class PendientesService {
 
     private List<PendienteVista> vistas(Long familiaId, List<Pendiente> lista) {
         LocalDate hoy = LocalDate.now(reloj);
-        Map<Long, String> titulos = agendaService.titulos(familiaId,
+        Map<Long, CosaLigable> citas = agendaService.ligadas(familiaId,
                 lista.stream().map(Pendiente::getAgendaId).filter(Objects::nonNull).distinct().toList());
         return lista.stream().map(p -> new PendienteVista(p.getId(), p.getTitulo(), p.getTipo(), p.getFechaLimite(),
                 p.isHecho(), p.isImportante(), !p.isHecho() && p.getFechaLimite().isBefore(hoy),
@@ -194,6 +201,11 @@ public class PendientesService {
                         .mapToObj(i -> new MaterialVista(i, p.getMateriales().get(i).getTexto(),
                                 p.getMateriales().get(i).isComprado()))
                         .toList(),
-                p.getAgendaId() == null ? null : titulos.get(p.getAgendaId()), p.getAgendaId())).toList();
+                cita(citas, p.getAgendaId()).map(CosaLigable::titulo).orElse(null), p.getAgendaId(),
+                cita(citas, p.getAgendaId()).map(CosaLigable::fecha).orElse(null))).toList();
+    }
+
+    private static Optional<CosaLigable> cita(Map<Long, CosaLigable> citas, Long agendaId) {
+        return agendaId == null ? Optional.empty() : Optional.ofNullable(citas.get(agendaId));
     }
 }

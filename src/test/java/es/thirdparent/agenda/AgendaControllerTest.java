@@ -42,10 +42,14 @@ import es.thirdparent.correo.dto.OrigenCorreo;
 import es.thirdparent.correo.service.CorreoService;
 import es.thirdparent.hijos.dto.HijoVista;
 import es.thirdparent.hijos.service.HijosService;
+import es.thirdparent.pendientes.dto.PendienteVista;
+import es.thirdparent.pendientes.model.TipoPendiente;
+import es.thirdparent.pendientes.service.PendientesService;
 
 /**
  * Spec agenda, «Cita con hora», «Hora de fin anterior» y «Apuntar más allá». Spec
- * correo-del-cole, «Apuntar otra cosa del correo».
+ * correo-del-cole, «Apuntar otra cosa del correo». Spec agenda, «Autorización de la excursión» y «Cita sin nada que
+ * preparar».
  */
 @WebMvcTest(AgendaController.class)
 @Import({SeguridadConfig.class, SesionDePrueba.class})
@@ -68,6 +72,50 @@ class AgendaControllerTest {
 
     @MockitoBean
     private CorreoService correoService;
+
+    @MockitoBean
+    private PendientesService pendientesService;
+
+    private static AgendaForm excursion() {
+        AgendaForm f = new AgendaForm();
+        f.setTitulo("Excursión al Museo de Ciencias");
+        f.setTipo(TipoAgenda.COLE);
+        f.setFecha(LUNES.plusDays(4));
+        return f;
+    }
+
+    /** Spec agenda, «Autorización de la excursión». */
+    @Test
+    void elDetalleDeLaCitaEnsenaLoQueHayQuePreparar() throws Exception {
+        when(agendaService.formulario(FAMILIA, 8L)).thenReturn(excursion());
+        when(pendientesService.deCita(FAMILIA, 8L)).thenReturn(List.of(
+                new PendienteVista(2L, "Pagar la excursión", TipoPendiente.PAGO, LUNES.plusDays(1), false, false,
+                        false, List.of(LUCIA), List.of(), "Excursión al Museo de Ciencias", 8L, LUNES.plusDays(4)),
+                new PendienteVista(3L, "Firmar la autorización", TipoPendiente.TRAMITE, LUNES.plusDays(2), false,
+                        false, false, List.of(LUCIA), List.of(), "Excursión al Museo de Ciencias", 8L,
+                        LUNES.plusDays(4))));
+
+        mvc.perform(get("/agenda/8/editar").with(sesion()))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("data-bloque=\"preparar-cita\"")))
+                .andExpect(content().string(containsString("Pagar la excursión")))
+                .andExpect(content().string(containsString("Vence mañana")))
+                .andExpect(content().string(containsString("Firmar la autorización")))
+                .andExpect(content().string(containsString("action=\"/pendientes/3/hecho\"")))
+                .andExpect(content().string(containsString("value=\"/agenda/8/editar\"")))
+                .andExpect(content().string(containsString("href=\"/pendientes/nuevo?agenda=8\">Añadir algo que preparar")))
+                .andExpect(content().string(org.hamcrest.Matchers.not(containsString("class=\"cita-de\""))));
+    }
+
+    /** Spec agenda, «Cita sin nada que preparar». */
+    @Test
+    void citaSinNadaQuePreparar() throws Exception {
+        when(agendaService.formulario(FAMILIA, 8L)).thenReturn(excursion());
+
+        mvc.perform(get("/agenda/8/editar").with(sesion()))
+                .andExpect(content().string(containsString("Todavía no hay nada que preparar para esta cita.")))
+                .andExpect(content().string(containsString("href=\"/pendientes/nuevo?agenda=8\">Añadir algo que preparar")));
+    }
 
     /** Spec agenda, «Cita con hora». */
     @Test

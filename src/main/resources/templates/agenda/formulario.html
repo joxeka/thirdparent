@@ -13,6 +13,22 @@
         <p class="origen-correo" th:if="${origen}" data-origen="correo"><span th:text="${desdeCorreo != null} ? 'Desde el correo' : 'Apuntado desde el correo'">Apuntado desde el correo</span> «<span th:text="${origen.asunto}">Excursión a la granja</span>».
             <a th:if="${origen.enlace}" th:href="${origen.enlace}" rel="noopener" target="_blank">Ver en Gmail<span class="visually-hidden"> (se abre en otra pestaña)</span></a></p>
 
+        <section class="preparar-cita" th:if="${cosaId != null}" aria-labelledby="preparar-cita-titulo" data-bloque="preparar-cita">
+            <h2 id="preparar-cita-titulo">Lo que hay que preparar</h2>
+            <th:block th:if="${cosa.repite}">
+                <p class="campo__ayuda">Lo que hay que preparar va ligado a un día concreto, así que una actividad que se repite no lo tiene.</p>
+            </th:block>
+            <th:block th:unless="${cosa.repite}">
+                <p class="preparar-cita__vacio" th:if="${#lists.isEmpty(preparar)}">Todavía no hay nada que preparar para esta cita.</p>
+                <ul class="preparar-cita__lista" th:unless="${#lists.isEmpty(preparar)}">
+                    <li th:each="p : ${preparar}">
+                        <th:block th:replace="~{familia/inicio :: tarea(${p}, ${volver})}"></th:block>
+                    </li>
+                </ul>
+                <a class="btn btn--compacto" th:href="@{/pendientes/nuevo(agenda=${cosaId})}">Añadir algo que preparar<span class="visually-hidden" th:text="' para ' + ${cosa.titulo}"></span></a>
+            </th:block>
+        </section>
+
         <form class="hoja-form" th:action="${cosaId == null} ? @{/agenda} : @{/agenda/{id}(id=${cosaId})}" th:object="${cosa}" method="post" novalidate>
             <div class="campo" th:classappend="${#fields.hasErrors('titulo')} ? 'campo--error'">
                 <label for="titulo">Qué es</label>

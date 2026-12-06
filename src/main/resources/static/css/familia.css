@@ -59,6 +59,12 @@
 .importante::before { content: ""; position: absolute; top: -6px; left: var(--space-md); width: 40px; height: 14px; border-radius: 3px; background: color-mix(in oklab, var(--c) 70%, var(--color-card)); rotate: -3deg; opacity: 0.9; }
 .importante__que { font-weight: 600; font-size: var(--text-lg); line-height: 1.2; }
 .importante__cuando { color: var(--color-ink-2); }
+.importante__para { font-size: var(--text-sm); color: var(--color-ink-2); }
+/* Corre prisa: lo vencido y lo que vence en dos días, antes que nada */
+.prisa { margin-block: var(--space-lg) var(--space-xl); padding: var(--space-md); border-radius: var(--radius-stock); background: var(--color-card); box-shadow: inset 0 0 0 2px var(--color-ink); }
+.prisa > h2 { font-size: var(--text-lg); margin: 0; }
+.prisa__sub { margin: var(--space-3xs) 0 var(--space-sm); font-size: var(--text-sm); color: var(--color-ink-2); }
+.prisa__lista { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: var(--space-sm); }
 .importante__cuando mark { background: color-mix(in oklab, var(--color-accent) 60%, transparent); padding-inline: 0.15em; border-radius: 4px; }
 
 /* Cada hijo y su color */
@@ -140,6 +146,11 @@
 .btn--peligro { background: var(--grain), var(--fibre), var(--color-error); color: var(--color-paper); box-shadow: 0 var(--edge) 0 0 color-mix(in oklab, var(--color-error) 60%, var(--color-ink)); }
 .hoja-form__botones { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-lg); margin: 0; }
 .hoja-form__botones a { font-weight: 600; }
+/* Detalle de una cita: lo que hay que preparar para ella */
+.preparar-cita { display: grid; justify-items: start; gap: var(--space-sm); margin-bottom: var(--space-xl); }
+.preparar-cita > h2 { font-size: var(--text-lg); margin: 0; }
+.preparar-cita__vacio { margin: 0; color: var(--color-ink-2); }
+.preparar-cita__lista { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-xs); justify-self: stretch; }
 .borrar { display: grid; justify-items: start; gap: var(--space-xs); margin-top: var(--space-xl); }
 fieldset.campo { margin: 0; padding: 0; border: 0; min-width: 0; }
 fieldset.campo legend { font-weight: 600; padding: 0; margin-bottom: var(--space-xs); }
@@ -202,14 +213,21 @@ fieldset.campo legend { font-weight: 600; padding: 0; margin-bottom: var(--space
 .evento__que a, .tarea__que a { color: var(--color-ink); text-decoration: none; padding-block: 3px; }
 .evento__que a:hover, .tarea__que a:hover { text-decoration: underline; }
 .evento__tipo, .tarea__tipo, .tarea__para { margin: 0; font-size: var(--text-sm); color: var(--color-ink-2); }
-.evento__preparar { margin: var(--space-2xs) 0 0; font-size: var(--text-sm); font-weight: 600; }
-.evento__preparar--vencido { color: var(--color-error); }
+.evento__preparar { margin-top: var(--space-xs); padding: var(--space-xs) var(--space-sm); border-radius: 10px; background: var(--color-paper-2); font-size: var(--text-sm); }
+.evento__preparar-titulo { margin: 0 0 var(--space-3xs); font-size: var(--text-xs); font-weight: 600; color: var(--color-ink-2); }
+.evento__preparar--vencido .evento__preparar-titulo { color: var(--color-error); }
+.evento__preparar ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3xs); }
+.evento__preparar li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-xs); padding-left: 1.1rem; position: relative; }
+.evento__preparar li::before { content: ""; position: absolute; left: 0; top: 0.45em; width: 0.7rem; height: 0.7rem; border-radius: 50%; border: 1.5px dashed var(--color-ink-2); }
+.evento__preparar a { font-weight: 600; color: var(--color-ink); }
+.evento__antes { color: var(--color-ink-2); }
+.evento__preparar li.vencido .evento__antes { color: var(--color-error); font-weight: 600; }
 .evento .quien, .tarea .quien { margin-top: var(--space-2xs); }
 .acciones-u { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3xs) var(--space-sm); margin-top: var(--space-2xs); }
 .acciones-u a { display: inline-flex; align-items: center; min-height: 28px; font-size: var(--text-xs); font-weight: 600; }
 .acciones-u .marca-importante { font-size: var(--text-xs); min-height: 28px; }
 .tarea { display: grid; grid-template-columns: 2rem minmax(0, 1fr); gap: 0 var(--space-sm); padding: var(--space-sm) var(--space-md) var(--space-sm) var(--space-sm); border-radius: 14px; background: var(--grain), var(--fibre), color-mix(in oklab, var(--c, var(--color-ink-2)) 10%, var(--color-paper)); outline: 2px dashed var(--cf, var(--color-ink-2)); outline-offset: -2px; }
-.tarea--vencida { outline: 2px dashed var(--color-error); }
+/* Lo vencido lo dice el aviso de plazo, con texto e icono: el rojo del borde se confundía con el color coral de un hijo. */
 .tarea--hecha { opacity: 0.7; }
 .tarea--hecha .tarea__que a { text-decoration: line-through; }
 .tarea__hecho { width: 26px; height: 26px; margin-top: 2px; padding: 0; border-radius: 50%; border: 2px solid var(--color-ink-2); background: var(--color-card); cursor: pointer; transition: background-color var(--dur-micro) var(--ease-snap); }
@@ -217,6 +235,23 @@ fieldset.campo legend { font-weight: 600; padding: 0; margin-bottom: var(--space
 .tarea__hecho:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; transition: none; }
 .tarea__hecho[aria-pressed="true"] { background: var(--color-mint-deep); border-color: var(--color-mint-deep); }
 .tarea .material { margin-top: var(--space-2xs); }
+.tarea__cuerpo { min-width: 0; }
+.tarea__meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3xs) var(--space-xs); margin: var(--space-3xs) 0 0; }
+.tarea__meta .tarea__tipo { font-size: var(--text-sm); color: var(--color-ink-2); }
+/* Aviso de plazo: lo que falta, en palabras y con icono; el color solo lo refuerza. */
+.plazo { display: inline-flex; align-items: center; gap: 0.3em; padding: 0.05em 0.6em; border-radius: var(--radius-pill); font-size: var(--text-sm); font-weight: 600; line-height: 1.5; }
+.plazo__icono { width: 1em; height: 1em; flex: none; }
+.plazo--vencido { background: var(--color-error); color: var(--color-paper); }
+.plazo--hoy { background: var(--color-ink); color: var(--color-paper); }
+.plazo--pronto { background: var(--color-accent); color: var(--color-ink); }
+.plazo--normal { background: var(--color-card); color: var(--color-ink-2); box-shadow: inset 0 0 0 1px var(--color-rule); }
+/* La cita para la que es: recuadro sólido dentro de la nota punteada, con enlace a la cita. */
+.cita-de { display: flex; align-items: flex-start; gap: var(--space-xs); margin: var(--space-xs) 0 0; padding: var(--space-2xs) var(--space-sm); border-radius: 10px; background: var(--color-card); box-shadow: inset 3px 0 0 var(--cf, var(--color-ink-2)), inset 0 0 0 1px var(--color-rule); font-size: var(--text-sm); line-height: 1.35; }
+.cita-de__icono { width: 1.05rem; height: 1.05rem; flex: none; margin-top: 0.1em; color: var(--color-ink-2); }
+.cita-de__para { color: var(--color-ink-2); }
+.cita-de__que { font-weight: 600; color: var(--color-ink); overflow-wrap: break-word; }
+.cita-de__cuando { display: block; color: var(--color-ink-2); }
+.cita-de__cuando::first-letter { text-transform: uppercase; }
 .avance { display: flex; align-items: center; min-height: 28px; gap: var(--space-xs); font-size: var(--text-sm); font-weight: 600; color: var(--color-ink-2); cursor: pointer; }
 .avance:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 .avance__barra { flex: 1; max-width: 8rem; height: 6px; border-radius: 3px; background: color-mix(in oklab, var(--color-ink) 12%, transparent); overflow: hidden; }

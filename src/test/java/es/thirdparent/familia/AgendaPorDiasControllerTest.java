@@ -2,6 +2,7 @@ package es.thirdparent.familia;
 
 import static es.thirdparent.common.web.SesionDePrueba.FAMILIA;
 import static es.thirdparent.common.web.SesionDePrueba.sesion;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
 import static org.mockito.ArgumentMatchers.any;
@@ -87,8 +88,13 @@ class AgendaPorDiasControllerTest {
 
     private static PendienteVista pendiente(long id, String titulo, TipoPendiente tipo, LocalDate fecha,
             List<HijoVista> hijos, List<MaterialVista> material, String para, Long agendaId) {
+        return pendiente(id, titulo, tipo, fecha, hijos, material, para, agendaId, null);
+    }
+
+    private static PendienteVista pendiente(long id, String titulo, TipoPendiente tipo, LocalDate fecha,
+            List<HijoVista> hijos, List<MaterialVista> material, String para, Long agendaId, LocalDate paraEl) {
         return new PendienteVista(id, titulo, tipo, fecha, false, false, fecha.isBefore(HOY), hijos, material, para,
-                agendaId);
+                agendaId, paraEl);
     }
 
     /** Spec agenda, «Lo que pasa y lo que hay que preparar» y «Sin preparar a tiempo». */
@@ -102,7 +108,7 @@ class AgendaPorDiasControllerTest {
                         List.of(), null, null),
                 pendiente(4L, "Comprar disfraz de pastor", TipoPendiente.DISFRAZ, HOY.plusDays(3), List.of(LUCIA),
                         List.of(new MaterialVista(0, "Corona", true), new MaterialVista(1, "Túnica", false)),
-                        "Actuación de Navidad", 7L)));
+                        "Actuación de Navidad", 7L, HOY.plusDays(4))));
 
         mvc.perform(get("/familia").with(sesion()))
                 .andExpect(status().isOk())
@@ -113,11 +119,50 @@ class AgendaPorDiasControllerTest {
                 .andExpect(content().string(containsString("17:00")))
                 .andExpect(content().string(containsString("data-color=\"coral\">Luc")))
                 .andExpect(content().string(containsString("class=\"tarea\" data-color=\"coral\"")))
-                .andExpect(content().string(containsString("1 cosa que preparar")))
-                .andExpect(content().string(containsString("Para: Actuaci")))
+                .andExpect(content().string(containsString("Para preparar</p>")))
+                .andExpect(content().string(containsString("antes del jueves 17")))
+                .andExpect(content().string(containsString("Para:</span>")))
+                .andExpect(content().string(containsString("href=\"/agenda/7/editar\">Actuación de Navidad</a>")))
+                .andExpect(content().string(containsString("viernes 18 de diciembre")))
                 .andExpect(content().string(containsString("1 de 2 comprados")))
                 .andExpect(content().string(containsString("action=\"/pendientes/4/material/1\"")))
                 .andExpect(content().string(containsString("aria-label=\"Marcar hecho: Comprar disfraz de pastor\"")));
+    }
+
+    /** Spec agenda, «Lo urgente, primero» y «Aviso de plazo en la nota». */
+    @Test
+    void loQueCorrePrisaSaleArribaPorFechaLimite() throws Exception {
+        when(pendientesService.sinHacer(FAMILIA)).thenReturn(List.of(
+                pendiente(1L, "Devolver el libro de la biblioteca", TipoPendiente.OTRO, HOY.minusDays(2),
+                        List.of(LUCIA), List.of(), null, null),
+                pendiente(2L, "Pagar la excursión", TipoPendiente.PAGO, HOY.plusDays(1), List.of(LUCIA), List.of(),
+                        "Excursión al Museo de Ciencias", 8L, HOY.plusDays(4)),
+                pendiente(3L, "Firmar la autorización", TipoPendiente.TRAMITE, HOY.plusDays(2), List.of(LUCIA),
+                        List.of(), "Excursión al Museo de Ciencias", 8L, HOY.plusDays(4)),
+                pendiente(4L, "Inscripción en el campamento", TipoPendiente.TRAMITE, HOY.plusDays(4), List.of(),
+                        List.of(), null, null)));
+
+        String html = mvc.perform(get("/familia").with(sesion()))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+
+        String prisa = html.substring(html.indexOf("data-bloque=\"prisa\""), html.indexOf("id=\"importantes-titulo\""));
+        assertThat(prisa).containsSubsequence("Devolver el libro", "Vencido hace 2 días", "Pagar la excursión",
+                "Vence mañana", "href=\"/agenda/8/editar\">Excursión al Museo de Ciencias</a>",
+                "viernes 18 de diciembre", "Firmar la autorización", "Vence en 2 días");
+        assertThat(prisa).doesNotContain("Inscripción en el campamento");
+        assertThat(html.indexOf("data-bloque=\"prisa\"")).isLessThan(html.indexOf("id=\"importantes-titulo\""));
+    }
+
+    /** Spec agenda, «Nada corre prisa». */
+    @Test
+    void sinNadaQueCorraPrisaNoSaleElBloque() throws Exception {
+        when(pendientesService.sinHacer(FAMILIA)).thenReturn(List.of(pendiente(4L, "Inscripción en el campamento",
+                TipoPendiente.TRAMITE, HOY.plusDays(3), List.of(), List.of(), null, null)));
+
+        mvc.perform(get("/familia").with(sesion()))
+                .andExpect(content().string(containsString("Inscripción en el campamento")))
+                .andExpect(content().string(not(containsString("data-bloque=\"prisa\""))));
     }
 
     /** Spec agenda, «Diez días cada vez» y «Más allá de la semana que viene». */

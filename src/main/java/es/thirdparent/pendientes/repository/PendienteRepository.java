@@ -29,6 +29,8 @@ public interface PendienteRepository extends JpaRepository<Pendiente, Long> {
 
     List<Pendiente> findByFamiliaIdAndHechoFalseAndFechaLimite(Long familiaId, LocalDate fechaLimite);
 
+    List<Pendiente> findByFamiliaIdAndAgendaIdOrderByHechoAscFechaLimiteAscIdAsc(Long familiaId, Long agendaId);
+
     @Query("""
             select p from Pendiente p join p.hijos h
             where p.familiaId = :familiaId and h.id = :hijoId and size(p.hijos) = 1
