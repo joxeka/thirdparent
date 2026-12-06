@@ -48,15 +48,18 @@ class PortadaTest {
                 .andExpect(content().string(not(containsString("class=\"etapa\" id=\"etapa-1\" hidden"))));
     }
 
-    /** Spec portada, «Agenda de ejemplo»: se parece a la agenda real, con sus dos carriles. */
+    /** Spec portada, «Agenda de ejemplo»: es el inicio real, con lo que hay que preparar arriba y la semana debajo. */
     @Test
-    void elEjemploEsUnaAgendaConSusDosCarriles() throws Exception {
+    void elEjemploEsElInicioConLoQuePrepararYLaSemana() throws Exception {
         mvc.perform(get("/"))
-                .andExpect(content().string(containsString("aria-label=\"Ejemplo de la agenda de una familia en ThirdParent\"")))
-                .andExpect(content().string(containsString("<span>Lo que pasa</span><span>Lo que hay que preparar</span>")))
-                .andExpect(content().string(containsString("class=\"evento\" data-color=\"coral\"")))
-                .andExpect(content().string(containsString("class=\"tarea\" data-color=\"azul\"")))
-                .andExpect(content().string(containsString("Comida del cole")));
+                .andExpect(content().string(containsString("aria-label=\"Ejemplo del inicio de una familia en ThirdParent\"")))
+                .andExpect(content().string(containsString("Lo que hay que preparar")))
+                .andExpect(content().string(containsString("class=\"fila\" data-color=\"azul\"")))
+                .andExpect(content().string(containsString("<strong>Hoy</strong><span>es el día</span>")))
+                .andExpect(content().string(containsString("<span class=\"cita-de__que\">Excursión a la granja</span>")))
+                .andExpect(content().string(containsString("Agenda <small>del 14 al 20 de diciembre</small>")))
+                .andExpect(content().string(containsString("class=\"calendario__dias ejemplo__semana\"")))
+                .andExpect(content().string(not(containsString("Lo que pasa"))));
     }
 
     /** Spec portada, «Ejemplo con lector de pantalla». */

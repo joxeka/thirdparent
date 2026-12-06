@@ -20,85 +20,123 @@
                 </div>
             </div>
 
-            <!--/* La agenda de una familia inventada, con las mismas piezas que la agenda real (familia.css). */-->
-            <figure class="semana" aria-label="Ejemplo de la agenda de una familia en ThirdParent">
+            <!--/* La portada enseña el inicio de una familia inventada, con las mismas piezas que el de verdad (familia.css):
+                 lo que hay que preparar arriba, con los días que quedan y su cita, y la agenda de la semana debajo. */-->
+            <figure class="semana" aria-label="Ejemplo del inicio de una familia en ThirdParent">
                 <div class="semana__hoja ejemplo">
                     <div class="ejemplo__cabecera">
                         <p class="ejemplo__hola">Hola, Ana.</p>
                         <p class="ejemplo__hoy">Lunes, 14 de diciembre</p>
                     </div>
-                    <div class="ejemplo__carriles" aria-hidden="true"><span>Lo que pasa</span><span>Lo que hay que preparar</span></div>
-
-                    <div class="ejemplo__dia">
-                        <p class="ejemplo__fecha"><span class="fecha-grupo__num">14</span> <span class="fecha-grupo__nombre">lunes</span> <span class="falta falta--hoy">hoy</span></p>
-                        <ul class="carril" aria-label="Lo que pasa el lunes 14">
-                            <li>
-                                <div class="comida">
-                                    <p class="comida__titulo">Comida del cole</p>
-                                    <p class="comida__platos">Macarrones · Merluza · Fruta</p>
+                    <p class="ejemplo__titulo">Lo que hay que preparar</p>
+                    <ul class="ejemplo__preparar">
+                        <li>
+                            <div class="fila" data-color="azul">
+                                <span class="tarea__hecho" aria-hidden="true"></span>
+                                <p class="cuenta cuenta--hoy"><strong>Hoy</strong><span>es el día</span></p>
+                                <div class="fila__que">
+                                    <p class="fila__titulo">Firmar la autorización</p>
+                                    <p class="fila__meta"><span class="quien"><span class="chip">Mario</span></span> <span>Trámite, antes del lunes 14</span></p>
                                 </div>
-                            </li>
-                            <li>
-                                <div class="evento" data-color="coral">
-                                    <p class="evento__hora">17:00 <small>a 17:30</small></p>
-                                    <div>
-                                        <p class="evento__que">Revisión de los 6 años</p>
-                                        <p class="evento__tipo">Médico</p>
-                                        <span class="quien"><span class="chip">Lucía</span></span>
+                                <p class="fila__cita"><svg class="cita-de__icono" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.8" y="3" width="12.4" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M1.8 6.5h12.4M5 1.5v3M11 1.5v3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span><span class="cita-de__para">Para</span> <span class="cita-de__que">Excursión a la granja</span> <span class="cita-de__cuando">Miércoles 16 de diciembre</span></span></p>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="fila" data-color="coral">
+                                <span class="tarea__hecho" aria-hidden="true"></span>
+                                <p class="cuenta cuenta--pronto"><strong>1</strong><span>día</span></p>
+                                <div class="fila__que">
+                                    <p class="fila__titulo">Llevar la cartilla de vacunas</p>
+                                    <p class="fila__meta"><span class="quien"><span class="chip">Lucía</span></span> <span>Otro, antes del martes 15</span></p>
+                                </div>
+                                <p class="fila__cita"><svg class="cita-de__icono" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.8" y="3" width="12.4" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M1.8 6.5h12.4M5 1.5v3M11 1.5v3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span><span class="cita-de__para">Para</span> <span class="cita-de__que">Revisión de los 6 años</span> <span class="cita-de__cuando">Martes 15 de diciembre</span></span></p>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="fila" data-color="coral">
+                                <span class="tarea__hecho" aria-hidden="true"></span>
+                                <p class="cuenta cuenta--normal"><strong>4</strong><span>días</span></p>
+                                <div class="fila__que">
+                                    <p class="fila__titulo">Disfraz de pastor</p>
+                                    <p class="fila__meta"><span class="quien"><span class="chip">Lucía</span></span> <span>Disfraz, antes del viernes 18</span></p>
+                                    <p class="avance">1 de 3 comprados <span class="avance__barra" aria-hidden="true"><span style="width: 33%"></span></span></p>
+                                </div>
+                                <p class="fila__cita"><svg class="cita-de__icono" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.8" y="3" width="12.4" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M1.8 6.5h12.4M5 1.5v3M11 1.5v3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span><span class="cita-de__para">Para</span> <span class="cita-de__que">Función de Navidad</span> <span class="cita-de__cuando">Viernes 18 de diciembre</span></span></p>
+                            </div>
+                        </li>
+                    </ul>
+                    <p class="ejemplo__titulo">Agenda <small>del 14 al 20 de diciembre</small></p>
+                    <ol class="calendario__dias ejemplo__semana">
+                        <li class="dia-cal dia-cal--hoy" aria-current="date">
+                            <p class="dia-cal__fecha"><span class="dia-cal__nombre">lun</span> <span class="dia-cal__num">14</span><span class="dia-cal__hoy">Hoy</span></p>
+                            <ul class="dia-cal__citas">
+                                <li>
+                                    <div class="cita-cal" data-color="azul">
+                                    <p class="cita-cal__hora">17:30</p>
+                                    <p class="cita-cal__que">Natación</p>
+                                    <span class="quien"><span class="chip">Mario</span></span>
                                     </div>
-                                </div>
-                            </li>
-                        </ul>
-                        <ul class="carril" aria-label="Lo que hay que preparar para el lunes 14">
-                            <li>
-                                <div class="tarea" data-color="azul">
-                                    <span class="tarea__hecho" aria-hidden="true"></span>
-                                    <div>
-                                        <p class="tarea__que">Firmar la autorización</p>
-                                        <p class="tarea__tipo">Trámite</p>
-                                        <p class="tarea__para">Para: Excursión a la granja</p>
-                                        <span class="quien"><span class="chip">Mario</span></span>
+                                </li>
+                            </ul>
+                        </li>
+                        <li class="dia-cal">
+                            <p class="dia-cal__fecha"><span class="dia-cal__nombre">mar</span> <span class="dia-cal__num">15</span></p>
+                            <ul class="dia-cal__citas">
+                                <li>
+                                    <div class="cita-cal" data-color="coral">
+                                    <p class="cita-cal__hora">10:00</p>
+                                    <p class="cita-cal__que">Revisión de los 6 años</p>
+                                    <span class="quien"><span class="chip">Lucía</span></span>
+                                    <p class="cita-cal__cosas">1 cosa que preparar</p>
                                     </div>
-                                </div>
-                            </li>
-                        </ul>
-                    </div>
-
-                    <div class="ejemplo__dia">
-                        <p class="ejemplo__fecha"><span class="fecha-grupo__num">15</span> <span class="fecha-grupo__nombre">martes</span> <span class="falta falta--pronto">mañana</span></p>
-                        <ul class="carril" aria-label="Lo que pasa el martes 15">
-                            <li>
-                                <div class="comida">
-                                    <p class="comida__titulo">Comida del cole</p>
-                                    <p class="comida__platos">Lentejas · Pollo asado · Yogur</p>
-                                </div>
-                            </li>
-                            <li>
-                                <div class="evento" data-color="azul">
-                                    <p class="evento__hora">17:30 <small>a 18:30</small></p>
-                                    <div>
-                                        <p class="evento__que">Natación</p>
-                                        <p class="evento__tipo">Extraescolar, cada semana</p>
-                                        <span class="quien"><span class="chip">Mario</span></span>
+                                </li>
+                            </ul>
+                        </li>
+                        <li class="dia-cal">
+                            <p class="dia-cal__fecha"><span class="dia-cal__nombre">mié</span> <span class="dia-cal__num">16</span></p>
+                            <ul class="dia-cal__citas">
+                                <li>
+                                    <div class="cita-cal" data-color="azul">
+                                    <p class="cita-cal__hora">Todo el día</p>
+                                    <p class="cita-cal__que">Excursión a la granja</p>
+                                    <span class="quien"><span class="chip">Mario</span></span>
+                                    <p class="cita-cal__cosas">1 cosa que preparar</p>
                                     </div>
-                                </div>
-                            </li>
-                        </ul>
-                        <ul class="carril" aria-label="Lo que hay que preparar para el martes 15">
-                            <li>
-                                <div class="tarea" data-color="coral">
-                                    <span class="tarea__hecho" aria-hidden="true"></span>
-                                    <div>
-                                        <p class="tarea__que">Disfraz de pastor</p>
-                                        <p class="tarea__tipo">Disfraz</p>
-                                        <p class="tarea__para">Para: Función de Navidad</p>
-                                        <p class="avance">1 de 3 comprados <span class="avance__barra" aria-hidden="true"><span style="width: 33%"></span></span></p>
-                                        <span class="quien"><span class="chip">Lucía</span></span>
+                                </li>
+                            </ul>
+                        </li>
+                        <li class="dia-cal dia-cal--vacio">
+                            <p class="dia-cal__fecha"><span class="dia-cal__nombre">jue</span> <span class="dia-cal__num">17</span></p>
+                        </li>
+                        <li class="dia-cal">
+                            <p class="dia-cal__fecha"><span class="dia-cal__nombre">vie</span> <span class="dia-cal__num">18</span></p>
+                            <ul class="dia-cal__citas">
+                                <li>
+                                    <div class="cita-cal" data-color="coral">
+                                    <p class="cita-cal__hora">17:00</p>
+                                    <p class="cita-cal__que">Función de Navidad</p>
+                                    <span class="quien"><span class="chip">Lucía</span></span>
+                                    <p class="cita-cal__cosas">1 cosa que preparar</p>
                                     </div>
-                                </div>
-                            </li>
-                        </ul>
-                    </div>
+                                </li>
+                            </ul>
+                        </li>
+                        <li class="dia-cal">
+                            <p class="dia-cal__fecha"><span class="dia-cal__nombre">sáb</span> <span class="dia-cal__num">19</span></p>
+                            <ul class="dia-cal__citas">
+                                <li>
+                                    <div class="cita-cal" data-color="azul">
+                                    <p class="cita-cal__hora">12:00</p>
+                                    <p class="cita-cal__que">Cumpleaños de Hugo</p>
+                                    <span class="quien"><span class="chip">Mario</span></span>
+                                    </div>
+                                </li>
+                            </ul>
+                        </li>
+                        <li class="dia-cal dia-cal--vacio">
+                            <p class="dia-cal__fecha"><span class="dia-cal__nombre">dom</span> <span class="dia-cal__num">20</span></p>
+                        </li>
+                    </ol>
                 </div>
                 <figcaption class="visually-hidden">Ejemplo ilustrativo con datos inventados.</figcaption>
             </figure>

@@ -36,6 +36,7 @@ Si una prueba de reglas falla, corrige el código; no relajes la prueba sin acor
 - Datos de menores y familias: son datos personales sensibles. Pide solo los necesarios, no los registres en logs, no los envíes a servicios externos sin que la spec lo diga y respeta siempre quién es su dueño.
 - Acceso: cada familia solo ve y modifica sus propios datos; `/admin/**` solo ADMIN; CSRF en toda escritura salvo webhooks autenticados por firma.
 - HTML editorial o introducido por usuarios: siempre sanitizado, sin ampliar lo permitido.
+- Portada: su ejemplo debe reflejar siempre la aplicación tal y como es. Si cambia el inicio de la familia, cambia también el ejemplo de `home.html` (spec `portada`, «Ejemplos de producto»).
 - Rendimiento: evita N+1, cargas completas y pérdida de paginación; respeta cachés e invalidaciones.
 - Servicios externos (correo, IA, pagos…): dobles de prueba en las verificaciones; nunca llamadas reales.
 
@@ -95,7 +96,7 @@ para quien trabaje sin él.
 | `hijos` | `hijos` |
 | `agenda` | `agenda` |
 | `pendientes` | `pendientes` |
-| `familia` | `panel-familia`, `agenda` (vista por días en el inicio, `/familia`) |
+| `familia` | `panel-familia`, `agenda` (lo que hay que preparar y la semana en el inicio, `/familia`) |
 | `common.web` | `acceso` (datos de cada familia) |
 | `correo` | `correo-del-cole` |
 | `comedor` | `comedor` |
