@@ -46,7 +46,7 @@ import es.thirdparent.pendientes.service.PendientesService;
 
 /**
  * Spec panel-familia, «Saludo del día», «Actividad repetida hoy», «Sin importantes», «Cosa de dos hijos», «Recién
- * registrada» y «Sin semana ni lista aparte»; spec panel-familia (correo-del-cole), «Correos por revisar» y «Conexión
+ * registrada» y «Sin fichas de los hijos»; spec panel-familia (correo-del-cole), «Correos por revisar» y «Conexión
  * caída»: el inicio, que es la agenda, con su servicio de verdad. Hoy es el lunes 14 de diciembre de 2026.
  */
 @WebMvcTest({AgendaPorDiasController.class, FamiliaController.class})
@@ -88,7 +88,7 @@ class PanelFamiliaControllerTest {
         when(hijosService.vistas(FAMILIA)).thenReturn(List.of(hijos));
     }
 
-    /** Spec panel-familia, «Saludo del día»; «Sin importantes»; «Sin semana ni lista aparte». */
+    /** Spec panel-familia, «Saludo del día»; «Sin importantes»; «Sin fichas de los hijos». */
     @Test
     void saludaConLaFechaDeHoyYEmpiezaPorLaAgenda() throws Exception {
         hijos(LUCIA);
@@ -98,8 +98,8 @@ class PanelFamiliaControllerTest {
                 .andExpect(content().string(containsString("Hola, <span>Jos")))
                 .andExpect(content().string(containsString("Lunes, 14 de diciembre")))
                 .andExpect(content().string(containsString("Lo que marques como importante saldrá aquí")))
-                .andExpect(content().string(containsString("No hay nada apuntado en los próximos 10 días.")))
-                .andExpect(content().string(not(containsString("semana-titulo"))))
+                .andExpect(content().string(containsString("No hay nada que preparar.")))
+                .andExpect(content().string(containsString("No hay citas esta semana.")))
                 .andExpect(content().string(not(containsString("hijos-titulo"))))
                 .andExpect(content().string(not(containsString("pendientes-titulo"))))
                 .andExpect(content().string(not(containsString("href=\"/agenda\""))));
@@ -109,14 +109,15 @@ class PanelFamiliaControllerTest {
     @Test
     void laActividadRepetidaDeHoySaleEnHoy() throws Exception {
         hijos(MARIO);
-        when(agendaService.ocurrencias(FAMILIA, HOY, HOY.plusDays(9))).thenReturn(List.of(new Ocurrencia(10L,
+        when(agendaService.ocurrencias(FAMILIA, HOY, HOY.plusDays(6))).thenReturn(List.of(new Ocurrencia(10L,
                 "Natación", TipoAgenda.EXTRAESCOLAR, HOY, LocalTime.of(17, 30), null, false, true, List.of(MARIO))));
 
         String html = mvc.perform(get("/familia").with(sesion())).andReturn().getResponse().getContentAsString();
-        int hoy = html.indexOf("id=\"t-hoy\"><span>Hoy</span>");
+        int hoy = html.indexOf("aria-current=\"date\"");
         org.assertj.core.api.Assertions.assertThat(hoy).isPositive();
-        org.assertj.core.api.Assertions.assertThat(html.substring(hoy)).contains("17:30").contains("Natación")
-                .contains("Extraescolar, cada semana");
+        int manana = html.indexOf("<li class=\"dia-cal", hoy);
+        String diaDeHoy = html.substring(hoy, manana > 0 ? manana : html.length());
+        org.assertj.core.api.Assertions.assertThat(diaDeHoy).contains("Hoy").contains("17:30").contains("Natación");
     }
 
     /** Spec panel-familia, «Cosa de dos hijos»; Importantes con su botón para quitarlo y, si es para una cita, cuál. */

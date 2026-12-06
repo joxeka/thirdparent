@@ -45,15 +45,15 @@ En la ficha de cada hijo SHALL poder elegirse su menú: «El que mande el cole»
 - **THEN** la comida del cole no se enseña para Blanca
 
 ### Requirement: Comida del cole en la agenda
-En la agenda por días del inicio (`/familia`), cada día con menú para algún hijo que come en el cole SHALL llevar, al principio de lo que pasa, una línea «Comida del cole» con sus platos. Los hijos que comen lo mismo SHALL compartir una línea; con menús distintos, SHALL salir una línea por menú con los hijos que lo comen. Un día solo con la comida SHALL salir igualmente, sin contar en el resumen.
+En la agenda de la semana del inicio (`/familia`), cada día con menú para algún hijo que come en el cole SHALL llevar, plegada debajo de sus citas, la «Comida del cole» con sus platos. Los hijos que comen lo mismo SHALL compartir una línea; con menús distintos, SHALL salir una línea por menú con los hijos que lo comen.
 
 #### Scenario: Comen lo mismo
 - **GIVEN** Blanca y Antonio comen el menú «General», que el 9 de diciembre trae macarrones, merluza y fruta
 - **WHEN** la familia abre el inicio ese día
-- **THEN** el 9 de diciembre sale una sola línea «Comida del cole» con macarrones, merluza y fruta
+- **THEN** el 9 de diciembre lleva una sola línea de comida del cole con macarrones, merluza y fruta
 
 ### Requirement: Filtros de la comida del cole
-El filtro por hijo de la agenda SHALL aplicarse también a la comida del cole, y viendo solo lo que hay que preparar MUST NOT salir.
+El filtro por hijo del inicio SHALL aplicarse también a la comida del cole.
 
 #### Scenario: Filtrado por hijo
 - **GIVEN** Antonio come el menú «Sólido» y Blanca el «General»

@@ -44,10 +44,9 @@ import es.thirdparent.pendientes.model.TipoPendiente;
 import es.thirdparent.pendientes.service.PendientesService;
 
 /**
- * Spec agenda, «Lo que pasa y lo que hay que preparar», «Sin preparar a tiempo», «Diez días cada vez», «Más allá de la semana
- * que viene», «Filtro por hijo», «Cosa de la familia» y «Cita con hora» (cómo se ve). Spec pendientes, «Material del trabajo» y «Disfraz para
- * la actuación» (cómo se ven en la agenda) y «Direcciones de antes»: plantilla de la agenda por días, en el inicio, con su
- * servicio de verdad.
+ * Spec agenda, «Lo que vence antes, primero», «Nada que preparar», «Calendario de la semana», «Otra semana», «Filtro por
+ * hijo», «Direcciones de antes» y «Cita con hora» (cómo se ve). Spec pendientes, «Material del trabajo» (desde el inicio):
+ * plantilla del inicio con su servicio de verdad.
  */
 @WebMvcTest(AgendaPorDiasController.class)
 @Import({SeguridadConfig.class, SesionDePrueba.class, AgendaPorDiasService.class})
@@ -97,122 +96,96 @@ class AgendaPorDiasControllerTest {
                 agendaId, paraEl);
     }
 
-    /** Spec agenda, «Lo que pasa y lo que hay que preparar» y «Sin preparar a tiempo». */
+    /** Spec agenda, «Lo que vence antes, primero»; spec pendientes, «Material del trabajo» (desde el inicio). */
     @Test
-    void cadaDiaConSusDosCarriles() throws Exception {
-        when(agendaService.ocurrencias(FAMILIA, HOY, HOY.plusDays(9))).thenReturn(List.of(
-                cosa(1L, "Pediatra", TipoAgenda.MEDICO, HOY, LocalTime.of(17, 0), List.of(LUCIA)),
-                cosa(7L, "Actuación de Navidad", TipoAgenda.COLE, HOY.plusDays(4), null, List.of(LUCIA))));
-        when(pendientesService.sinHacer(FAMILIA)).thenReturn(List.of(
-                pendiente(3L, "Devolver la autorización", TipoPendiente.TRAMITE, HOY.minusDays(3), List.of(LUCIA),
-                        List.of(), null, null),
-                pendiente(4L, "Comprar disfraz de pastor", TipoPendiente.DISFRAZ, HOY.plusDays(3), List.of(LUCIA),
-                        List.of(new MaterialVista(0, "Corona", true), new MaterialVista(1, "Túnica", false)),
-                        "Actuación de Navidad", 7L, HOY.plusDays(4))));
-
-        mvc.perform(get("/familia").with(sesion()))
-                .andExpect(status().isOk())
-                .andExpect(content().string(containsString("<span>Lo que pasa</span><span>Lo que hay que preparar</span>")))
-                .andExpect(content().string(containsString("id=\"t-vencidos\"><span>Sin preparar a tiempo</span>")))
-                .andExpect(content().string(containsString("falta falta--vencido\">hace 3 días")))
-                .andExpect(content().string(containsString("class=\"evento\" data-color=\"coral\"")))
-                .andExpect(content().string(containsString("17:00")))
-                .andExpect(content().string(containsString("data-color=\"coral\">Luc")))
-                .andExpect(content().string(containsString("class=\"tarea\" data-color=\"coral\"")))
-                .andExpect(content().string(containsString("Para preparar</p>")))
-                .andExpect(content().string(containsString("antes del jueves 17")))
-                .andExpect(content().string(containsString("Para:</span>")))
-                .andExpect(content().string(containsString("href=\"/agenda/7/editar\">Actuación de Navidad</a>")))
-                .andExpect(content().string(containsString("viernes 18 de diciembre")))
-                .andExpect(content().string(containsString("1 de 2 comprados")))
-                .andExpect(content().string(containsString("action=\"/pendientes/4/material/1\"")))
-                .andExpect(content().string(containsString("aria-label=\"Marcar hecho: Comprar disfraz de pastor\"")));
-    }
-
-    /** Spec agenda, «Lo urgente, primero» y «Aviso de plazo en la nota». */
-    @Test
-    void loQueCorrePrisaSaleArribaPorFechaLimite() throws Exception {
+    void loQueHayQuePrepararArribaPorFechaLimite() throws Exception {
         when(pendientesService.sinHacer(FAMILIA)).thenReturn(List.of(
                 pendiente(1L, "Devolver el libro de la biblioteca", TipoPendiente.OTRO, HOY.minusDays(2),
                         List.of(LUCIA), List.of(), null, null),
-                pendiente(2L, "Pagar la excursión", TipoPendiente.PAGO, HOY.plusDays(1), List.of(LUCIA), List.of(),
+                pendiente(2L, "Pagar la excursión", TipoPendiente.PAGO, HOY, List.of(LUCIA),
+                        List.of(new MaterialVista(0, "Sobre", true), new MaterialVista(1, "8 euros", false)),
                         "Excursión al Museo de Ciencias", 8L, HOY.plusDays(4)),
-                pendiente(3L, "Firmar la autorización", TipoPendiente.TRAMITE, HOY.plusDays(2), List.of(LUCIA),
-                        List.of(), "Excursión al Museo de Ciencias", 8L, HOY.plusDays(4)),
-                pendiente(4L, "Inscripción en el campamento", TipoPendiente.TRAMITE, HOY.plusDays(4), List.of(),
-                        List.of(), null, null)));
+                pendiente(3L, "Inscripción en natación", TipoPendiente.TRAMITE, LocalDate.of(2027, 1, 8),
+                        List.of(), List.of(), null, null)));
 
         String html = mvc.perform(get("/familia").with(sesion()))
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
 
-        String prisa = html.substring(html.indexOf("data-bloque=\"prisa\""), html.indexOf("id=\"importantes-titulo\""));
-        assertThat(prisa).containsSubsequence("Devolver el libro", "Vencido hace 2 días", "Pagar la excursión",
-                "Vence mañana", "href=\"/agenda/8/editar\">Excursión al Museo de Ciencias</a>",
-                "viernes 18 de diciembre", "Firmar la autorización", "Vence en 2 días");
-        assertThat(prisa).doesNotContain("Inscripción en el campamento");
-        assertThat(html.indexOf("data-bloque=\"prisa\"")).isLessThan(html.indexOf("id=\"importantes-titulo\""));
+        String preparar = html.substring(html.indexOf("data-bloque=\"preparar\""), html.indexOf("id=\"agenda\""));
+        assertThat(preparar).containsSubsequence("Devolver el libro", "<strong>2</strong><span>días tarde</span>",
+                "<strong>Hoy</strong>", "Pagar la excursión",
+                "href=\"/agenda/8/editar\">Excursión al Museo de Ciencias</a>", "viernes 18 de diciembre",
+                "<strong>25</strong><span>días</span>", "Inscripción en natación");
+        assertThat(preparar).contains("aria-label=\"Marcar hecho: Pagar la excursión\"")
+                .contains("1 de 2 comprados").contains("action=\"/pendientes/2/material/1\"")
+                .contains("data-hijo=\"familia\">Familia</span>");
+        assertThat(html.indexOf("data-bloque=\"preparar\"")).isLessThan(html.indexOf("id=\"agenda\""));
     }
 
-    /** Spec agenda, «Nada corre prisa». */
+    /** Spec agenda, «Nada que preparar». */
     @Test
-    void sinNadaQueCorraPrisaNoSaleElBloque() throws Exception {
-        when(pendientesService.sinHacer(FAMILIA)).thenReturn(List.of(pendiente(4L, "Inscripción en el campamento",
-                TipoPendiente.TRAMITE, HOY.plusDays(3), List.of(), List.of(), null, null)));
-
+    void sinNadaQuePreparar() throws Exception {
         mvc.perform(get("/familia").with(sesion()))
-                .andExpect(content().string(containsString("Inscripción en el campamento")))
-                .andExpect(content().string(not(containsString("data-bloque=\"prisa\""))));
+                .andExpect(content().string(containsString("No hay nada que preparar.")));
     }
 
-    /** Spec agenda, «Diez días cada vez» y «Más allá de la semana que viene». */
+    /** Spec agenda, «Calendario de la semana» y «Cita con hora» (cómo se ve). */
     @Test
-    void diezDiasYPasoALosSiguientes() throws Exception {
-        when(pendientesService.sinHacer(FAMILIA)).thenReturn(List.of(pendiente(3L, "Inscripción en natación",
-                TipoPendiente.TRAMITE, LocalDate.of(2027, 1, 8), List.of(), List.of(), null, null)));
+    void agendaDeLaSemanaDeLunesADomingo() throws Exception {
+        when(agendaService.ocurrencias(FAMILIA, HOY, HOY.plusDays(6))).thenReturn(List.of(
+                cosa(1L, "Pediatra", TipoAgenda.MEDICO, HOY, LocalTime.of(17, 0), List.of(LUCIA)),
+                cosa(7L, "Actuación de Navidad", TipoAgenda.COLE, HOY.plusDays(4), null, List.of(LUCIA))));
+        when(pendientesService.sinHacer(FAMILIA)).thenReturn(List.of(pendiente(4L, "Comprar disfraz de pastor",
+                TipoPendiente.DISFRAZ, HOY.plusDays(3), List.of(LUCIA), List.of(), "Actuación de Navidad", 7L,
+                HOY.plusDays(4))));
 
-        mvc.perform(get("/familia").with(sesion()))
-                .andExpect(content().string(containsString("href=\"/familia?desde=2026-12-24\">Siguientes 10 días")))
-                .andExpect(content().string(containsString("Y 1 cosa que preparar más adelante.")))
-                .andExpect(content().string(containsString("No hay nada apuntado en los próximos 10 días.")));
-        verify(agendaService).ocurrencias(FAMILIA, HOY, LocalDate.of(2026, 12, 23));
-
-        mvc.perform(get("/familia").param("desde", "2027-01-03").with(sesion()))
+        String html = mvc.perform(get("/familia").with(sesion()))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("Del 3 de enero al 12 de enero.")))
-                .andExpect(content().string(containsString("Semana del 4 al 10 de enero")))
-                .andExpect(content().string(containsString("Inscripción en natación")))
-                .andExpect(content().string(containsString("href=\"/familia\">Desde hoy")));
-        verify(agendaService).ocurrencias(FAMILIA, LocalDate.of(2027, 1, 3), LocalDate.of(2027, 1, 12));
+                .andReturn().getResponse().getContentAsString();
+
+        String agenda = html.substring(html.indexOf("id=\"agenda\""));
+        assertThat(agenda).contains("del 14 al 20 de diciembre").contains("aria-current=\"date\"")
+                .containsSubsequence("17:00", "href=\"/agenda/1/editar\">Pediatra</a>", "Todo el día",
+                        "href=\"/agenda/7/editar\">Actuación de Navidad</a>", "1 cosa que preparar",
+                        "Comprar disfraz de pastor")
+                .contains("data-color=\"coral\">Lucía</span>")
+                .doesNotContain("Esta semana</a>");
     }
 
-    /** Spec agenda, «Cosa de la familia». */
+    /** Spec agenda, «Otra semana». */
     @Test
-    void sinHijosEsDeLaFamilia() throws Exception {
-        when(agendaService.ocurrencias(FAMILIA, HOY, HOY.plusDays(9))).thenReturn(List.of(
-                cosa(2L, "Último día de cole", TipoAgenda.COLE, HOY.plusDays(4), null, List.of())));
-
+    void pasoALaSemanaSiguiente() throws Exception {
         mvc.perform(get("/familia").with(sesion()))
-                .andExpect(content().string(containsString("data-hijo=\"familia\">Familia</span>")))
-                .andExpect(content().string(containsString("Todo el d")));
+                .andExpect(content().string(containsString("href=\"/familia?desde=2026-12-21\">Siguiente")))
+                .andExpect(content().string(containsString("href=\"/familia?desde=2026-12-07\">‹ Anterior")));
+
+        mvc.perform(get("/familia").param("desde", "2026-12-23").with(sesion()))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("del 21 al 27 de diciembre")))
+                .andExpect(content().string(containsString("href=\"/familia\">Esta semana")));
+        verify(agendaService).ocurrencias(FAMILIA, LocalDate.of(2026, 12, 21), LocalDate.of(2026, 12, 27));
     }
 
     /** Spec agenda, «Filtro por hijo»: solo lo de Mario y lo de toda la familia; un hijo ajeno se ignora. */
     @Test
-    void filtroPorHijoYPorCarril() throws Exception {
+    void filtroPorHijo() throws Exception {
         when(hijosService.vistas(FAMILIA)).thenReturn(List.of(LUCIA, MARIO));
+        when(agendaService.ocurrencias(FAMILIA, HOY, HOY.plusDays(6))).thenReturn(List.of(
+                cosa(1L, "Natación", TipoAgenda.EXTRAESCOLAR, HOY, LocalTime.of(17, 30), List.of(MARIO)),
+                cosa(2L, "Pediatra de Lucía", TipoAgenda.MEDICO, HOY, LocalTime.of(10, 0), List.of(LUCIA))));
         when(pendientesService.sinHacer(FAMILIA)).thenReturn(List.of(
                 pendiente(3L, "Trabajo de los planetas", TipoPendiente.TRABAJO, HOY.plusDays(2), List.of(MARIO),
                         List.of(), null, null),
                 pendiente(4L, "Cartulina para Lucía", TipoPendiente.MATERIAL, HOY.plusDays(2), List.of(LUCIA),
                         List.of(), null, null)));
 
-        mvc.perform(get("/familia").param("hijo", "6").param("que", "preparar").with(sesion()))
-                .andExpect(content().string(containsString("href=\"/familia?hijo=6&amp;que=preparar\" data-color=\"azul\" aria-current=\"true\"")))
+        mvc.perform(get("/familia").param("hijo", "6").with(sesion()))
+                .andExpect(content().string(containsString("href=\"/familia?hijo=6\" data-color=\"azul\" aria-current=\"true\"")))
                 .andExpect(content().string(containsString("Trabajo de los planetas")))
+                .andExpect(content().string(containsString("Natación")))
                 .andExpect(content().string(not(containsString("Cartulina para Luc"))))
-                .andExpect(content().string(not(containsString("<span>Lo que pasa</span>"))));
-        verify(agendaService, never()).ocurrencias(any(), any(), any());
+                .andExpect(content().string(not(containsString("Pediatra de Luc"))));
 
         mvc.perform(get("/familia").param("hijo", "99").with(sesion()))
                 .andExpect(content().string(containsString("Cartulina para Luc")));
@@ -221,8 +194,9 @@ class AgendaPorDiasControllerTest {
     /** Spec agenda, «Direcciones de antes». */
     @Test
     void laAgendaDeAntesLlevaAlInicio() throws Exception {
-        mvc.perform(get("/agenda").param("hijo", "6").param("que", "preparar").with(sesion()))
-                .andExpect(redirectedUrl("/familia?hijo=6&que=preparar"));
+        mvc.perform(get("/agenda").param("desde", "2027-01-08").param("hijo", "6").param("que", "preparar")
+                        .with(sesion()))
+                .andExpect(redirectedUrl("/familia?desde=2027-01-08&hijo=6"));
         mvc.perform(get("/agenda").with(sesion())).andExpect(redirectedUrl("/familia"));
     }
 

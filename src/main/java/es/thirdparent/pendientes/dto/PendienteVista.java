@@ -54,13 +54,13 @@ public record PendienteVista(Long id, String titulo, TipoPendiente tipo, LocalDa
         return agendaTitulo != null;
     }
 
-    public Urgencia urgencia(LocalDate hoy) {
-        return Plazos.urgencia(hoy, fechaLimite);
+    /** Días que faltan hasta la fecha límite; negativos si ya pasó. */
+    public long diasQueFaltan(LocalDate hoy) {
+        return java.time.temporal.ChronoUnit.DAYS.between(hoy, fechaLimite);
     }
 
-    /** Sin hacer y vencido, o con la fecha límite hoy o en los días de «pronto». */
-    public boolean correPrisa(LocalDate hoy) {
-        return !hecho && urgencia(hoy) != Urgencia.NORMAL;
+    public Urgencia urgencia(LocalDate hoy) {
+        return Plazos.urgencia(hoy, fechaLimite);
     }
 
     /** El aviso de plazo de la nota: «Vencido hace 2 días», «Vence hoy», «Vence mañana», «Vence en 6 días». */

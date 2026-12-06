@@ -102,8 +102,9 @@ class AgendaControllerTest {
                 .andExpect(content().string(containsString("Vence mañana")))
                 .andExpect(content().string(containsString("Firmar la autorización")))
                 .andExpect(content().string(containsString("action=\"/pendientes/3/hecho\"")))
+                .andExpect(content().string(containsString("href=\"/pendientes/3/editar?volver=/agenda/8/editar\"")))
                 .andExpect(content().string(containsString("value=\"/agenda/8/editar\"")))
-                .andExpect(content().string(containsString("href=\"/pendientes/nuevo?agenda=8\">Añadir algo que preparar")))
+                .andExpect(content().string(containsString("href=\"/pendientes/nuevo?agenda=8&amp;volver=/agenda/8/editar\">Añadir algo que preparar")))
                 .andExpect(content().string(org.hamcrest.Matchers.not(containsString("class=\"cita-de\""))));
     }
 
@@ -114,7 +115,7 @@ class AgendaControllerTest {
 
         mvc.perform(get("/agenda/8/editar").with(sesion()))
                 .andExpect(content().string(containsString("Todavía no hay nada que preparar para esta cita.")))
-                .andExpect(content().string(containsString("href=\"/pendientes/nuevo?agenda=8\">Añadir algo que preparar")));
+                .andExpect(content().string(containsString("href=\"/pendientes/nuevo?agenda=8&amp;volver=/agenda/8/editar\">Añadir algo que preparar")));
     }
 
     /** Spec agenda, «Cita con hora». */
@@ -129,7 +130,7 @@ class AgendaControllerTest {
                 && f.getHijos().equals(List.of(5L)) && f.getTipo() == TipoAgenda.MEDICO));
     }
 
-    /** Spec agenda, «Apuntar más allá»: lo apuntado fuera de los próximos días se ve desde su fecha. */
+    /** Spec agenda, «Apuntar más allá»: lo apuntado en otra semana vuelve al inicio en la semana donde cae. */
     @Test
     void apuntarMasAllaVuelveASusDias() throws Exception {
         mvc.perform(post("/agenda").with(sesion()).with(csrf())

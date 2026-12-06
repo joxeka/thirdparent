@@ -155,7 +155,8 @@ class AsistenteServiceTest {
         Turno hecho = asistente.apuntar(1L);
 
         assertThat(hecho.apuntado()).startsWith("Tutoría, jueves 10 de diciembre a las 17:00");
-        assertThat(hecho.enlace()).isEqualTo("/familia");
+        // Spec agenda, «Volver a sus días»: hoy es sábado 5 y la tutoría cae la semana siguiente.
+        assertThat(hecho.enlace()).isEqualTo("/familia?desde=2026-12-10");
         verify(agendaService).crear(eq(1L), argThat(f -> f.getTipo() == TipoAgenda.COLE && f.getFecha().equals(JUEVES)
                 && f.getHoraInicio().equals(LocalTime.of(17, 0)) && f.getHijos().equals(List.of(5L))));
         verify(pendientesService).crear(eq(1L), argThat(p -> p.getAgendaId().equals(40L)

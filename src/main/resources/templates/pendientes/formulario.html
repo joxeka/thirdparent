@@ -83,6 +83,7 @@
             </div>
 
             <input type="hidden" name="asistente" value="true" th:if="${asistente}">
+            <input type="hidden" name="volver" th:if="${volverA != null}" th:value="${volverA}">
             <th:block th:if="${desdeCorreo != null}">
                 <input type="hidden" name="correo" th:value="${desdeCorreo}">
                 <input type="hidden" name="sugerencia" th:if="${sugerencia != null}" th:value="${sugerencia}">
@@ -90,7 +91,8 @@
             <div class="hoja-form__botones">
                 <button class="btn btn--primario" type="submit" th:text="${pendienteId == null} ? 'Apuntar' : 'Guardar'">Apuntar</button>
                 <a th:if="${desdeCorreo != null}" th:href="@{/correo}">Cancelar</a>
-                <a th:unless="${desdeCorreo != null}" th:href="@{/familia}">Cancelar</a>
+                <a th:if="${desdeCorreo == null and volverA != null}" th:href="@{${volverA}}">Cancelar</a>
+                <a th:if="${desdeCorreo == null and volverA == null}" th:href="@{/familia}">Cancelar</a>
             </div>
         </form>
 

@@ -6,15 +6,15 @@ import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.time.Clock;
+import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.temporal.TemporalAdjusters;
 import java.util.List;
 import java.util.Map;
 
@@ -40,8 +40,8 @@ import es.thirdparent.hijos.service.HijosService;
 import es.thirdparent.pendientes.service.PendientesService;
 
 /**
- * Spec comedor, «Comen lo mismo» y «Filtrado por hijo»: la línea «Comida del cole» en la agenda por días del inicio, con su
- * servicio de verdad y el comedor sustituido por un doble.
+ * Spec comedor, «Comen lo mismo» y «Filtrado por hijo»: la «Comida del cole», plegada en cada día de la agenda de la semana
+ * del inicio, con su servicio de verdad y el comedor sustituido por un doble.
  */
 @WebMvcTest(AgendaPorDiasController.class)
 @Import({SeguridadConfig.class, SesionDePrueba.class, AgendaPorDiasService.class})
@@ -77,23 +77,23 @@ class ComidaEnLaAgendaTest {
     @MockitoBean
     private ComedorService comedorService;
 
-    /** Spec comedor, «Comen lo mismo»: una sola línea, sin nombres, y el día sale aunque no tenga nada más. */
+    /** Spec comedor, «Comen lo mismo»: una sola línea, sin nombres, plegada en su día aunque no tenga citas. */
     @Test
     void comenLoMismoEnUnaLinea() throws Exception {
-        LocalDate hoy = LocalDate.now(reloj);
-        LocalDate manana = hoy.plusDays(1);
-        when(comedorService.comidas(eq(FAMILIA), eq(hoy), eq(hoy.plusDays(9)), eq(null))).thenReturn(Map.of(manana,
-                new ComidaDelDia(manana, List.of(new ComidaDelDia.Linea("General", List.of(BLANCA, ANTONIO),
+        LocalDate lunes = lunes();
+        LocalDate miercoles = lunes.plusDays(2);
+        when(comedorService.comidas(eq(FAMILIA), eq(lunes), eq(lunes.plusDays(6)), eq(null))).thenReturn(Map.of(miercoles,
+                new ComidaDelDia(miercoles, List.of(new ComidaDelDia.Linea("General", List.of(BLANCA, ANTONIO),
                         "Macarrones", "Merluza", "Fruta")))));
 
         mvc.perform(get("/familia").with(sesion()))
                 .andExpect(status().isOk())
+                .andExpect(content().string(containsString("<summary>Comedor</summary>")))
                 .andExpect(content().string(containsString("Comida del cole")))
                 .andExpect(content().string(containsString("Macarrones · Merluza · Fruta")))
                 .andExpect(content().string(not(containsString("data-color=\"coral\">Blanca"))))
-                .andExpect(content().string(not(containsString("No hay nada apuntado"))))
-                // La comida no cuenta en el resumen.
-                .andExpect(content().string(not(containsString("<strong>0</strong>"))));
+                // La comida no es una cita.
+                .andExpect(content().string(containsString("No hay citas esta semana.")));
     }
 
     /** Spec comedor, «Filtrado por hijo»: la comida es la del hijo filtrado. */
@@ -101,7 +101,7 @@ class ComidaEnLaAgendaTest {
     void filtradoPorHijo() throws Exception {
         LocalDate hoy = LocalDate.now(reloj);
         when(hijosService.vistas(FAMILIA)).thenReturn(List.of(BLANCA, ANTONIO));
-        when(comedorService.comidas(eq(FAMILIA), eq(hoy), eq(hoy.plusDays(9)), eq(BLANCA.id()))).thenReturn(Map.of(hoy,
+        when(comedorService.comidas(eq(FAMILIA), eq(lunes()), eq(lunes().plusDays(6)), eq(BLANCA.id()))).thenReturn(Map.of(hoy,
                 new ComidaDelDia(hoy, List.of(new ComidaDelDia.Linea("General", List.of(BLANCA), "Lentejas", null,
                         "Fruta")))));
 
@@ -122,11 +122,7 @@ class ComidaEnLaAgendaTest {
                 .andExpect(content().string(containsString("data-color=\"azul\">Antonio")));
     }
 
-    @Test
-    void viendoSoloLoQuePrepararNoSale() throws Exception {
-        mvc.perform(get("/familia").param("que", "preparar").with(sesion()))
-                .andExpect(status().isOk())
-                .andExpect(content().string(not(containsString("Comida del cole"))));
-        verify(comedorService, never()).comidas(any(), any(), any(), any());
+    private LocalDate lunes() {
+        return LocalDate.now(reloj).with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
     }
 }

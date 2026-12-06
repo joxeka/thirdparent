@@ -1,9 +1,13 @@
 package es.thirdparent.familia.service;
 
 import java.time.Clock;
+import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.temporal.TemporalAdjusters;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -12,13 +16,12 @@ import es.thirdparent.agenda.dto.Ocurrencia;
 import es.thirdparent.agenda.service.AgendaService;
 import es.thirdparent.comedor.dto.ComidaDelDia;
 import es.thirdparent.comedor.service.ComedorService;
-import es.thirdparent.common.web.RutaAgenda;
-import es.thirdparent.familia.dto.AgendaPorDias;
-import es.thirdparent.familia.dto.AgendaPorDias.Que;
+import es.thirdparent.familia.dto.ParaPreparar;
+import es.thirdparent.familia.dto.Semana;
 import es.thirdparent.pendientes.dto.PendienteVista;
 import es.thirdparent.pendientes.service.PendientesService;
 
-/** Junta la agenda y los pendientes de la familia en una sola vista por días. */
+/** El inicio de la familia: todo lo que hay que preparar, por plazo, y la agenda de la semana como calendario. */
 @Service
 public class AgendaPorDiasService {
 
@@ -35,24 +38,35 @@ public class AgendaPorDiasService {
         this.reloj = reloj;
     }
 
-    /**
-     * @param desde primer día, o {@code null} para hoy
-     * @param hijoId hijo por el que filtrar, o {@code null} para todos; lo de toda la familia sale siempre
-     */
+    /** La semana de lunes a domingo que contiene ese día, con las citas, lo que hay que preparar para cada una y el comedor. */
     @Transactional(readOnly = true)
-    public AgendaPorDias ver(Long familiaId, LocalDate desde, Long hijoId, Que que) {
+    public Semana semana(Long familiaId, LocalDate dia, Long hijoId) {
+        LocalDate lunes = dia.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+        LocalDate domingo = lunes.plusDays(6);
+        List<Ocurrencia> cosas = agendaService.ocurrencias(familiaId, lunes, domingo).stream()
+                .filter(o -> hijoId == null || o.esDe(hijoId)).toList();
+        Map<Long, List<PendienteVista>> preparar = pendientesService.sinHacer(familiaId).stream()
+                .filter(p -> p.agendaId() != null)
+                .collect(Collectors.groupingBy(PendienteVista::agendaId));
+        Map<LocalDate, ComidaDelDia> comidas = comedorService.comidas(familiaId, lunes, domingo, hijoId);
+        List<Semana.Dia> dias = lunes.datesUntil(domingo.plusDays(1)).map(d -> new Semana.Dia(d,
+                cosas.stream().filter(o -> o.fecha().equals(d))
+                        .map(o -> new Semana.Evento(o, preparar.getOrDefault(o.id(), List.of()))).toList(),
+                comidas.get(d))).toList();
+        return new Semana(lunes, dias);
+    }
+
+    /** Todo lo que hay que preparar, sin límite de días, y lo preparado hace poco; con el filtro por hijo. */
+    @Transactional(readOnly = true)
+    public ParaPreparar paraPreparar(Long familiaId, Long hijoId) {
         LocalDate hoy = LocalDate.now(reloj);
-        LocalDate inicio = desde == null ? hoy : desde;
-        LocalDate hasta = inicio.plusDays(RutaAgenda.DIAS - 1L);
-        var cosas = que.pasa() ? agendaService.ocurrencias(familiaId, inicio, hasta).stream()
-                .filter(o -> hijoId == null || o.esDe(hijoId)).toList() : List.<Ocurrencia>of();
-        List<PendienteVista> sinHacer = pendientesService.sinHacer(familiaId);
-        List<PendienteVista> tareas = sinHacer.stream().filter(p -> hijoId == null || p.esDe(hijoId))
-                .filter(p -> !p.fechaLimite().isBefore(inicio) || inicio.equals(hoy)).toList();
-        List<PendienteVista> hechos = que.preparar() ? pendientesService.hechosEntre(familiaId, inicio, hasta)
-                .stream().filter(p -> hijoId == null || p.esDe(hijoId)).toList() : List.of();
-        var comidas = que.pasa() ? comedorService.comidas(familiaId, inicio, hasta, hijoId)
-                : Map.<LocalDate, ComidaDelDia>of();
-        return AgendaPorDias.componer(hoy, inicio, RutaAgenda.DIAS, que, cosas, tareas, sinHacer, hechos, comidas);
+        List<PendienteVista> sinHacer = pendientesService.sinHacer(familiaId).stream()
+                .filter(p -> hijoId == null || p.esDe(hijoId))
+                .sorted(Comparator.comparing(PendienteVista::fechaLimite)
+                        .thenComparing(PendienteVista::importante, Comparator.reverseOrder()))
+                .toList();
+        List<PendienteVista> hechos = pendientesService.hechosEntre(familiaId, hoy.minusDays(7), hoy.plusDays(60))
+                .stream().filter(p -> hijoId == null || p.esDe(hijoId)).toList();
+        return new ParaPreparar(sinHacer, hechos);
     }
 }

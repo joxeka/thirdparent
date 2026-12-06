@@ -1,26 +1,30 @@
 package es.thirdparent.common.web;
 
+import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.temporal.TemporalAdjusters;
 
-/** La agenda enseña unos días a partir de una fecha; tras apuntar algo, se vuelve a donde se ve. */
+/** El inicio enseña la agenda de una semana; tras apuntar algo, se vuelve a donde se ve. */
 public final class RutaAgenda {
-
-    /** Días que enseña la agenda de una vez. */
-    public static final int DIAS = 10;
 
     private RutaAgenda() {
     }
 
-    /** La agenda desde hoy si la fecha cae en sus días; si no, desde esa fecha. */
+    public static boolean mismaSemana(LocalDate una, LocalDate otra) {
+        return una.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
+                .equals(otra.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)));
+    }
+
+    /** El inicio en la semana de hoy si la fecha cae en ella; si no, en la semana de esa fecha. */
     public static String para(LocalDate fecha, LocalDate hoy) {
-        if (fecha == null || (!fecha.isBefore(hoy) && fecha.isBefore(hoy.plusDays(DIAS)))) {
+        if (fecha == null || mismaSemana(fecha, hoy)) {
             return "/familia";
         }
         return "/familia?desde=" + fecha;
     }
 
-    /** Igual, salvo que un pendiente vencido sale en la agenda de hoy, con lo que se quedó sin preparar. */
+    /** Lo que hay que preparar sale entero arriba del inicio, así que un pendiente siempre vuelve al inicio. */
     public static String paraPendiente(LocalDate fechaLimite, LocalDate hoy) {
-        return fechaLimite != null && fechaLimite.isBefore(hoy) ? "/familia" : para(fechaLimite, hoy);
+        return "/familia";
     }
 }

@@ -25,7 +25,7 @@
                         <th:block th:replace="~{familia/inicio :: tarea(${p}, ${volver})}"></th:block>
                     </li>
                 </ul>
-                <a class="btn btn--compacto" th:href="@{/pendientes/nuevo(agenda=${cosaId})}">Añadir algo que preparar<span class="visually-hidden" th:text="' para ' + ${cosa.titulo}"></span></a>
+                <a class="btn btn--compacto" th:href="@{/pendientes/nuevo(agenda=${cosaId},volver=${volver})}">Añadir algo que preparar<span class="visually-hidden" th:text="' para ' + ${cosa.titulo}"></span></a>
             </th:block>
         </section>
 

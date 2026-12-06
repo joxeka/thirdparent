@@ -16,14 +16,13 @@ import es.thirdparent.asistente.service.AsistenteService;
 import es.thirdparent.common.web.RutaAgenda;
 import es.thirdparent.correo.service.CorreoService;
 import es.thirdparent.cuentas.service.UsuarioAutenticado;
-import es.thirdparent.familia.dto.AgendaPorDias.Que;
 import es.thirdparent.familia.service.AgendaPorDiasService;
 import es.thirdparent.familia.service.PanelFamiliaService;
 import es.thirdparent.hijos.service.HijosService;
 
 /**
- * El inicio de la familia, que es su agenda: lo importante y, día a día, lo que pasa y lo que hay que preparar, unos
- * días cada vez.
+ * El inicio de la familia: arriba, todo lo que hay que preparar, por plazo; después, lo importante y la agenda de la
+ * semana como calendario.
  */
 @Controller
 public class AgendaPorDiasController {
@@ -49,22 +48,23 @@ public class AgendaPorDiasController {
     @GetMapping("/familia")
     public String inicio(@AuthenticationPrincipal UsuarioAutenticado usuario,
             @RequestParam(name = "desde", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate desde,
-            @RequestParam(name = "hijo", required = false) Long hijo,
-            @RequestParam(name = "que", required = false) String que, Model model) {
+            @RequestParam(name = "hijo", required = false) Long hijo, Model model) {
         Long familiaId = usuario.familiaId();
         LocalDate hoy = LocalDate.now(reloj);
         LocalDate inicio = desde == null ? hoy : desde;
         var hijos = hijosService.vistas(familiaId);
         // Un hijo que no es de la familia se ignora y se ve todo.
         Long filtro = hijos.stream().anyMatch(h -> h.id().equals(hijo)) ? hijo : null;
-        Que ver = Que.de(que);
-        model.addAttribute("agenda", agendaPorDiasService.ver(familiaId, inicio, filtro, ver));
+        // Lo que hay que preparar va siempre arriba, entero; debajo, el calendario de la semana con las citas.
+        model.addAttribute("preparar", agendaPorDiasService.paraPreparar(familiaId, filtro));
+        var semana = agendaPorDiasService.semana(familiaId, inicio, filtro);
+        model.addAttribute("semana", semana);
         model.addAttribute("hoy", hoy);
         model.addAttribute("hijos", hijos);
         model.addAttribute("hijoFiltrado", filtro);
-        model.addAttribute("anterior", inicio.minusDays(RutaAgenda.DIAS));
-        model.addAttribute("siguiente", inicio.plusDays(RutaAgenda.DIAS));
-        Enlaces enlaces = new Enlaces(inicio.equals(hoy) ? null : inicio, filtro, ver, hoy);
+        model.addAttribute("anterior", semana.lunes().minusWeeks(1));
+        model.addAttribute("siguiente", semana.lunes().plusWeeks(1));
+        Enlaces enlaces = new Enlaces(semana.contiene(hoy) ? null : semana.lunes(), filtro, hoy);
         model.addAttribute("enlaces", enlaces);
         model.addAttribute("volver", enlaces.actual());
         model.addAttribute("nombre", usuario.nombre());
@@ -74,46 +74,39 @@ public class AgendaPorDiasController {
         return "familia/inicio";
     }
 
-    /** La agenda ya es el inicio: las direcciones de antes llevan allí con lo que se estaba viendo. */
+    /** La agenda ya es el inicio: las direcciones de antes llevan allí, a la semana de ese día y con el mismo hijo. */
     @GetMapping("/agenda")
     public String agenda(
             @RequestParam(name = "desde", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate desde,
-            @RequestParam(name = "hijo", required = false) Long hijo,
-            @RequestParam(name = "que", required = false) String que) {
-        return "redirect:" + ruta(desde, hijo, Que.de(que));
+            @RequestParam(name = "hijo", required = false) Long hijo) {
+        return "redirect:" + ruta(desde, hijo);
     }
 
-    /** Direcciones del inicio que cambian una cosa de lo que se ve y conservan las demás. */
-    public record Enlaces(LocalDate desde, Long hijo, Que que, LocalDate hoy) {
+    /** Direcciones del inicio que cambian una cosa de lo que se ve y conservan la otra. */
+    public record Enlaces(LocalDate desde, Long hijo, LocalDate hoy) {
 
         public String actual() {
-            return ruta(desde, hijo, que);
+            return ruta(desde, hijo);
         }
 
         public String conHijo(Long otro) {
-            return ruta(desde, otro, que);
+            return ruta(desde, otro);
         }
 
-        public String conQue(String otro) {
-            return ruta(desde, hijo, Que.de(otro));
-        }
-
+        /** La semana de ese día; la de hoy, sin fecha. */
         public String desdeDia(LocalDate otro) {
-            return ruta(otro == null || otro.equals(hoy) ? null : otro, hijo, que);
+            return ruta(otro == null || RutaAgenda.mismaSemana(otro, hoy) ? null : otro, hijo);
         }
     }
 
     /** La dirección del inicio con lo que se está viendo, para volver a ella tras una acción. */
-    static String ruta(LocalDate desde, Long hijo, Que que) {
+    static String ruta(LocalDate desde, Long hijo) {
         List<String> params = new ArrayList<>();
         if (desde != null) {
             params.add("desde=" + desde);
         }
         if (hijo != null) {
             params.add("hijo=" + hijo);
-        }
-        if (que != Que.TODO) {
-            params.add("que=" + que.param());
         }
         return params.isEmpty() ? "/familia" : "/familia?" + String.join("&", params);
     }

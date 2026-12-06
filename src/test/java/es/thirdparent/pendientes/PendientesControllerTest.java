@@ -176,24 +176,48 @@ class PendientesControllerTest {
         verify(pendientesService, never()).crear(any(), any());
     }
 
-    /** Spec pendientes, «En la agenda»: la lista de pendientes lleva a lo que hay que preparar en la agenda. */
+    /** Spec pendientes, «En la agenda»: `/pendientes` lleva a lo que hay que preparar, arriba del inicio. */
     @Test
     void losPendientesSeVenEnLaAgenda() throws Exception {
-        mvc.perform(get("/pendientes").with(sesion())).andExpect(redirectedUrl("/familia?que=preparar"));
+        mvc.perform(get("/pendientes").with(sesion())).andExpect(redirectedUrl("/familia#preparar"));
         mvc.perform(get("/pendientes").param("hijo", "6").with(sesion()))
-                .andExpect(redirectedUrl("/familia?hijo=6&que=preparar"));
+                .andExpect(redirectedUrl("/familia?hijo=6#preparar"));
     }
 
-    /** Spec pendientes, «En la agenda»: un pendiente vencido vuelve a la agenda de hoy; uno lejano, a sus días. */
+    /** Spec pendientes, «En la agenda»: tras guardar un pendiente, lejano o vencido, se vuelve al inicio, donde sale arriba. */
     @Test
     void trasEditarVuelveALosDiasDelPendiente() throws Exception {
         mvc.perform(post("/pendientes/3").with(sesion()).with(csrf())
                         .param("titulo", "Inscripción en natación").param("tipo", "TRAMITE")
                         .param("fechaLimite", "2027-01-08"))
-                .andExpect(redirectedUrl("/familia?desde=2027-01-08"));
+                .andExpect(redirectedUrl("/familia"));
         mvc.perform(post("/pendientes/3").with(sesion()).with(csrf())
                         .param("titulo", "Devolver la autorización").param("tipo", "TRAMITE")
                         .param("fechaLimite", "2026-12-11"))
+                .andExpect(redirectedUrl("/familia"));
+    }
+
+    /** Spec agenda, «Añadir desde la cita»: al añadir o editar desde una cita se vuelve a ella; otra ruta se ignora. */
+    @Test
+    void desdeLaCitaSeVuelveALaCita() throws Exception {
+        PendienteForm propuesto = new PendienteForm();
+        propuesto.setAgendaId(8L);
+        when(pendientesService.nuevo(FAMILIA, 8L)).thenReturn(propuesto);
+        mvc.perform(get("/pendientes/nuevo").param("agenda", "8").param("volver", "/agenda/8/editar").with(sesion()))
+                .andExpect(content().string(containsString("name=\"volver\" value=\"/agenda/8/editar\"")))
+                .andExpect(content().string(containsString("href=\"/agenda/8/editar\">Cancelar")));
+
+        mvc.perform(post("/pendientes").with(sesion()).with(csrf())
+                        .param("titulo", "Llevar almuerzo").param("tipo", "OTRO").param("fechaLimite", "2026-12-18")
+                        .param("agendaId", "8").param("volver", "/agenda/8/editar"))
+                .andExpect(redirectedUrl("/agenda/8/editar"));
+        mvc.perform(post("/pendientes/3").with(sesion()).with(csrf())
+                        .param("titulo", "Llevar almuerzo").param("tipo", "OTRO").param("fechaLimite", "2026-12-18")
+                        .param("volver", "/agenda/8/editar"))
+                .andExpect(redirectedUrl("/agenda/8/editar"));
+        mvc.perform(post("/pendientes/3").with(sesion()).with(csrf())
+                        .param("titulo", "Llevar almuerzo").param("tipo", "OTRO").param("fechaLimite", "2026-12-18")
+                        .param("volver", "https://otro.sitio/"))
                 .andExpect(redirectedUrl("/familia"));
     }
 

@@ -16,6 +16,7 @@
 ## 4. Dónde se ve
 
 - [x] 4.1 Línea «Comida del cole» en la agenda del inicio (`/familia`) con filtro por hijo y sin contar en el resumen; pruebas de «Comen lo mismo» y «Filtrado por hijo»
+- [x] 4.3 Comida plegada en cada día de la agenda de la semana, al pasar el inicio a calendario semanal (change `inicio-preparar-y-semana`)
 - [x] 4.2 ~~Tarjeta de los próximos días en el inicio~~: quitada al juntar el inicio con la agenda
 
 ## 5. Cierre

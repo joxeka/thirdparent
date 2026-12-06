@@ -54,10 +54,10 @@ public class PendientesController {
         this.correoService = correoService;
     }
 
-    /** Los pendientes se ven en la agenda, en el carril de lo que hay que preparar. */
+    /** Los pendientes se ven arriba del inicio, en lo que hay que preparar. */
     @GetMapping("/pendientes")
     public String lista(@RequestParam(name = "hijo", required = false) Long hijo) {
-        return hijo == null ? "redirect:/familia?que=preparar" : "redirect:/familia?hijo=" + hijo + "&que=preparar";
+        return hijo == null ? "redirect:/familia#preparar" : "redirect:/familia?hijo=" + hijo + "#preparar";
     }
 
     @GetMapping("/pendientes/nuevo")
@@ -65,7 +65,9 @@ public class PendientesController {
             @RequestParam(name = "agenda", required = false) Long agendaId,
             @RequestParam(name = "correo", required = false) Long correoId,
             @RequestParam(name = "sugerencia", required = false) Integer sugerencia,
-            @RequestParam(name = "asistente", defaultValue = "false") boolean asistente, Model model) {
+            @RequestParam(name = "asistente", defaultValue = "false") boolean asistente,
+            @RequestParam(name = "volver", required = false) String volver, Model model) {
+        model.addAttribute("volverA", volverA(volver));
         if (correoId != null) {
             // Desde la revisión de un correo: con lo que sacó la IA, o con el asunto como título.
             PendienteForm form = correoService.formularioPendiente(usuario.familiaId(), correoId, sugerencia);
@@ -85,9 +87,11 @@ public class PendientesController {
             @Valid @ModelAttribute("pendiente") PendienteForm form, BindingResult errores,
             @RequestParam(name = "correo", required = false) Long correoId,
             @RequestParam(name = "sugerencia", required = false) Integer sugerencia,
-            @RequestParam(name = "asistente", defaultValue = "false") boolean asistente, Model model,
+            @RequestParam(name = "asistente", defaultValue = "false") boolean asistente,
+            @RequestParam(name = "volver", required = false) String volver, Model model,
             RedirectAttributes redirect) {
         Long familiaId = usuario.familiaId();
+        model.addAttribute("volverA", volverA(volver));
         if (asistente) {
             model.addAttribute("asistente", true);
         }
@@ -119,18 +123,25 @@ public class PendientesController {
             redirect.addFlashAttribute("hecho", "Apuntado en pendientes: " + linea + ".");
             return "redirect:/correo";
         }
+        if (volverA(volver) != null) {
+            return "redirect:" + volverA(volver);
+        }
         return "redirect:" + RutaAgenda.paraPendiente(form.getFechaLimite(), LocalDate.now(reloj));
     }
 
     @GetMapping("/pendientes/{id}/editar")
-    public String editar(@AuthenticationPrincipal UsuarioAutenticado usuario, @PathVariable Long id, Model model) {
+    public String editar(@AuthenticationPrincipal UsuarioAutenticado usuario, @PathVariable Long id,
+            @RequestParam(name = "volver", required = false) String volver, Model model) {
+        model.addAttribute("volverA", volverA(volver));
         return formulario(usuario, id, pendientesService.formulario(usuario.familiaId(), id), model);
     }
 
     @PostMapping("/pendientes/{id}")
     public String actualizar(@AuthenticationPrincipal UsuarioAutenticado usuario, @PathVariable Long id,
-            @Valid @ModelAttribute("pendiente") PendienteForm form, BindingResult errores, Model model,
+            @Valid @ModelAttribute("pendiente") PendienteForm form, BindingResult errores,
+            @RequestParam(name = "volver", required = false) String volver, Model model,
             RedirectAttributes redirect) {
+        model.addAttribute("volverA", volverA(volver));
         form.validarCruzado(errores);
         if (errores.hasErrors()) {
             return formulario(usuario, id, form, model);
@@ -143,7 +154,15 @@ public class PendientesController {
         }
         redirect.addFlashAttribute("hecho", "Guardado en lo que hay que preparar: " + form.getTitulo()
                 + " (antes del " + DIA.format(form.getFechaLimite()) + ").");
+        if (volverA(volver) != null) {
+            return "redirect:" + volverA(volver);
+        }
         return "redirect:" + RutaAgenda.paraPendiente(form.getFechaLimite(), LocalDate.now(reloj));
+    }
+
+    /** Vuelta al detalle de una cita, si se llegó desde ella; cualquier otra cosa se ignora. */
+    private static String volverA(String volver) {
+        return volver != null && volver.matches("/agenda/\\d+/editar") ? volver : null;
     }
 
     @PostMapping("/pendientes/{id}/hecho")
