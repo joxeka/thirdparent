@@ -41,8 +41,9 @@ public class ClienteAnthropic implements ClienteIa {
     }
 
     @Override
-    public Extraccion extraer(CorreoEntrante correo, List<Adjunto> adjuntos, List<String> hijos) {
-        return comun.extraccion(enviar(peticion(correo, adjuntos, hijos)));
+    public Extraccion extraer(CorreoEntrante correo, List<Adjunto> adjuntos, List<String> hijos,
+            List<String> apuntado) {
+        return comun.extraccion(enviar(peticion(correo, adjuntos, hijos, apuntado)));
     }
 
     @Override
@@ -78,7 +79,7 @@ public class ClienteAnthropic implements ClienteIa {
         return p;
     }
 
-    ObjectNode peticion(CorreoEntrante correo, List<Adjunto> adjuntos, List<String> hijos) {
+    ObjectNode peticion(CorreoEntrante correo, List<Adjunto> adjuntos, List<String> hijos, List<String> apuntado) {
         ObjectNode p = base(PeticionIa.SISTEMA, comun.esquema());
         ArrayNode contenido = p.putArray("messages").addObject().put("role", "user").putArray("content");
         for (Adjunto a : adjuntos) {
@@ -89,7 +90,7 @@ public class ClienteAnthropic implements ClienteIa {
                 bloque.put("title", a.nombre());
             }
         }
-        contenido.addObject().put("type", "text").put("text", comun.texto(correo, hijos));
+        contenido.addObject().put("type", "text").put("text", comun.texto(correo, hijos, apuntado));
         return p;
     }
 

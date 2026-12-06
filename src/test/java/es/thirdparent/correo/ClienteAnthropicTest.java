@@ -93,7 +93,8 @@ class ClienteAnthropicTest {
                         """), MediaType.APPLICATION_JSON));
         Adjunto pdf = new Adjunto("circular.pdf", "application/pdf", 3, new byte[] {1, 2, 3});
 
-        Extraccion e = ia.extraer(correo, List.of(pdf), List.of("Lucía", "Mario"));
+        Extraccion e = ia.extraer(correo, List.of(pdf), List.of("Lucía", "Mario"),
+                List.of("A1 | agenda | COLE | 2026-12-12 | 09:00 | Excursión al Planetario | Lucía"));
 
         servidor.verify();
         assertThat(e.cosas()).singleElement().satisfies(c -> {
@@ -113,7 +114,12 @@ class ClienteAnthropicTest {
         assertThat(contenido.get(0).path("source").path("data").asString()).isEqualTo("AQID");
         String texto = contenido.get(1).path("text").asString();
         assertThat(texto).contains("Asunto: Excursión").contains("El jueves que viene vamos a la granja.")
-                .contains("Hijos de la familia, con sus pistas para reconocerlos: Lucía; Mario");
+                .contains("Hijos de la familia, con sus pistas para reconocerlos: Lucía; Mario")
+                .contains("A1 | agenda | COLE | 2026-12-12 | 09:00 | Excursión al Planetario | Lucía");
+        // Spec correo-del-cole, «Lo ya apuntado viaja con el correo»: la IA dice qué hace con cada cosa.
+        JsonNode cosa = p.path("output_config").path("format").path("schema").path("properties").path("cosas")
+                .path("items");
+        assertThat(cosa.path("required").toString()).contains("\"decision\"").contains("\"apuntada\"");
         // Nada más de la familia: ni la dirección del buzón ni el enlace ni el identificador del correo.
         assertThat(cuerpo.get()).doesNotContain("mail.google.com").doesNotContain("a@cole.es");
     }
@@ -127,7 +133,7 @@ class ClienteAnthropicTest {
                 .andRespond(withSuccess(respuesta("{\"cosas\":[],\"por_revisar\":[],\"nada_que_apuntar\":true}"),
                         MediaType.APPLICATION_JSON));
 
-        Extraccion e = ia.extraer(correo, List.of(), List.of());
+        Extraccion e = ia.extraer(correo, List.of(), List.of(), List.of());
 
         assertThat(e.nadaQueApuntar()).isTrue();
         JsonNode p = json.readTree(cuerpo.get());
@@ -141,7 +147,7 @@ class ClienteAnthropicTest {
     void unFalloDelServicioSeAvisaParaReintentar() {
         servidor.expect(requestTo(URL + "/v1/messages")).andRespond(withServerError());
 
-        assertThatThrownBy(() -> ia.extraer(correo, List.of(), List.of()))
+        assertThatThrownBy(() -> ia.extraer(correo, List.of(), List.of(), List.of()))
                 .isInstanceOf(IaNoDisponibleException.class);
     }
 
@@ -151,7 +157,7 @@ class ClienteAnthropicTest {
                 {"stop_reason":"max_tokens","content":[{"type":"text","text":"{\\"cosas\\":["}]}
                 """, MediaType.APPLICATION_JSON));
 
-        assertThatThrownBy(() -> ia.extraer(correo, List.of(), List.of()))
+        assertThatThrownBy(() -> ia.extraer(correo, List.of(), List.of(), List.of()))
                 .isInstanceOf(IaNoDisponibleException.class);
     }
 

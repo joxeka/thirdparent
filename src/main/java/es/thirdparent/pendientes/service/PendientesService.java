@@ -23,7 +23,6 @@ import es.thirdparent.pendientes.dto.PendienteForm;
 import es.thirdparent.pendientes.dto.PendienteVista;
 import es.thirdparent.pendientes.dto.PendienteVista.MaterialVista;
 import es.thirdparent.pendientes.model.Pendiente;
-import es.thirdparent.pendientes.model.TipoPendiente;
 import es.thirdparent.pendientes.repository.PendienteRepository;
 
 /** Pendientes de una familia. Todo método recibe la familia de la sesión y solo toca sus datos. */
@@ -110,11 +109,11 @@ public class PendientesService {
         return Optional.ofNullable(buscar(familiaId, id).getCorreoId());
     }
 
-    /** Pendientes sin hacer de un tipo con esa fecha límite, por id y título, para no apuntar uno repetido. */
+    /** Pendientes sin hacer con esa fecha límite, de cualquier tipo, por id y título, para no apuntar uno repetido. */
     @Transactional(readOnly = true)
-    public Map<Long, String> sinHacerEl(Long familiaId, LocalDate fechaLimite, TipoPendiente tipo) {
+    public Map<Long, String> sinHacerEl(Long familiaId, LocalDate fechaLimite) {
         Map<Long, String> resultado = new java.util.LinkedHashMap<>();
-        pendientes.findByFamiliaIdAndHechoFalseAndFechaLimiteAndTipo(familiaId, fechaLimite, tipo)
+        pendientes.findByFamiliaIdAndHechoFalseAndFechaLimite(familiaId, fechaLimite)
                 .forEach(p -> resultado.put(p.getId(), p.getTitulo()));
         return resultado;
     }

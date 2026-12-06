@@ -312,7 +312,8 @@ class AsistenteServiceTest {
         }
 
         @Override
-        public Extraccion extraer(CorreoEntrante correo, List<Adjunto> adjuntos, List<String> hijos) {
+        public Extraccion extraer(CorreoEntrante correo, List<Adjunto> adjuntos, List<String> hijos,
+                List<String> apuntado) {
             throw new UnsupportedOperationException();
         }
 

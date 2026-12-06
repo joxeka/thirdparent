@@ -94,7 +94,7 @@ class ClienteOpenAiTest {
         Adjunto pdf = new Adjunto("circular.pdf", "application/pdf", 3, new byte[] {1, 2, 3});
         Adjunto foto = new Adjunto("menu.png", "image/png", 3, new byte[] {4, 5, 6});
 
-        Extraccion e = ia.extraer(correo, List.of(pdf, foto), List.of("Lucía", "Mario"));
+        Extraccion e = ia.extraer(correo, List.of(pdf, foto), List.of("Lucía", "Mario"), List.of());
 
         servidor.verify();
         assertThat(e.cosas()).singleElement().satisfies(c -> {
@@ -128,7 +128,7 @@ class ClienteOpenAiTest {
     void unFalloDelServicioSeAvisaParaReintentar() {
         servidor.expect(requestTo(URL + "/v1/responses")).andRespond(withServerError());
 
-        assertThatThrownBy(() -> ia.extraer(correo, List.of(), List.of()))
+        assertThatThrownBy(() -> ia.extraer(correo, List.of(), List.of(), List.of()))
                 .isInstanceOf(IaNoDisponibleException.class);
     }
 
@@ -139,7 +139,7 @@ class ClienteOpenAiTest {
                  "output":[{"type":"message","content":[{"type":"output_text","text":"{\\"cosas\\":["}]}]}
                 """, MediaType.APPLICATION_JSON));
 
-        assertThatThrownBy(() -> ia.extraer(correo, List.of(), List.of()))
+        assertThatThrownBy(() -> ia.extraer(correo, List.of(), List.of(), List.of()))
                 .isInstanceOf(IaNoDisponibleException.class);
     }
 
@@ -150,7 +150,7 @@ class ClienteOpenAiTest {
                  "output":[{"type":"message","content":[{"type":"refusal","refusal":"No puedo."}]}]}
                 """, MediaType.APPLICATION_JSON));
 
-        assertThatThrownBy(() -> ia.extraer(correo, List.of(), List.of()))
+        assertThatThrownBy(() -> ia.extraer(correo, List.of(), List.of(), List.of()))
                 .isInstanceOf(IaNoDisponibleException.class);
     }
 

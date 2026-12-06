@@ -10,7 +10,6 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import es.thirdparent.pendientes.model.Pendiente;
-import es.thirdparent.pendientes.model.TipoPendiente;
 
 public interface PendienteRepository extends JpaRepository<Pendiente, Long> {
 
@@ -28,8 +27,7 @@ public interface PendienteRepository extends JpaRepository<Pendiente, Long> {
     List<Pendiente> findByFamiliaIdAndHechoTrueAndFechaLimiteBetweenOrderByFechaLimiteAscIdAsc(Long familiaId,
             LocalDate desde, LocalDate hasta);
 
-    List<Pendiente> findByFamiliaIdAndHechoFalseAndFechaLimiteAndTipo(Long familiaId, LocalDate fechaLimite,
-            TipoPendiente tipo);
+    List<Pendiente> findByFamiliaIdAndHechoFalseAndFechaLimite(Long familiaId, LocalDate fechaLimite);
 
     @Query("""
             select p from Pendiente p join p.hijos h

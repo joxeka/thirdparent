@@ -90,7 +90,7 @@ class ProcesadorCorreoTest {
         when(reglas.para(eq(FAMILIA), any())).thenReturn(Optional.empty());
         when(correos.findByIdAndFamiliaId(CORREO, FAMILIA)).thenReturn(Optional.of(registro));
         when(transacciones.getTransaction(any())).thenReturn(new SimpleTransactionStatus());
-        when(pendientes.sinHacerEl(eq(FAMILIA), any(), any())).thenReturn(Map.of());
+        when(pendientes.sinHacerEl(eq(FAMILIA), any())).thenReturn(Map.of());
     }
 
     private static CorreoEntrante correo(Adjunto... adjuntos) {
@@ -107,7 +107,7 @@ class ProcesadorCorreoTest {
     }
 
     private void devuelve(Extraccion extraccion) {
-        when(ia.extraer(any(), anyList(), anyList())).thenReturn(extraccion);
+        when(ia.extraer(any(), anyList(), anyList(), anyList())).thenReturn(extraccion);
     }
 
     /** Spec correo-del-cole, «Circular de la excursión». */
@@ -159,7 +159,7 @@ class ProcesadorCorreoTest {
 
         verify(ia).extraer(eq(deLaTutora), anyList(), eq(List.of(
                 "Lucía (curso y clase: 3º B de Primaria; tutor o tutora: Ana Ruiz)",
-                "Mario (curso y clase: 5º A de Primaria; extraescolares y actividades: natación)")));
+                "Mario (curso y clase: 5º A de Primaria; extraescolares y actividades: natación)")), anyList());
         assertThat(registro.getRemitente()).isEqualTo("tutoras5@cole.es");
     }
 
@@ -212,15 +212,18 @@ class ProcesadorCorreoTest {
         assertThat(form.getValue().getHijos()).isEmpty();
     }
 
-    /** Spec correo-del-cole, «Recordatorio del cole». */
+    /**
+     * Spec correo-del-cole, «Recordatorio del cole»: aunque la IA no lo reconozca, la comparación de respaldo lo
+     * encuentra, también si la IA elige otro tipo.
+     */
     @Test
     void loQueYaEstabaNoSeRepite() {
         devuelve(new Extraccion(List.of(
-                agenda("Excursión granja", "COLE", "2026-12-16", List.of("Lucía")),
+                agenda("Excursión granja", "OTRO", "2026-12-16", List.of("Lucía")),
                 pendiente("Firmar autorización", "TRAMITE", "2026-12-12", List.of("Lucía"), 0)), List.of(), false));
         when(agenda.ocurrencias(FAMILIA, EXCURSION, EXCURSION)).thenReturn(List.of(new Ocurrencia(50L,
                 "Excursión a la granja", TipoAgenda.COLE, EXCURSION, null, null, false, false, List.of())));
-        when(pendientes.sinHacerEl(FAMILIA, LocalDate.of(2026, 12, 12), TipoPendiente.TRAMITE))
+        when(pendientes.sinHacerEl(FAMILIA, LocalDate.of(2026, 12, 12)))
                 .thenReturn(Map.of(60L, "Firmar la autorización"));
 
         assertThat(procesador.procesar(FAMILIA, CORREO, correo())).isEqualTo(EstadoCorreo.YA_ESTABA);
@@ -271,7 +274,7 @@ class ProcesadorCorreoTest {
 
         @SuppressWarnings("unchecked")
         ArgumentCaptor<List<Adjunto>> enviados = ArgumentCaptor.forClass(List.class);
-        verify(ia).extraer(any(), enviados.capture(), anyList());
+        verify(ia).extraer(any(), enviados.capture(), anyList(), anyList());
         assertThat(enviados.getValue()).containsExactly(pdf);
         assertThat(registro.lineasMotivos())
                 .containsExactly("El adjunto «lista.xlsx» no se ha enviado: solo se leen PDF e imágenes.");
@@ -317,7 +320,7 @@ class ProcesadorCorreoTest {
 
         @SuppressWarnings("unchecked")
         ArgumentCaptor<List<Adjunto>> enviados = ArgumentCaptor.forClass(List.class);
-        verify(ia).extraer(any(), enviados.capture(), anyList());
+        verify(ia).extraer(any(), enviados.capture(), anyList(), anyList());
         assertThat(enviados.getValue()).containsExactly(circular);
         assertThat(registro.lineasMotivos())
                 .containsExactly("No se ha podido descargar «Menú.pdf» desde el enlace del correo.");
@@ -325,7 +328,7 @@ class ProcesadorCorreoTest {
 
     @Test
     void siLaIaFallaElCorreoNoCambia() {
-        when(ia.extraer(any(), anyList(), anyList())).thenThrow(new IaNoDisponibleException("caída"));
+        when(ia.extraer(any(), anyList(), anyList(), anyList())).thenThrow(new IaNoDisponibleException("caída"));
 
         assertThatThrownBy(() -> procesador.procesar(FAMILIA, CORREO, correo()))
                 .isInstanceOf(IaNoDisponibleException.class);
@@ -364,5 +367,173 @@ class ProcesadorCorreoTest {
         assertThat(procesador.procesar(FAMILIA, CORREO, correo())).isEqualTo(EstadoCorreo.CREADO);
         assertThat(registro.lineasCreado())
                 .containsExactly("Cambio en el menú del comedor «General»: 1 día, el 10 de diciembre");
+    }
+
+    private static final LocalDate HOY = LocalDate.of(2026, 12, 3);
+    private static final LocalDate PLANETARIO = LocalDate.of(2026, 12, 12);
+
+    private static Cosa decidida(Cosa c, String decision, String apuntada) {
+        return new Cosa(c.clase(), c.titulo(), c.tipo(), c.fecha(), c.horaInicio(), c.horaFin(), c.hijos(),
+                c.material(), c.ligadaA(), c.notas(), decision, apuntada);
+    }
+
+    /** La excursión al Planetario del 12 a las 9:00 para Lucía, apuntada a mano: es la referencia A1. */
+    private void conPlanetarioApuntado(boolean serie) {
+        when(agenda.ocurrencias(FAMILIA, HOY, HOY.plusDays(120))).thenReturn(List.of(new Ocurrencia(70L,
+                "Excursión al Planetario", TipoAgenda.COLE, PLANETARIO, java.time.LocalTime.of(9, 0), null, false,
+                serie, List.of(new HijoVista(1L, "Lucía", "coral")))));
+    }
+
+    /** Spec correo-del-cole, «Lo ya apuntado viaja con el correo». */
+    @Test
+    void laIaRecibeLoYaApuntadoSinNotasNiIdentificadores() {
+        devuelve(new Extraccion(List.of(), List.of(), true));
+        HijoVista lucia = new HijoVista(1L, "Lucía", "coral");
+        when(agenda.ocurrencias(FAMILIA, HOY, HOY.plusDays(120))).thenReturn(List.of(
+                new Ocurrencia(70L, "Excursión al Planetario", TipoAgenda.COLE, PLANETARIO,
+                        java.time.LocalTime.of(9, 0), java.time.LocalTime.of(14, 0), false, false, List.of(lucia)),
+                new Ocurrencia(71L, "Natación", TipoAgenda.EXTRAESCOLAR, LocalDate.of(2026, 12, 7),
+                        java.time.LocalTime.of(17, 30), null, false, true, List.of()),
+                new Ocurrencia(71L, "Natación", TipoAgenda.EXTRAESCOLAR, LocalDate.of(2026, 12, 14),
+                        java.time.LocalTime.of(17, 30), null, false, true, List.of())));
+        when(pendientes.sinHacer(FAMILIA)).thenReturn(List.of(
+                new es.thirdparent.pendientes.dto.PendienteVista(80L, "Pagar el comedor", TipoPendiente.PAGO,
+                        LocalDate.of(2026, 11, 30), false, false, true, List.of(), List.of(), null),
+                new es.thirdparent.pendientes.dto.PendienteVista(81L, "Firmar la autorización",
+                        TipoPendiente.TRAMITE, LocalDate.of(2026, 12, 10), false, false, false, List.of(lucia),
+                        List.of(), null)));
+
+        procesador.procesar(FAMILIA, CORREO, correo());
+
+        // La serie va una vez y el pendiente vencido no va.
+        verify(ia).extraer(any(), anyList(), anyList(), eq(List.of(
+                "A1 | agenda | COLE | 2026-12-12 | 09:00-14:00 | Excursión al Planetario | Lucía",
+                "A2 | agenda | EXTRAESCOLAR | se repite, la próxima vez el 2026-12-07 | 17:30 | Natación | toda la familia",
+                "P1 | pendiente | TRAMITE | antes del 2026-12-10 | - | Firmar la autorización | Lucía")));
+    }
+
+    /** Spec correo-del-cole, «Recordatorio con otras palabras». */
+    @Test
+    void laIaReconoceLaMismaExcursionYLigaLaAutorizacion() {
+        conPlanetarioApuntado(false);
+        devuelve(new Extraccion(List.of(
+                decidida(agenda("Salida al Planetario de Madrid", "COLE", "2026-12-12", List.of("Lucía")),
+                        Cosa.YA_ESTABA, "a1"),
+                pendiente("Firmar la autorización", "TRAMITE", "2026-12-10", List.of("Lucía"), 0)), List.of(),
+                false));
+
+        assertThat(procesador.procesar(FAMILIA, CORREO, correo())).isEqualTo(EstadoCorreo.CREADO);
+
+        verify(agenda, never()).crear(anyLong(), any(), any());
+        ArgumentCaptor<PendienteForm> pend = ArgumentCaptor.forClass(PendienteForm.class);
+        verify(pendientes).crear(eq(FAMILIA), pend.capture(), eq(CORREO));
+        assertThat(pend.getValue().getAgendaId()).isEqualTo(70L);
+        assertThat(registro.lineasMotivos()).containsExactly("«Excursión al Planetario» ya estaba apuntado.");
+    }
+
+    /** Spec correo-del-cole, «Apuntado a mano». */
+    @Test
+    void loApuntadoAManoConOtroTituloYaEstaba() {
+        LocalDate reunion = LocalDate.of(2026, 12, 15);
+        when(agenda.ocurrencias(FAMILIA, HOY, HOY.plusDays(120))).thenReturn(List.of(new Ocurrencia(72L,
+                "Reunión con la tutora", TipoAgenda.COLE, reunion, null, null, false, false, List.of())));
+        devuelve(new Extraccion(List.of(decidida(agenda("Reunión de padres", "COLE", "2026-12-15", List.of()),
+                Cosa.YA_ESTABA, "A1")), List.of(), false));
+
+        assertThat(procesador.procesar(FAMILIA, CORREO, correo())).isEqualTo(EstadoCorreo.YA_ESTABA);
+        verify(agenda, never()).crear(anyLong(), any(), any());
+        assertThat(registro.lineasMotivos()).containsExactly("«Reunión con la tutora» ya estaba apuntado.");
+    }
+
+    /** Una referencia que no existe o es de otra clase no vale: se trata como nueva. */
+    @Test
+    void unaReferenciaQueNoValeSeTrataComoNueva() {
+        conPlanetarioApuntado(false);
+        devuelve(new Extraccion(List.of(decidida(agenda("Función de Navidad", "COLE", "2026-12-19", List.of()),
+                Cosa.YA_ESTABA, "P1")), List.of(), false));
+
+        assertThat(procesador.procesar(FAMILIA, CORREO, correo())).isEqualTo(EstadoCorreo.CREADO);
+        verify(agenda).crear(eq(FAMILIA), any(), eq(CORREO));
+    }
+
+    /** Spec correo-del-cole, «Se aplaza la excursión». */
+    @Test
+    void unCambioCorrigeLaFechaYLaHoraYRespetaLoDemas() {
+        conPlanetarioApuntado(false);
+        AgendaForm apuntada = new AgendaForm();
+        apuntada.setTitulo("Excursión al Planetario");
+        apuntada.setTipo(TipoAgenda.COLE);
+        apuntada.setFecha(PLANETARIO);
+        apuntada.setHoraInicio(java.time.LocalTime.of(9, 0));
+        apuntada.setNotas("Llevar almuerzo");
+        apuntada.setHijos(List.of(1L));
+        when(agenda.formulario(FAMILIA, 70L)).thenReturn(apuntada);
+        devuelve(new Extraccion(List.of(decidida(new Cosa("agenda", "Salida al Planetario", "OTRO", "2026-12-15",
+                "10:00", null, List.of(), List.of(), null, "Nueva fecha"), Cosa.CAMBIA, "A1")), List.of(), false));
+
+        assertThat(procesador.procesar(FAMILIA, CORREO, correo())).isEqualTo(EstadoCorreo.CREADO);
+
+        ArgumentCaptor<AgendaForm> form = ArgumentCaptor.forClass(AgendaForm.class);
+        verify(agenda).actualizar(eq(FAMILIA), eq(70L), form.capture());
+        assertThat(form.getValue().getFecha()).isEqualTo(LocalDate.of(2026, 12, 15));
+        assertThat(form.getValue().getHoraInicio()).isEqualTo(java.time.LocalTime.of(10, 0));
+        assertThat(form.getValue().getTitulo()).isEqualTo("Excursión al Planetario");
+        assertThat(form.getValue().getTipo()).isEqualTo(TipoAgenda.COLE);
+        assertThat(form.getValue().getNotas()).isEqualTo("Llevar almuerzo");
+        assertThat(form.getValue().getHijos()).containsExactly(1L);
+        verify(agenda, never()).crear(anyLong(), any(), any());
+        assertThat(registro.lineasCreado())
+                .containsExactly("Excursión al Planetario: ahora el 15 de diciembre a las 10:00");
+    }
+
+    /** Un pendiente que cambia de fecha límite se corrige, sin crear otro. */
+    @Test
+    void unCambioCorrigeLaFechaLimiteDelPendiente() {
+        when(pendientes.sinHacer(FAMILIA)).thenReturn(List.of(new es.thirdparent.pendientes.dto.PendienteVista(81L,
+                "Firmar la autorización", TipoPendiente.TRAMITE, LocalDate.of(2026, 12, 10), false, false, false,
+                List.of(), List.of(), null)));
+        PendienteForm apuntado = new PendienteForm();
+        apuntado.setTitulo("Firmar la autorización");
+        apuntado.setTipo(TipoPendiente.TRAMITE);
+        apuntado.setFechaLimite(LocalDate.of(2026, 12, 10));
+        when(pendientes.formulario(FAMILIA, 81L)).thenReturn(apuntado);
+        devuelve(new Extraccion(List.of(decidida(pendiente("Autorización", "TRAMITE", "2026-12-11", List.of(),
+                null), Cosa.CAMBIA, "P1")), List.of(), false));
+
+        assertThat(procesador.procesar(FAMILIA, CORREO, correo())).isEqualTo(EstadoCorreo.CREADO);
+
+        ArgumentCaptor<PendienteForm> form = ArgumentCaptor.forClass(PendienteForm.class);
+        verify(pendientes).actualizar(eq(FAMILIA), eq(81L), form.capture());
+        assertThat(form.getValue().getFechaLimite()).isEqualTo(LocalDate.of(2026, 12, 11));
+        assertThat(form.getValue().getTitulo()).isEqualTo("Firmar la autorización");
+        verify(pendientes, never()).crear(anyLong(), any(), any());
+        assertThat(registro.lineasCreado()).containsExactly("Firmar la autorización: ahora antes del 11 de diciembre");
+    }
+
+    /** Spec correo-del-cole, «Cambio en una serie». */
+    @Test
+    void unCambioEnUnaSerieQuedaPorRevisar() {
+        conPlanetarioApuntado(true);
+        devuelve(new Extraccion(List.of(decidida(agenda("Excursión al Planetario", "COLE", "2026-12-13",
+                List.of()), Cosa.CAMBIA, "A1")), List.of(), false));
+
+        assertThat(procesador.procesar(FAMILIA, CORREO, correo())).isEqualTo(EstadoCorreo.POR_REVISAR);
+        verify(agenda, never()).actualizar(anyLong(), anyLong(), any());
+        verify(agenda, never()).crear(anyLong(), any(), any());
+    }
+
+    /** Spec correo-del-cole, «Se cancela». */
+    @Test
+    void unaCancelacionNoBorraYQuedaPorRevisar() {
+        conPlanetarioApuntado(false);
+        devuelve(new Extraccion(List.of(decidida(agenda("Excursión al Planetario", "COLE", "2026-12-12",
+                List.of()), Cosa.CANCELA, "A1")), List.of(), false));
+
+        assertThat(procesador.procesar(FAMILIA, CORREO, correo())).isEqualTo(EstadoCorreo.POR_REVISAR);
+        verify(agenda, never()).borrar(anyLong(), anyLong());
+        verify(agenda, never()).actualizar(anyLong(), anyLong(), any());
+        verify(agenda, never()).crear(anyLong(), any(), any());
+        assertThat(registro.lineasMotivos()).containsExactly(
+                "El cole avisa de que se cancela «Excursión al Planetario» (12 de diciembre). Bórralo si es así.");
     }
 }

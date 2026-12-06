@@ -11,6 +11,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 
@@ -104,8 +105,11 @@ public class ProcesadorCorreo {
                 revisar.add("El adjunto «" + a.nombre() + "» no se ha enviado: solo se leen PDF e imágenes.");
             }
         }
+        LocalDate hoy = LocalDate.now(reloj);
+        YaApuntado apuntado = YaApuntado.de(hoy, agenda.ocurrencias(familiaId, hoy, hoy.plusDays(YaApuntado.DIAS)),
+                pendientes.sinHacer(familiaId));
         Extraccion leida = ia.extraer(correo, enviados,
-                hijos.pistas(familiaId).stream().map(HijoPistas::descripcion).toList());
+                hijos.pistas(familiaId).stream().map(HijoPistas::descripcion).toList(), apuntado.lineas());
         // Una regla por remitente manda sobre lo que diga la IA de para quién es.
         Extraccion extraccion = reglas.para(familiaId, correo.remitente())
                 .map(ids -> conHijos(leida, deLaFamilia.stream().filter(h -> ids.contains(h.id()))
@@ -113,7 +117,7 @@ public class ProcesadorCorreo {
                 .orElse(leida);
         revisar.addAll(extraccion.porRevisar());
         return transaccion.execute(estado -> aplicar(familiaId, correoId, correo.remitente(), extraccion,
-                deLaFamilia, revisar));
+                deLaFamilia, apuntado, revisar));
     }
 
     private record Ligable(Long id, LocalDate fecha) {
@@ -122,12 +126,13 @@ public class ProcesadorCorreo {
     /** La misma extracción, con todo para esos hijos (ninguno: toda la familia). */
     private static Extraccion conHijos(Extraccion e, List<String> nombres) {
         return new Extraccion(e.cosas().stream().map(c -> new Extraccion.Cosa(c.clase(), c.titulo(), c.tipo(),
-                c.fecha(), c.horaInicio(), c.horaFin(), nombres, c.material(), c.ligadaA(), c.notas())).toList(),
+                c.fecha(), c.horaInicio(), c.horaFin(), nombres, c.material(), c.ligadaA(), c.notas(), c.decision(),
+                c.apuntada())).toList(),
                 e.porRevisar(), e.nadaQueApuntar(), e.menu());
     }
 
     private EstadoCorreo aplicar(Long familiaId, Long correoId, String remitente, Extraccion extraccion,
-            List<HijoVista> deLaFamilia, List<String> revisar) {
+            List<HijoVista> deLaFamilia, YaApuntado apuntado, List<String> revisar) {
         CorreoLeido registro = correos.findByIdAndFamiliaId(correoId, familiaId)
                 .orElseThrow(NoEncontradoException::new);
         registro.anotarRemitente(remitente);
@@ -145,6 +150,21 @@ public class ProcesadorCorreo {
             if (!cosa.esAgenda()) {
                 continue;
             }
+            YaApuntado.Apuntada ya = apuntado.de(cosa);
+            if (ya != null) {
+                switch (cosa.decision()) {
+                    case Extraccion.Cosa.YA_ESTABA -> {
+                        yaEstaban.add("«" + ya.titulo() + "» ya estaba apuntado.");
+                        if (!ya.serie()) {
+                            agendaPorPosicion.put(i, new Ligable(ya.id(), ya.fecha()));
+                        }
+                    }
+                    case Extraccion.Cosa.CANCELA -> revisar.add(cancelada(ya));
+                    default -> cambiarAgenda(familiaId, i, cosa, ya, hoy, creado, yaEstaban, pasadas, agendaPasada,
+                            agendaPorPosicion, revisar);
+                }
+                continue;
+            }
             Optional<AgendaForm> form = formAgenda(familiaId, cosa, deLaFamilia, revisar);
             if (form.isEmpty()) {
                 sugerencias.add(sugerencia(cosa, deLaFamilia, null));
@@ -157,8 +177,9 @@ public class ProcesadorCorreo {
                 agendaPasada.add(i);
                 continue;
             }
+            // Respaldo por si la IA no lo reconoce: mismo día y título parecido, sea del tipo que sea.
             Optional<Ocurrencia> igual = agenda.ocurrencias(familiaId, f.getFecha(), f.getFecha()).stream()
-                    .filter(o -> o.tipo() == f.getTipo() && Textos.parecidos(o.titulo(), f.getTitulo()))
+                    .filter(o -> Textos.parecidos(o.titulo(), f.getTitulo()))
                     .findFirst();
             if (igual.isPresent()) {
                 yaEstaban.add("«" + igual.get().titulo() + "» ya estaba apuntado.");
@@ -175,6 +196,16 @@ public class ProcesadorCorreo {
             if (cosa.esAgenda()) {
                 continue;
             }
+            YaApuntado.Apuntada ya = apuntado.de(cosa);
+            if (ya != null) {
+                switch (cosa.decision()) {
+                    case Extraccion.Cosa.YA_ESTABA -> yaEstaban.add("«" + ya.titulo() + "» ya estaba apuntado.");
+                    case Extraccion.Cosa.CANCELA -> revisar.add(cancelada(ya));
+                    default -> cambiarPendiente(familiaId, cosa, ya, hoy, agendaPorPosicion, creado, yaEstaban,
+                            pasadas, revisar);
+                }
+                continue;
+            }
             LocalDate propia = fecha(cosa.fecha());
             if (propia != null ? propia.isBefore(hoy)
                     : cosa.ligadaA() != null && agendaPasada.contains(cosa.ligadaA())) {
@@ -188,7 +219,7 @@ public class ProcesadorCorreo {
                 continue;
             }
             PendienteForm f = form.get();
-            Optional<String> igual = pendientes.sinHacerEl(familiaId, f.getFechaLimite(), f.getTipo()).values()
+            Optional<String> igual = pendientes.sinHacerEl(familiaId, f.getFechaLimite()).values()
                     .stream().filter(t -> Textos.parecidos(t, f.getTitulo())).findFirst();
             if (igual.isPresent()) {
                 yaEstaban.add("«" + igual.get() + "» ya estaba apuntado.");
@@ -216,6 +247,105 @@ public class ProcesadorCorreo {
         motivos.addAll(pasadas);
         registro.procesado(estado, creado, motivos, sugerencias, reloj.instant());
         return estado;
+    }
+
+    private static String cancelada(YaApuntado.Apuntada ya) {
+        return "El cole avisa de que se cancela «" + ya.titulo() + "» (" + DIA.format(ya.fecha())
+                + "). Bórralo si es así.";
+    }
+
+    /**
+     * Un correo cambia la fecha o la hora de una cosa ya apuntada: se cambian solo esas, y el resto queda como lo
+     * dejó la familia (spec correo-del-cole, «Cambios y cancelaciones por correo»).
+     */
+    private void cambiarAgenda(Long familiaId, int posicion, Extraccion.Cosa cosa, YaApuntado.Apuntada ya,
+            LocalDate hoy, List<String> creado, List<String> yaEstaban, List<String> pasadas,
+            Set<Integer> agendaPasada, Map<Integer, Ligable> agendaPorPosicion, List<String> revisar) {
+        if (ya.serie()) {
+            revisar.add("El cole cambia «" + ya.titulo() + "», que se repite: cámbialo a mano si hace falta.");
+            return;
+        }
+        LocalDate nueva = fecha(cosa.fecha());
+        if (nueva == null) {
+            revisar.add("Falta la nueva fecha de «" + ya.titulo() + "».");
+            return;
+        }
+        if (nueva.isBefore(hoy)) {
+            pasadas.add("«" + ya.titulo() + "» ya ha pasado.");
+            agendaPasada.add(posicion);
+            return;
+        }
+        AgendaForm f = agenda.formulario(familiaId, ya.id());
+        LocalTime inicio = hora(cosa.horaInicio());
+        LocalTime fin = inicio == null ? f.getHoraFin() : hora(cosa.horaFin());
+        if (inicio == null) {
+            inicio = f.getHoraInicio();
+        }
+        if (nueva.equals(f.getFecha()) && Objects.equals(inicio, f.getHoraInicio())
+                && Objects.equals(fin, f.getHoraFin())) {
+            yaEstaban.add("«" + ya.titulo() + "» ya estaba apuntado.");
+            agendaPorPosicion.put(posicion, new Ligable(ya.id(), nueva));
+            return;
+        }
+        f.setFecha(nueva);
+        f.setHoraInicio(inicio);
+        f.setHoraFin(fin);
+        Errors errores = validar(f);
+        f.validarCruzado(errores);
+        if (errores.hasFieldErrors("horaFin")) {
+            f.setHoraFin(null);
+            errores = validar(f);
+            f.validarCruzado(errores);
+        }
+        if (errores.hasErrors()) {
+            revisar.add("No se ha podido cambiar «" + ya.titulo() + "»: "
+                    + errores.getAllErrors().getFirst().getDefaultMessage());
+            return;
+        }
+        agenda.actualizar(familiaId, ya.id(), f);
+        agendaPorPosicion.put(posicion, new Ligable(ya.id(), nueva));
+        creado.add(f.getTitulo() + ": ahora el " + DIA.format(nueva)
+                + (f.getHoraInicio() == null ? "" : " a las " + HORA.format(f.getHoraInicio())));
+    }
+
+    /** Un correo cambia la fecha límite de un pendiente ya apuntado: solo cambia esa. */
+    private void cambiarPendiente(Long familiaId, Extraccion.Cosa cosa, YaApuntado.Apuntada ya, LocalDate hoy,
+            Map<Integer, Ligable> agendaPorPosicion, List<String> creado, List<String> yaEstaban,
+            List<String> pasadas, List<String> revisar) {
+        LocalDate nueva = fecha(cosa.fecha());
+        Ligable ligada = cosa.ligadaA() == null ? null : agendaPorPosicion.get(cosa.ligadaA());
+        if (nueva == null && ligada != null) {
+            nueva = ligada.fecha();
+        }
+        if (nueva == null) {
+            revisar.add("Falta la nueva fecha límite de «" + ya.titulo() + "».");
+            return;
+        }
+        if (nueva.isBefore(hoy)) {
+            pasadas.add("«" + ya.titulo() + "» ya ha pasado.");
+            return;
+        }
+        PendienteForm f = pendientes.formulario(familiaId, ya.id());
+        if (nueva.equals(f.getFechaLimite())) {
+            yaEstaban.add("«" + ya.titulo() + "» ya estaba apuntado.");
+            return;
+        }
+        f.setFechaLimite(nueva);
+        // Como en el alta: la fecha límite no puede pasar de la cosa a la que pertenece.
+        LocalDate limite = nueva;
+        if (f.getAgendaId() != null && agenda.ligable(familiaId, f.getAgendaId())
+                .map(c -> limite.isAfter(c.fecha())).orElse(true)) {
+            f.setAgendaId(null);
+        }
+        Errors errores = validar(f);
+        f.validarCruzado(errores);
+        if (errores.hasErrors()) {
+            revisar.add("No se ha podido cambiar «" + ya.titulo() + "»: "
+                    + errores.getAllErrors().getFirst().getDefaultMessage());
+            return;
+        }
+        pendientes.actualizar(familiaId, ya.id(), f);
+        creado.add(f.getTitulo() + ": ahora antes del " + DIA.format(nueva));
     }
 
     /** El menú del comedor va a sus menús, no a la agenda (spec comedor, «Menú desde el correo»). */

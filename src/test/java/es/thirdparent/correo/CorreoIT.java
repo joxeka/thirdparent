@@ -209,7 +209,7 @@ class CorreoIT {
      */
     @Test
     void deConectarAVerLoCreadoEnElPanel() throws Exception {
-        when(ia.extraer(any(), anyList(), anyList())).thenReturn(excursionConAutorizacion());
+        when(ia.extraer(any(), anyList(), anyList(), anyList())).thenReturn(excursionConAutorizacion());
 
         conectarConCorreos(circular("<excursion@cole.es>", "Excursión a la granja"));
 
@@ -243,7 +243,7 @@ class CorreoIT {
     /** Spec correo-del-cole, «Correo ya leído»: pedir otra lectura no lo vuelve a procesar. */
     @Test
     void unCorreoYaLeidoNoSeVuelveAProcesar() throws Exception {
-        when(ia.extraer(any(), anyList(), anyList())).thenReturn(excursionConAutorizacion());
+        when(ia.extraer(any(), anyList(), anyList(), anyList())).thenReturn(excursionConAutorizacion());
         CorreoEntrante circular = circular("<excursion@cole.es>", "Excursión a la granja");
         conectarConCorreos(circular);
         when(fuente.nuevos(any(), eq("Colegio"), any(), any())).thenReturn(new Lote(List.of(circular),
@@ -253,7 +253,7 @@ class CorreoIT {
         em.flush();
         em.clear();
 
-        verify(ia, times(1)).extraer(any(), anyList(), anyList());
+        verify(ia, times(1)).extraer(any(), anyList(), anyList(), anyList());
         assertThat(agendaDeAna()).hasSize(1);
         assertThat(pendientesDeAna()).hasSize(2);
     }
@@ -261,7 +261,7 @@ class CorreoIT {
     /** Spec correo-del-cole, «Recordatorio del cole». */
     @Test
     void unRecordatorioNoDuplicaLaExcursion() throws Exception {
-        when(ia.extraer(any(), anyList(), anyList())).thenReturn(excursionConAutorizacion());
+        when(ia.extraer(any(), anyList(), anyList(), anyList())).thenReturn(excursionConAutorizacion());
         conectarConCorreos(circular("<excursion@cole.es>", "Excursión a la granja"),
                 circular("<recordatorio@cole.es>", "Recordatorio: excursión"));
 
@@ -276,7 +276,7 @@ class CorreoIT {
     /** Spec correo-del-cole, «Corregir lo creado». */
     @Test
     void loCreadoSeCorrigeYSigueDiciendoDeQueCorreoViene() throws Exception {
-        when(ia.extraer(any(), anyList(), anyList())).thenReturn(excursionConAutorizacion());
+        when(ia.extraer(any(), anyList(), anyList(), anyList())).thenReturn(excursionConAutorizacion());
         conectarConCorreos(circular("<excursion@cole.es>", "Excursión a la granja"));
         Agenda creada = agendaDeAna().getFirst();
 
@@ -298,7 +298,7 @@ class CorreoIT {
     /** Spec correo-del-cole, «Desconectar». */
     @Test
     void alDesconectarSeBorraLaContrasenaYLoCreadoSeQueda() throws Exception {
-        when(ia.extraer(any(), anyList(), anyList())).thenReturn(excursionConAutorizacion());
+        when(ia.extraer(any(), anyList(), anyList(), anyList())).thenReturn(excursionConAutorizacion());
         conectarConCorreos(circular("<excursion@cole.es>", "Excursión a la granja"));
         reset(fuente);
 
@@ -335,7 +335,7 @@ class CorreoIT {
     /** Spec correo-del-cole, «Dar por revisado»; spec acceso, «Correo de otra familia». */
     @Test
     void unCorreoQueLaIaNoLeeQuedaPorRevisarYSoloSuFamiliaLoDaPorRevisado() throws Exception {
-        when(ia.extraer(any(), anyList(), anyList())).thenThrow(new IaNoDisponibleException("caída"));
+        when(ia.extraer(any(), anyList(), anyList(), anyList())).thenThrow(new IaNoDisponibleException("caída"));
         CorreoEntrante circular = circular("<funcion@cole.es>", "Función de Navidad");
         conectarConCorreos(circular);
         when(fuente.nuevos(any(), eq("Colegio"), any(), any())).thenReturn(new Lote(List.of(), new Marca(1, 10)));
@@ -362,7 +362,7 @@ class CorreoIT {
         em.flush();
         em.clear();
         assertThat(correos.findById(funcion.getId()).orElseThrow().getEstado()).isEqualTo(EstadoCorreo.REVISADO);
-        verify(ia, times(3)).extraer(any(), anyList(), anyList());
+        verify(ia, times(3)).extraer(any(), anyList(), anyList(), anyList());
         assertThat(agendaDeAna()).isEmpty();
     }
 
@@ -379,7 +379,7 @@ class CorreoIT {
     /** Spec correo-del-cole, «Primera lectura»: la última semana y solo los más recientes (aquí, 2). */
     @Test
     void laPrimeraLecturaEsDeUnaSemanaYSoloLosMasRecientes() throws Exception {
-        when(ia.extraer(any(), anyList(), anyList())).thenReturn(new Extraccion(List.of(), List.of(), true));
+        when(ia.extraer(any(), anyList(), anyList(), anyList())).thenReturn(new Extraccion(List.of(), List.of(), true));
 
         conectarConCorreos(deHaceDias(3), deHaceDias(1), deHaceDias(2));
 
@@ -392,7 +392,7 @@ class CorreoIT {
     /** Spec correo-del-cole, «Primera lectura de un buzón VIP»: 30 días y más correos (aquí, 3). */
     @Test
     void unBuzonVipLeeUnMesYMasCorreos() throws Exception {
-        when(ia.extraer(any(), anyList(), anyList())).thenReturn(new Extraccion(List.of(), List.of(), true));
+        when(ia.extraer(any(), anyList(), anyList(), anyList())).thenReturn(new Extraccion(List.of(), List.of(), true));
 
         conectarConCorreos("VIP@gmail.com", deHaceDias(3), deHaceDias(1), deHaceDias(2), deHaceDias(20));
 
@@ -420,7 +420,7 @@ class CorreoIT {
 
         Cosa paraLucia = new Cosa("agenda", "Celebración de Navidad", "COLE", excursion.toString(), null, null,
                 List.of("Lucía"), List.of(), null, null);
-        when(ia.extraer(any(), anyList(), anyList())).thenReturn(new Extraccion(List.of(paraLucia), List.of(), false));
+        when(ia.extraer(any(), anyList(), anyList(), anyList())).thenReturn(new Extraccion(List.of(paraLucia), List.of(), false));
         conectarConCorreos(new CorreoEntrante(10, "<religion1@cole.es>", Instant.now(), "Religión",
                 "Celebración el día que dice.", List.of(), "https://mail.google.com/x", List.of(), "profe.mario@cole.es"));
         CorreoLeido primero = correos.findByFamiliaIdAndMensajeId(familia, "<religion1@cole.es>").orElseThrow();
@@ -444,7 +444,7 @@ class CorreoIT {
         when(fuente.nuevos(any(), eq("Colegio"), any(), any())).thenReturn(new Lote(List.of(new CorreoEntrante(11,
                 "<religion2@cole.es>", Instant.now(), "Religión: villancicos", "Ensayo.", List.of(),
                 "https://mail.google.com/y", List.of(), "profe.mario@cole.es")), new Marca(1, 11)));
-        when(ia.extraer(any(), anyList(), anyList())).thenReturn(new Extraccion(List.of(new Cosa("agenda",
+        when(ia.extraer(any(), anyList(), anyList(), anyList())).thenReturn(new Extraccion(List.of(new Cosa("agenda",
                 "Ensayo de villancicos", "COLE", excursion.plusDays(1).toString(), null, null, List.of("Lucía"),
                 List.of(), null, null)), List.of(), false));
         mvc.perform(post("/correo/leer").session(ana).with(csrf())).andExpect(status().is3xxRedirection());
@@ -462,7 +462,7 @@ class CorreoIT {
     /** Spec correo-del-cole, «Lo que queda de un correo»: los correos leídos antes se completan sin pasar por la IA. */
     @Test
     void elRemitenteDeLosCorreosYaLeidosSeCompletaSinLaIa() throws Exception {
-        when(ia.extraer(any(), anyList(), anyList())).thenReturn(new Extraccion(List.of(), List.of(), true));
+        when(ia.extraer(any(), anyList(), anyList(), anyList())).thenReturn(new Extraccion(List.of(), List.of(), true));
         CorreoEntrante antiguo = circular("<antiguo@cole.es>", "Boletín");
         when(fuente.uno(any(), eq("Colegio"), eq("<antiguo@cole.es>"))).thenReturn(java.util.Optional.empty());
         conectarConCorreos(antiguo);
@@ -481,7 +481,7 @@ class CorreoIT {
 
         assertThat(correos.findByFamiliaIdAndMensajeId(familia, "<antiguo@cole.es>").orElseThrow().getRemitente())
                 .isEqualTo("direccion@cole.es");
-        verify(ia, times(1)).extraer(any(), anyList(), anyList());
+        verify(ia, times(1)).extraer(any(), anyList(), anyList(), anyList());
     }
 
     /**
@@ -494,7 +494,7 @@ class CorreoIT {
         Extraccion menu = new Extraccion(List.of(), List.of(), true, new Extraccion.Menu(null, false, List.of(
                 new Extraccion.DiaMenu(hoy.toString(), "Macarrones", "Merluza", "Fruta"),
                 new Extraccion.DiaMenu(manana.toString(), "Lentejas", "Pollo", "Yogur"))));
-        when(ia.extraer(any(), anyList(), anyList())).thenReturn(menu);
+        when(ia.extraer(any(), anyList(), anyList(), anyList())).thenReturn(menu);
 
         conectarConCorreos(new CorreoEntrante(10, "<menu@cole.es>", Instant.now(), "Menú Diciembre y Alergias",
                 "Adjunto el menú.", List.of(), "https://mail.google.com/x"));

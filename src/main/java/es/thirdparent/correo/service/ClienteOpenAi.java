@@ -38,8 +38,9 @@ public class ClienteOpenAi implements ClienteIa {
     }
 
     @Override
-    public Extraccion extraer(CorreoEntrante correo, List<Adjunto> adjuntos, List<String> hijos) {
-        return comun.extraccion(enviar(peticion(correo, adjuntos, hijos)));
+    public Extraccion extraer(CorreoEntrante correo, List<Adjunto> adjuntos, List<String> hijos,
+            List<String> apuntado) {
+        return comun.extraccion(enviar(peticion(correo, adjuntos, hijos, apuntado)));
     }
 
     @Override
@@ -76,7 +77,7 @@ public class ClienteOpenAi implements ClienteIa {
         return p;
     }
 
-    ObjectNode peticion(CorreoEntrante correo, List<Adjunto> adjuntos, List<String> hijos) {
+    ObjectNode peticion(CorreoEntrante correo, List<Adjunto> adjuntos, List<String> hijos, List<String> apuntado) {
         ObjectNode p = base(PeticionIa.SISTEMA, comun.esquema());
         ArrayNode contenido = p.putArray("input").addObject().put("role", "user").putArray("content");
         for (Adjunto a : adjuntos) {
@@ -87,7 +88,7 @@ public class ClienteOpenAi implements ClienteIa {
                 contenido.addObject().put("type", "input_image").put("image_url", datos);
             }
         }
-        contenido.addObject().put("type", "input_text").put("text", comun.texto(correo, hijos));
+        contenido.addObject().put("type", "input_text").put("text", comun.texto(correo, hijos, apuntado));
         return p;
     }
 
