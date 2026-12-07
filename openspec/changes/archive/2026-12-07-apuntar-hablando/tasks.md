@@ -22,4 +22,4 @@ Petición: «me gustaría que se pudieran crear citas y apuntar preparatios a ma
 ## 4. Cierre
 
 - [x] 4.1 `./gradlew build` contra la base de pruebas (195 pruebas; solo falla `CorreoIT` por el cambio de accesibilidad de `correo/inicio.html`, ajeno a este change) y `openspec validate apuntar-hablando --strict`
-- [ ] 4.2 Probar en la app; visto bueno de José Carlos; archivar el change
+- [x] 4.2 Probar en la app; visto bueno de José Carlos; archivar el change

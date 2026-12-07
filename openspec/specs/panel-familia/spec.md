@@ -85,3 +85,10 @@ El inicio MUST NOT repetir las fichas de los hijos, que se ven desde Hijos en el
 - **GIVEN** una familia con hijos, cosas en la agenda y pendientes
 - **WHEN** abre el inicio
 - **THEN** ve el saludo, lo que hay que preparar, lo importante y la agenda de la semana, sin un bloque Tus hijos
+
+### Requirement: Importante desde el formulario
+Los formularios de la agenda y de los pendientes SHALL permitir marcar o desmarcar «Importante» al apuntar y al editar, con el mismo efecto que la marca desde la agenda.
+
+#### Scenario: Importante desde el formulario
+- **WHEN** la familia apunta a mano una cita marcando «Importante»
+- **THEN** la cita aparece en el bloque Importante

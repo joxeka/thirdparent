@@ -22,4 +22,4 @@
 ## 5. Cierre
 
 - [x] 5.1 `./gradlew build` contra la base de pruebas y `openspec validate menu-del-comedor --strict`
-- [ ] 5.2 Visto bueno de José Carlos en la app; archivar el change
+- [x] 5.2 Visto bueno de José Carlos en la app; archivar el change

@@ -100,7 +100,7 @@ para quien trabaje sin él.
 | `common.web` | `acceso` (datos de cada familia) |
 | `correo` | `correo-del-cole`, `conectores` (la página `/conectores` y su sección Correo) |
 | `comedor` | `comedor` |
-| `asistente` | `asistente` (todavía en el change `apuntar-hablando`) |
+| `asistente` | `asistente` |
 
 ## Procedimiento de edición
 
