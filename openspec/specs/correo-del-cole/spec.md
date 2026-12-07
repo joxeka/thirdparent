@@ -7,11 +7,11 @@ Fija cómo una familia conecta su buzón de Gmail, qué correos lee ThirdParent,
 ## Requirements
 
 ### Requirement: Disponible solo con IA configurada
-La conexión del correo SHALL ofrecerse en `/correo` solo si el servidor tiene configurada la clave del servicio de IA. Sin ella, `/correo` MUST explicar que la función no está disponible y no SHALL pedir datos del buzón.
+La conexión del correo SHALL ofrecerse en la sección Correo de `/conectores` solo si el servidor tiene configurada la clave del servicio de IA. Sin ella, `/conectores` MUST explicar que la función no está disponible y no SHALL pedir datos del buzón.
 
 #### Scenario: Sin clave de IA
 - **GIVEN** un servidor sin la clave del servicio de IA
-- **WHEN** una familia abre `/correo`
+- **WHEN** una familia abre `/conectores`
 - **THEN** ve que la función no está disponible y no hay formulario de conexión
 
 ### Requirement: Servicio de IA elegido
@@ -40,10 +40,10 @@ La familia SHALL conectar una cuenta de Gmail con su dirección y una contraseñ
 - **THEN** no se guarda nada y vuelve al formulario con el aviso de que Google no ha aceptado los datos
 
 ### Requirement: Aviso antes de conectar
-Antes de conectar, `/correo` MUST explicar que la contraseña de aplicación permite leer el buzón entero, que ThirdParent solo leerá la etiqueta elegida y que el contenido de esos correos se envía al servicio de IA.
+Antes de conectar, `/conectores` MUST explicar que la contraseña de aplicación permite leer el buzón entero, que ThirdParent solo leerá la etiqueta elegida y que el contenido de esos correos se envía al servicio de IA.
 
 #### Scenario: Qué se va a leer
-- **WHEN** una familia abre `/correo` sin buzón conectado
+- **WHEN** una familia abre `/conectores` sin buzón conectado
 - **THEN** ve, antes del formulario, qué permite la contraseña, qué se lee y qué se envía al servicio de IA
 
 ### Requirement: Contraseña protegida
@@ -51,7 +51,7 @@ La contraseña de aplicación MUST guardarse cifrada, MUST NOT mostrarse de nuev
 
 #### Scenario: Contraseña oculta
 - **GIVEN** un buzón conectado
-- **WHEN** la familia abre `/correo`
+- **WHEN** la familia abre `/conectores`
 - **THEN** ve la dirección y la etiqueta, pero no la contraseña
 
 ### Requirement: Solo la etiqueta elegida
@@ -71,7 +71,7 @@ La familia SHALL poder desconectar el buzón cuando quiera. Al desconectarlo, la
 - **THEN** la contraseña se borra, no se lee ningún correo más y las tres cosas siguen en su agenda
 
 ### Requirement: Conexión caída
-Si Google deja de aceptar la contraseña, la conexión SHALL marcarse como caída, MUST dejar de intentarse hasta que la familia vuelva a conectar y `/correo` SHALL explicar cómo arreglarlo.
+Si Google deja de aceptar la contraseña, la conexión SHALL marcarse como caída, MUST dejar de intentarse hasta que la familia vuelva a conectar y `/conectores` SHALL explicar cómo arreglarlo.
 
 #### Scenario: Contraseña revocada
 - **GIVEN** un buzón conectado
@@ -79,12 +79,12 @@ Si Google deja de aceptar la contraseña, la conexión SHALL marcarse como caíd
 - **THEN** la conexión aparece como caída y no se vuelve a intentar hasta que se conecte de nuevo
 
 ### Requirement: Lectura de correos
-ThirdParent SHALL leer los correos nuevos de la etiqueta cada intervalo configurado y también cuando la familia lo pide desde `/correo`. Cada correo MUST procesarse una sola vez, aunque se lea de nuevo la etiqueta o se pida otra lectura.
+ThirdParent SHALL leer los correos nuevos de la etiqueta cada intervalo configurado y también cuando la familia lo pide desde `/conectores`. Cada correo MUST procesarse una sola vez, aunque se lea de nuevo la etiqueta o se pida otra lectura.
 
 #### Scenario: Correo nuevo
 - **GIVEN** un buzón conectado con la etiqueta «Colegio»
 - **WHEN** llega a «Colegio» un correo nuevo y se hace la siguiente lectura
-- **THEN** el correo se procesa y aparece en el historial de `/correo`
+- **THEN** el correo se procesa y aparece en el historial de `/conectores`
 
 #### Scenario: Correo ya leído
 - **GIVEN** un correo ya procesado
@@ -105,15 +105,15 @@ Al conectar o cambiar de etiqueta, ThirdParent SHALL leer solo los correos de la
 - **THEN** se leen los correos de los últimos 30 días, hasta 200
 
 ### Requirement: Lectura en curso
-Mientras se leen los correos de la familia, `/correo` SHALL indicarlo y avisar cuando la lectura termine, con un enlace para ver el resultado. La página MUST NOT recargarse sola.
+Mientras se leen los correos de la familia, `/conectores` SHALL indicarlo y avisar cuando la lectura termine, con un enlace para ver el resultado. La página MUST NOT recargarse sola.
 
 #### Scenario: Leyendo
 - **GIVEN** una lectura en curso
-- **WHEN** la familia abre `/correo`
+- **WHEN** la familia abre `/conectores`
 - **THEN** ve que se está leyendo y la página no se recarga sola
 
 #### Scenario: Termina la lectura con la página abierta
-- **GIVEN** la familia en `/correo` durante una lectura
+- **GIVEN** la familia en `/conectores` durante una lectura
 - **WHEN** la lectura termina
 - **THEN** la página avisa de que ha terminado, con un enlace para ver lo apuntado, sin recargarse
 
@@ -212,7 +212,7 @@ Antes de crear una cosa, ThirdParent SHALL reconocer si la familia ya la tiene a
 - **THEN** no se crea otra reunión y el historial indica que ya estaba apuntada
 
 ### Requirement: Correos por revisar
-Un correo SHALL quedar por revisar cuando no se puede apuntar con seguridad: falta una fecha que no se puede deducir, un adjunto no se puede leer o el servicio de IA falla en las lecturas reintentadas que se configuren. `/correo` SHALL listar los correos por revisar con el motivo y el enlace al correo, y la familia SHALL poder reintentarlo o darlo por revisado. Lo que sí se pudo apuntar del mismo correo SHALL crearse igualmente.
+Un correo SHALL quedar por revisar cuando no se puede apuntar con seguridad: falta una fecha que no se puede deducir, un adjunto no se puede leer o el servicio de IA falla en las lecturas reintentadas que se configuren. `/conectores` SHALL listar los correos por revisar con el motivo y el enlace al correo, y la familia SHALL poder reintentarlo o darlo por revisado. Lo que sí se pudo apuntar del mismo correo SHALL crearse igualmente.
 
 #### Scenario: Sin fecha
 - **WHEN** se procesa un correo que pide llevar un disfraz «para la función», sin fecha en el texto ni en los adjuntos
@@ -237,10 +237,10 @@ Lo que la familia apunta desde la revisión SHALL quedar ligado al correo, sumar
 #### Scenario: Apuntar lo que faltaba
 - **GIVEN** un correo por revisar del que la IA sacó el pendiente «Disfraz de pastor» para Mario, sin fecha límite
 - **WHEN** la familia pulsa apuntarlo, pone la fecha y lo guarda
-- **THEN** se crea el pendiente con el título, el tipo y el hijo que sacó la IA, ligado al correo, y vuelve a `/correo`, donde ya no se ofrece
+- **THEN** se crea el pendiente con el título, el tipo y el hijo que sacó la IA, ligado al correo, y vuelve a `/conectores`, donde ya no se ofrece
 
 ### Requirement: Reglas por remitente
-La familia SHALL poder decir de quién son los correos de un remitente (uno o varios hijos, o toda la familia) desde cualquier correo de su historial en `/correo`, y esa regla SHALL recordarse en las siguientes lecturas: todo lo que se cree o se sugiera desde un correo de ese remitente SHALL ser de quien diga la regla, sin preguntar a la IA para quién es. Una regla nueva MUST NOT cambiar lo ya creado.
+La familia SHALL poder decir de quién son los correos de un remitente (uno o varios hijos, o toda la familia) desde cualquier correo de su historial en `/conectores`, y esa regla SHALL recordarse en las siguientes lecturas: todo lo que se cree o se sugiera desde un correo de ese remitente SHALL ser de quien diga la regla, sin preguntar a la IA para quién es. Una regla nueva MUST NOT cambiar lo ya creado.
 
 #### Scenario: Correos de la profesora de Mario
 - **GIVEN** la familia recuerda que los correos de profe.mario@cole.es son de Mario

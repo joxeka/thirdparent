@@ -151,12 +151,12 @@ class PendientesControllerTest {
                 .andExpect(content().string(containsString("Desde el correo")))
                 .andExpect(content().string(containsString("name=\"correo\" value=\"5\"")))
                 .andExpect(content().string(containsString("name=\"sugerencia\" value=\"0\"")))
-                .andExpect(content().string(containsString("href=\"/correo\">Cancelar")));
+                .andExpect(content().string(containsString("href=\"/conectores\">Cancelar")));
 
         mvc.perform(post("/pendientes").with(sesion()).with(csrf())
                         .param("titulo", "Disfraz de pastor").param("tipo", "DISFRAZ").param("fechaLimite", "2026-12-18")
                         .param("hijos", "6").param("correo", "5").param("sugerencia", "0"))
-                .andExpect(redirectedUrl("/correo"));
+                .andExpect(redirectedUrl("/conectores"));
         verify(pendientesService).crear(eq(FAMILIA), argThat(f -> f.getTitulo().equals("Disfraz de pastor")
                 && f.getHijos().equals(List.of(6L))), eq(5L));
         verify(correoService).apuntadoDesdeRevision(FAMILIA, 5L, 0, "Disfraz de pastor (antes del 18 de diciembre)");

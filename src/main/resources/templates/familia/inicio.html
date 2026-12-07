@@ -27,11 +27,11 @@
 
         <div class="avisos-correo" th:if="${avisosCorreo != null and avisosCorreo.hayAlguno()}" data-avisos="correo">
             <p class="aviso" role="status" th:if="${avisosCorreo.caida}">
-                El correo del cole ha dejado de leerse: Google ya no acepta la contraseña. <a th:href="@{/correo}">Vuelve a conectarlo</a>.
+                El correo del cole ha dejado de leerse: Google ya no acepta la contraseña. <a th:href="@{/conectores}">Vuelve a conectarlo</a>.
             </p>
             <p class="aviso" role="status" th:if="${avisosCorreo.porRevisar > 0}">
                 <span th:text="${avisosCorreo.porRevisar == 1} ? 'Tienes un correo del cole por revisar.' : |Tienes ${avisosCorreo.porRevisar} correos del cole por revisar.|">Tienes 2 correos del cole por revisar.</span>
-                <a th:href="@{/correo}">Revisar</a>.
+                <a th:href="@{/conectores}">Revisar</a>.
             </p>
         </div>
 

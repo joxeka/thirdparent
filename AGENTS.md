@@ -98,7 +98,7 @@ para quien trabaje sin él.
 | `pendientes` | `pendientes` |
 | `familia` | `panel-familia`, `agenda` (lo que hay que preparar y la semana en el inicio, `/familia`) |
 | `common.web` | `acceso` (datos de cada familia) |
-| `correo` | `correo-del-cole` |
+| `correo` | `correo-del-cole`, `conectores` (la página `/conectores` y su sección Correo) |
 | `comedor` | `comedor` |
 | `asistente` | `asistente` (todavía en el change `apuntar-hablando`) |
 

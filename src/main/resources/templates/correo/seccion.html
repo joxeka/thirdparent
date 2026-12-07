@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--/* La sección Correo de /conectores: el buzón del cole, lo que queda por revisar y los últimos correos. */-->
+<section class="conectores__seccion correo" id="correo" aria-labelledby="correo-titulo" th:fragment="seccion">
+    <h2 id="correo-titulo">Correo</h2>
+    <p class="conectores__intro">Lee los correos del cole de una etiqueta de tu Gmail y apunta solo lo que haga falta en la agenda y los pendientes.</p>
+
+    <p class="aviso aviso--ok" role="status" th:if="${hecho}" th:text="${hecho}">Hecho.</p>
+    <p class="aviso" role="alert" th:if="${aviso}" th:text="${aviso}">Aviso.</p>
+
+    <div class="tarjeta vacio" th:unless="${disponible}" data-correo="no-disponible">
+        <p>Esta función todavía no está disponible: falta configurar el servicio de IA en el servidor.</p>
+    </div>
+
+    <th:block th:if="${disponible}">
+
+        <!--/* Sin buzón, o con la conexión caída: qué se va a leer y el formulario. */-->
+        <section class="tarjeta correo__conectar" th:if="${buzon == null or buzon.caida}">
+            <div class="aviso" role="alert" th:if="${buzon != null and buzon.caida}" data-correo="caida">
+                Google ha dejado de aceptar la contraseña de aplicación de <strong th:text="${buzon.direccion}">tu buzón</strong>,
+                así que he dejado de leer tu correo. Crea una contraseña de aplicación nueva y vuelve a conectar.
+            </div>
+
+            <h3 th:text="${buzon == null} ? 'Conecta tu Gmail' : 'Vuelve a conectar tu Gmail'">Conecta tu Gmail</h3>
+            <div class="correo__aviso-previo" data-correo="aviso-previo">
+                <p>Antes de conectar, esto es lo que pasa:</p>
+                <ul>
+                    <li>La contraseña de aplicación permite leer <strong>todo</strong> tu buzón. ThirdParent solo leerá la etiqueta que elijas, sin marcar nada como leído, mover ni borrar nada.</li>
+                    <li>El texto y los adjuntos en PDF o imagen de esos correos se envían al servicio de IA para saber qué apuntar, junto con los nombres de tus hijos y sus pistas y lo que ya tienes apuntado en la agenda y los pendientes (sin las notas), para no apuntar nada dos veces. El contenido de los correos no se guarda.</li>
+                    <li>Lo que se deduzca se apunta solo en tu agenda y tus pendientes. Si algo sale mal, lo corriges o lo borras.</li>
+                    <li>Puedes desconectar el buzón cuando quieras.</li>
+                </ul>
+            </div>
+
+            <details class="correo__ayuda">
+                <summary>Cómo conseguir una contraseña de aplicación</summary>
+                <ol>
+                    <li>Tu cuenta de Google necesita la verificación en dos pasos.</li>
+                    <li>Entra en <a href="https://myaccount.google.com/apppasswords" rel="noopener" target="_blank">myaccount.google.com/apppasswords<span class="visually-hidden"> (se abre en otra pestaña)</span></a>.</li>
+                    <li>Crea una con el nombre «ThirdParent» y copia las 16 letras que te da.</li>
+                </ol>
+            </details>
+
+            <form class="hoja-form hoja-form--plano" th:action="@{/correo/conectar}" th:object="${conexion}" method="post" novalidate>
+                <p class="aviso" role="alert" th:if="${#fields.hasGlobalErrors()}" th:text="${#fields.globalErrors()[0]}">Google no ha aceptado los datos.</p>
+                <div class="campo" th:classappend="${#fields.hasErrors('direccion')} ? 'campo--error'">
+                    <label for="direccion">Tu dirección de Gmail</label>
+                    <input id="direccion" type="email" th:field="*{direccion}" maxlength="254" required autocomplete="email"
+                           th:attr="aria-invalid=${#fields.hasErrors('direccion')}, aria-describedby=${#fields.hasErrors('direccion')} ? 'direccion-error'">
+                    <p class="campo__error" id="direccion-error" th:if="${#fields.hasErrors('direccion')}" th:errors="*{direccion}">Error</p>
+                </div>
+                <div class="campo" th:classappend="${#fields.hasErrors('contrasena')} ? 'campo--error'">
+                    <label for="contrasena">Contraseña de aplicación</label>
+                    <input id="contrasena" type="password" name="contrasena" maxlength="64" required autocomplete="off"
+                           th:attr="aria-invalid=${#fields.hasErrors('contrasena')}, aria-describedby=${#fields.hasErrors('contrasena')} ? 'contrasena-error'">
+                    <p class="campo__error" id="contrasena-error" th:if="${#fields.hasErrors('contrasena')}" th:errors="*{contrasena}">Error</p>
+                </div>
+                <div class="hoja-form__botones">
+                    <button class="btn btn--primario" type="submit">Conectar</button>
+                </div>
+            </form>
+        </section>
+
+        <!--/* Con buzón: estado y acciones. */-->
+        <section class="tarjeta correo__estado" th:if="${buzon != null}" data-correo="estado">
+            <h3>Tu buzón</h3>
+            <dl class="correo__datos">
+                <dt>Dirección</dt>
+                <dd th:text="${buzon.direccion}">jc@gmail.com</dd>
+                <dt>Etiqueta</dt>
+                <dd>
+                    <span th:unless="${buzon.sinEtiqueta()}" th:text="${buzon.etiqueta}">Colegio</span>
+                    <a th:if="${buzon.sinEtiqueta() and !buzon.caida}" th:href="@{/correo/etiqueta}">Falta elegir la etiqueta</a>
+                </dd>
+                <dt>Remitentes</dt>
+                <dd><a th:href="@{/familia/ajustes}">De quién son los correos de cada uno</a></dd>
+                <dt>Última lectura</dt>
+                <dd>
+                    <span th:if="${leyendo}" data-leyendo>Leyendo ahora… <a th:href="@{/conectores}">Comprobar si ha terminado</a></span>
+                    <span th:unless="${leyendo}" th:text="${buzon.ultimaLectura == null} ? 'Todavía ninguna' : ${#temporals.format(buzon.ultimaLectura, 'd ''de'' MMMM, HH:mm')}">Hoy</span>
+                </dd>
+            </dl>
+            <!--/* Mientras se lee, correo.js avisa aquí cuando termina, sin recargar la página. */-->
+            <p class="aviso aviso--ok" role="status" data-correo="terminado" th:if="${leyendo}"></p>
+            <div class="correo__acciones">
+                <form th:action="@{/correo/leer}" method="post" th:if="${!buzon.caida and !buzon.sinEtiqueta()}">
+                    <button class="btn btn--primario btn--compacto" type="submit">Leer ahora</button>
+                </form>
+                <a class="enlace-boton" th:href="@{/correo/etiqueta}" th:if="${!buzon.caida and !buzon.sinEtiqueta()}">Cambiar de etiqueta</a>
+                <form th:action="@{/correo/desconectar}" method="post">
+                    <button class="btn btn--peligro btn--compacto" type="submit">Desconectar</button>
+                </form>
+            </div>
+        </section>
+
+        <section class="tarjeta correo__revisar" th:unless="${#lists.isEmpty(porRevisar)}" data-correo="por-revisar">
+            <h3>Por revisar</h3>
+            <p class="vacio">No he podido apuntar del todo estos correos. Míralos y apunta lo que falte: te dejo los campos rellenos con lo que he entendido.</p>
+            <ul class="correo__lista">
+                <li th:each="c : ${porRevisar}">
+                    <p class="correo__asunto"><strong th:text="${c.asunto}">Función de Navidad</strong></p>
+                    <p class="correo__fecha" th:text="${#temporals.format(c.fecha, 'EEEE d ''de'' MMMM')}">lunes 14 de diciembre</p>
+                    <p class="correo__remitente" th:if="${c.remitente}">
+                        <span th:text="'De ' + ${c.remitente}">De profe.mario@cole.es</span>
+                        <a th:href="@{/correo/{id}/regla(id=${c.id})}">De quién son sus correos<span class="visually-hidden" th:text="': ' + ${c.remitente}"></span></a>
+                    </p>
+                    <ul class="correo__motivos">
+                        <li th:each="m : ${c.motivos}" th:text="${m}">Falta la fecha.</li>
+                    </ul>
+                    <div class="correo__apuntar" data-correo="apuntar">
+                        <p class="correo__apuntar-titulo">Apuntar desde aquí:</p>
+                        <ul>
+                            <li th:each="s : ${c.sugerencias}">
+                                <a class="btn btn--compacto" th:href="${s.agenda} ? @{/agenda/nueva(correo=${c.id},sugerencia=${s.posicion})} : @{/pendientes/nuevo(correo=${c.id},sugerencia=${s.posicion})}">
+                                    <span th:text="(${s.agenda} ? 'En la agenda: «' : 'Pendiente: «') + ${s.titulo} + '»'">En la agenda: «Función de Navidad»</span>
+                                </a>
+                            </li>
+                            <li><a th:href="@{/agenda/nueva(correo=${c.id})}">Otra cosa en la agenda</a></li>
+                            <li><a th:href="@{/pendientes/nuevo(correo=${c.id})}">Otro pendiente</a></li>
+                        </ul>
+                    </div>
+                    <div class="correo__acciones">
+                        <a th:if="${c.enlace}" th:href="${c.enlace}" rel="noopener" target="_blank">Ver en Gmail<span class="visually-hidden"> (se abre en otra pestaña)</span></a>
+                        <form th:action="@{/correo/{id}/reintentar(id=${c.id})}" method="post">
+                            <button class="enlace-boton" type="submit">Volver a leer</button>
+                        </form>
+                        <form th:action="@{/correo/{id}/revisado(id=${c.id})}" method="post">
+                            <button class="btn btn--compacto" type="submit">Dar por revisado</button>
+                        </form>
+                    </div>
+                </li>
+            </ul>
+        </section>
+
+        <section class="tarjeta correo__historial" th:if="${buzon != null or !#lists.isEmpty(historial)}" data-correo="historial">
+            <h3>Últimos correos</h3>
+            <p class="vacio" th:if="${#lists.isEmpty(historial)}">Todavía no he leído ningún correo.</p>
+            <ul class="correo__lista" th:unless="${#lists.isEmpty(historial)}">
+                <li th:each="c : ${historial}">
+                    <p class="correo__asunto">
+                        <a th:if="${c.enlace}" th:href="${c.enlace}" rel="noopener" target="_blank"><span th:text="${c.asunto}">Excursión a la granja</span><span class="visually-hidden"> (se abre en otra pestaña)</span></a>
+                        <span th:unless="${c.enlace}" th:text="${c.asunto}">Excursión a la granja</span>
+                    </p>
+                    <p class="correo__fecha">
+                        <span th:text="${#temporals.format(c.fecha, 'd ''de'' MMMM')}">3 de diciembre</span>,
+                        <span class="correo__estado-correo" th:text="${#strings.toLowerCase(c.estado.etiqueta)}">apuntado</span>
+                    </p>
+                    <p class="correo__remitente" th:if="${c.remitente}">
+                        <span th:text="'De ' + ${c.remitente}">De profe.mario@cole.es</span>
+                        <a th:href="@{/correo/{id}/regla(id=${c.id})}">De quién son sus correos<span class="visually-hidden" th:text="': ' + ${c.remitente}"></span></a>
+                    </p>
+                    <ul class="correo__creado" th:unless="${#lists.isEmpty(c.creado)}">
+                        <li th:each="t : ${c.creado}" th:text="${t}">Excursión a la granja (16 de diciembre)</li>
+                    </ul>
+                    <ul class="correo__motivos" th:unless="${#lists.isEmpty(c.motivos)}">
+                        <li th:each="m : ${c.motivos}" th:text="${m}">Ya estaba apuntado.</li>
+                    </ul>
+                </li>
+            </ul>
+        </section>
+    </th:block>
+</section>
+</body>
+</html>

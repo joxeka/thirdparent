@@ -24,7 +24,10 @@ import es.thirdparent.correo.service.FuenteNoDisponibleException;
 import es.thirdparent.correo.service.LecturaCorreoService;
 import es.thirdparent.cuentas.service.UsuarioAutenticado;
 
-/** El correo del cole: conectar el buzón, elegir la etiqueta, ver el historial y lo que queda por revisar. */
+/**
+ * El correo del cole: conectar el buzón, elegir la etiqueta, ver el historial y lo que queda por revisar. Se ve como
+ * la sección Correo de la página de conectores; {@code /correo} queda como dirección antigua que lleva a ella.
+ */
 @Controller
 public class CorreoController {
 
@@ -39,6 +42,11 @@ public class CorreoController {
     }
 
     @GetMapping("/correo")
+    public String direccionAntigua() {
+        return "redirect:/conectores";
+    }
+
+    @GetMapping("/conectores")
     public String inicio(@AuthenticationPrincipal UsuarioAutenticado usuario, Model model) {
         if (!model.containsAttribute("conexion")) {
             model.addAttribute("conexion", new ConexionForm());
@@ -75,10 +83,10 @@ public class CorreoController {
         try {
             etiquetas = correoService.etiquetas(familiaId);
         } catch (CredencialesRechazadasException e) {
-            return "redirect:/correo";
+            return "redirect:/conectores";
         } catch (FuenteNoDisponibleException e) {
             redirect.addFlashAttribute(AVISO, "No se ha podido hablar con Gmail. Prueba otra vez en un rato.");
-            return "redirect:/correo";
+            return "redirect:/conectores";
         }
         model.addAttribute("buzon", buzon);
         model.addAttribute("etiquetas", etiquetas);
@@ -95,15 +103,15 @@ public class CorreoController {
             redirect.addFlashAttribute(AVISO, "Elige una de las etiquetas de tu buzón.");
             return "redirect:/correo/etiqueta";
         } catch (CredencialesRechazadasException e) {
-            return "redirect:/correo";
+            return "redirect:/conectores";
         } catch (FuenteNoDisponibleException e) {
             redirect.addFlashAttribute(AVISO, "No se ha podido hablar con Gmail. Prueba otra vez en un rato.");
-            return "redirect:/correo";
+            return "redirect:/conectores";
         }
         lectura.leerEnSegundoPlano(usuario.familiaId());
         redirect.addFlashAttribute("hecho", "Listo. Estoy leyendo los correos de «" + etiqueta
                 + "» de los últimos días; en unos minutos verás aquí lo que se ha apuntado.");
-        return "redirect:/correo";
+        return "redirect:/conectores";
     }
 
     @PostMapping("/correo/leer")
@@ -113,20 +121,20 @@ public class CorreoController {
         redirect.addFlashAttribute("hecho", empezada
                 ? "Leyendo tu correo. Recarga la página en un momento para ver lo nuevo."
                 : "Ya estaba leyendo tu correo. Recarga la página en un momento.");
-        return "redirect:/correo";
+        return "redirect:/conectores";
     }
 
     @PostMapping("/correo/desconectar")
     public String desconectar(@AuthenticationPrincipal UsuarioAutenticado usuario, RedirectAttributes redirect) {
         correoService.desconectar(usuario.familiaId());
         redirect.addFlashAttribute("hecho", "Buzón desconectado. Lo que se apuntó desde tus correos sigue ahí.");
-        return "redirect:/correo";
+        return "redirect:/conectores";
     }
 
     @PostMapping("/correo/{id}/revisado")
     public String revisado(@AuthenticationPrincipal UsuarioAutenticado usuario, @PathVariable Long id) {
         correoService.darPorRevisado(usuario.familiaId(), id);
-        return "redirect:/correo";
+        return "redirect:/conectores";
     }
 
     @PostMapping("/correo/{id}/reintentar")
@@ -135,7 +143,7 @@ public class CorreoController {
         disponible();
         lectura.reintentarEnSegundoPlano(usuario.familiaId(), id);
         redirect.addFlashAttribute("hecho", "Volviendo a leer el correo. Recarga la página en un momento.");
-        return "redirect:/correo";
+        return "redirect:/conectores";
     }
 
     private String pagina(Long familiaId, Model model) {
@@ -147,7 +155,7 @@ public class CorreoController {
             model.addAttribute("historial", correoService.historial(familiaId));
             model.addAttribute("leyendo", lectura.leyendo(familiaId));
         }
-        return "correo/inicio";
+        return "conectores/inicio";
     }
 
     private void disponible() {

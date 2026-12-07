@@ -41,7 +41,7 @@ public class ReglasRemitenteController {
         }
         redirect.addFlashAttribute("hecho", "Recordado: los siguientes correos de "
                 + reglas.remitenteDe(familiaId, id) + " se apuntarán para quien has dicho.");
-        return "redirect:/correo";
+        return "redirect:/conectores";
     }
 
     @PostMapping("/correo/reglas/{id}/borrar")

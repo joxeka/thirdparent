@@ -170,7 +170,7 @@ class PanelFamiliaControllerTest {
 
         mvc.perform(get("/familia").with(sesion()))
                 .andExpect(content().string(containsString("Tienes 2 correos del cole por revisar.")))
-                .andExpect(content().string(containsString("href=\"/correo\"")))
+                .andExpect(content().string(containsString("href=\"/conectores\"")))
                 .andExpect(content().string(not(containsString("ha dejado de leerse"))));
     }
 

@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/publico}">
+<head>
+    <title>Conectores</title>
+    <link rel="stylesheet" th:href="@{/css/familia.css}">
+</head>
+<body>
+<main id="contenido" layout:fragment="contenido" class="pagina">
+    <div class="container pagina--estrecha conectores">
+        <h1>Conectores</h1>
+        <p class="conectores__intro">Lo que ThirdParent lee por ti desde fuera para apuntarlo solo, cada cosa en su sección.</p>
+
+        <div th:replace="~{correo/seccion :: seccion}"></div>
+    </div>
+</main>
+<th:block layout:fragment="scripts">
+    <script th:if="${leyendo}" th:src="@{/js/correo.js}" defer></script>
+</th:block>
+</body>
+</html>

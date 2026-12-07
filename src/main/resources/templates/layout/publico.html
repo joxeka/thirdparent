@@ -18,7 +18,7 @@
         <nav class="barra__nav barra__nav--app" aria-label="Principal" sec:authorize="isAuthenticated()">
             <a th:href="@{/familia}" th:attr="aria-current=${ruta == '/familia' or #strings.startsWith(ruta ?: '', '/agenda') or #strings.startsWith(ruta ?: '', '/pendientes')} ? 'page'">Inicio</a>
             <a th:href="@{/hijos}" th:attr="aria-current=${#strings.startsWith(ruta ?: '', '/hijos')} ? 'page'">Hijos</a>
-            <a th:href="@{/correo}" th:attr="aria-current=${#strings.startsWith(ruta ?: '', '/correo')} ? 'page'">Correo</a>
+            <a th:href="@{/conectores}" th:attr="aria-current=${#strings.startsWith(ruta ?: '', '/conectores') or #strings.startsWith(ruta ?: '', '/correo')} ? 'page'">Conectores</a>
         </nav>
         <nav class="barra__nav" aria-label="Principal" sec:authorize="!isAuthenticated()">
             <a href="/#etapas">Por etapas</a>

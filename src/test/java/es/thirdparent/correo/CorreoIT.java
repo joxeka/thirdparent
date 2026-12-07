@@ -230,7 +230,7 @@ class CorreoIT {
                 .containsExactly("Firmar la autorización", "Pagar la excursión");
         assertThat(pendientesDeAna()).allSatisfy(p -> assertThat(p.getAgendaId()).isEqualTo(creada.getId()));
 
-        mvc.perform(get("/correo").session(ana))
+        mvc.perform(get("/conectores").session(ana))
                 .andExpect(content().string(containsString("ana@gmail.com")))
                 .andExpect(content().string(not(containsString(CLAVE))))
                 .andExpect(content().string(containsString("<span>Excursión a la granja</span><span class=\"visually-hidden\"> (se abre en otra pestaña)</span></a>")))
@@ -327,7 +327,7 @@ class CorreoIT {
         assertThat(conexiones.findByFamiliaId(familiaDe("ana@ejemplo.es")).orElseThrow().getEstado())
                 .isEqualTo(EstadoConexion.CAIDA);
         verify(fuente, times(2)).nuevos(any(), anyString(), any(), any()); // la del alta y la que falla
-        mvc.perform(get("/correo").session(ana)).andExpect(content().string(containsString("data-correo=\"caida\"")));
+        mvc.perform(get("/conectores").session(ana)).andExpect(content().string(containsString("data-correo=\"caida\"")));
         mvc.perform(get("/familia").session(ana))
                 .andExpect(content().string(containsString("El correo del cole ha dejado de leerse")));
     }
@@ -355,7 +355,7 @@ class CorreoIT {
         MockHttpSession bea = familia("Bea", "bea@ejemplo.es");
         mvc.perform(post("/correo/" + funcion.getId() + "/revisado").session(bea).with(csrf()))
                 .andExpect(status().isNotFound());
-        mvc.perform(get("/correo").session(bea)).andExpect(content().string(not(containsString("Función de Navidad"))));
+        mvc.perform(get("/conectores").session(bea)).andExpect(content().string(not(containsString("Función de Navidad"))));
 
         mvc.perform(post("/correo/" + funcion.getId() + "/revisado").session(ana).with(csrf()))
                 .andExpect(status().is3xxRedirection());
@@ -427,11 +427,11 @@ class CorreoIT {
         assertThat(primero.getRemitente()).isEqualTo("profe.mario@cole.es");
         assertThat(agendaDeAna().getFirst().getHijos()).extracting(Hijo::getNombre).containsExactly("Lucía");
 
-        mvc.perform(get("/correo").session(ana))
+        mvc.perform(get("/conectores").session(ana))
                 .andExpect(content().string(containsString("De profe.mario@cole.es")));
         mvc.perform(post("/correo/{id}/regla", primero.getId()).session(ana).with(csrf())
                         .param("hijos", mario.getId().toString()))
-                .andExpect(redirectedUrl("/correo"));
+                .andExpect(redirectedUrl("/conectores"));
         mvc.perform(get("/familia/ajustes").session(ana))
                 .andExpect(content().string(containsString("profe.mario@cole.es")));
 

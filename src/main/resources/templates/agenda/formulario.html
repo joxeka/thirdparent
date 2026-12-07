@@ -119,7 +119,7 @@
             </th:block>
             <div class="hoja-form__botones">
                 <button class="btn btn--primario" type="submit" th:text="${cosaId == null} ? 'Apuntar' : 'Guardar'">Apuntar</button>
-                <a th:if="${desdeCorreo != null}" th:href="@{/correo}">Cancelar</a>
+                <a th:if="${desdeCorreo != null}" th:href="@{/conectores}">Cancelar</a>
                 <a th:unless="${desdeCorreo != null}" th:href="@{/familia}">Cancelar</a>
             </div>
         </form>

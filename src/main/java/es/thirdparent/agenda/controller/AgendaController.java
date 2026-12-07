@@ -129,7 +129,7 @@ public class AgendaController {
             String linea = form.getTitulo() + " (" + DIA_MES.format(form.getFecha()) + ")";
             correoService.apuntadoDesdeRevision(familiaId, correoId, sugerencia, linea);
             redirect.addFlashAttribute("hecho", "Apuntado en la agenda: " + linea + ".");
-            return "redirect:/correo";
+            return "redirect:/conectores";
         }
         return "redirect:" + RutaAgenda.para(form.getFecha(), LocalDate.now(reloj));
     }

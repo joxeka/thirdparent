@@ -121,7 +121,7 @@ public class PendientesController {
             String linea = form.getTitulo() + " (antes del " + DIA.format(form.getFechaLimite()) + ")";
             correoService.apuntadoDesdeRevision(familiaId, correoId, sugerencia, linea);
             redirect.addFlashAttribute("hecho", "Apuntado en pendientes: " + linea + ".");
-            return "redirect:/correo";
+            return "redirect:/conectores";
         }
         if (volverA(volver) != null) {
             return "redirect:" + volverA(volver);

@@ -65,7 +65,7 @@ class ReglasRemitenteControllerTest {
 
         when(reglas.guardar(eq(FAMILIA), eq(9L), any())).thenReturn(true);
         mvc.perform(post("/correo/9/regla").with(sesion()).with(csrf()).param("hijos", "6"))
-                .andExpect(redirectedUrl("/correo"));
+                .andExpect(redirectedUrl("/conectores"));
         verify(reglas).guardar(eq(FAMILIA), eq(9L), argThat(f -> f.getHijos().equals(List.of(6L)) && !f.isParaTodos()));
     }
 

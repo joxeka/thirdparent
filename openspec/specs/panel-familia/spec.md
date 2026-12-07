@@ -60,17 +60,17 @@ Si la familia todavía no tiene hijos, el panel SHALL invitar a añadir el prime
 - **THEN** ve la invitación a añadir a su primer hijo
 
 ### Requirement: Avisos del correo
-Si la familia tiene correos por revisar o su conexión de correo está caída, el panel SHALL avisarlo arriba con un enlace a `/correo`. Sin nada de eso, MUST NOT mostrar ningún aviso del correo.
+Si la familia tiene correos por revisar o su conexión de correo está caída, el panel SHALL avisarlo arriba con un enlace a `/conectores`. Sin nada de eso, MUST NOT mostrar ningún aviso del correo.
 
 #### Scenario: Correos por revisar
 - **GIVEN** una familia con dos correos por revisar
 - **WHEN** abre el panel
-- **THEN** ve un aviso de dos correos por revisar con el enlace a `/correo`
+- **THEN** ve un aviso de dos correos por revisar con el enlace a `/conectores`
 
 #### Scenario: Conexión caída
 - **GIVEN** una familia cuya conexión de correo está caída
 - **WHEN** abre el panel
-- **THEN** ve un aviso de que el correo ha dejado de leerse, con el enlace a `/correo`
+- **THEN** ve un aviso de que el correo ha dejado de leerse, con el enlace a `/conectores`
 
 ### Requirement: Sin fichas de los hijos
 El inicio MUST NOT repetir las fichas de los hijos, que se ven desde Hijos en el menú.

@@ -172,7 +172,7 @@ class AgendaControllerTest {
         mvc.perform(post("/agenda").with(sesion()).with(csrf())
                         .param("titulo", "Función de Navidad").param("tipo", "COLE").param("fecha", "2026-12-18")
                         .param("correo", "5"))
-                .andExpect(redirectedUrl("/correo"));
+                .andExpect(redirectedUrl("/conectores"));
         verify(agendaService).crear(eq(FAMILIA), argThat(f -> f.getTitulo().equals("Función de Navidad")), eq(5L));
         verify(correoService).apuntadoDesdeRevision(FAMILIA, 5L, null, "Función de Navidad (18 de diciembre)");
     }

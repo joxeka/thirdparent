@@ -65,7 +65,7 @@ class CorreoControllerTest {
     void sinClaveDeIaNoHayFormulario() throws Exception {
         when(correoService.disponible()).thenReturn(false);
 
-        mvc.perform(get("/correo").with(sesion()))
+        mvc.perform(get("/conectores").with(sesion()))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("todavía no está disponible")))
                 .andExpect(content().string(not(containsString("action=\"/correo/conectar\""))));
@@ -80,7 +80,7 @@ class CorreoControllerTest {
     void antesDeConectarExplicaQueSeLeeYQueSeEnvia() throws Exception {
         when(correoService.disponible()).thenReturn(true);
 
-        String html = mvc.perform(get("/correo").with(sesion())).andExpect(status().isOk())
+        String html = mvc.perform(get("/conectores").with(sesion())).andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
 
         int aviso = html.indexOf("data-correo=\"aviso-previo\"");
@@ -98,7 +98,7 @@ class CorreoControllerTest {
         when(correoService.disponible()).thenReturn(true);
         when(correoService.buzon(FAMILIA)).thenReturn(Optional.of(CONECTADO));
 
-        mvc.perform(get("/correo").with(sesion()))
+        mvc.perform(get("/conectores").with(sesion()))
                 .andExpect(content().string(containsString("jc@gmail.com")))
                 .andExpect(content().string(containsString(">Colegio<")))
                 .andExpect(content().string(not(containsString("type=\"password\""))))
@@ -113,14 +113,14 @@ class CorreoControllerTest {
         when(correoService.buzon(FAMILIA)).thenReturn(Optional.of(CONECTADO));
         when(lectura.leyendo(FAMILIA)).thenReturn(true);
 
-        mvc.perform(get("/correo").with(sesion()))
+        mvc.perform(get("/conectores").with(sesion()))
                 .andExpect(content().string(containsString("Leyendo ahora")))
                 .andExpect(content().string(containsString("role=\"status\" data-correo=\"terminado\"")))
                 .andExpect(content().string(containsString("/js/correo.js")))
                 .andExpect(content().string(not(containsString("http-equiv=\"refresh\""))));
 
         when(lectura.leyendo(FAMILIA)).thenReturn(false);
-        mvc.perform(get("/correo").with(sesion()))
+        mvc.perform(get("/conectores").with(sesion()))
                 .andExpect(content().string(not(containsString("/js/correo.js"))))
                 .andExpect(content().string(not(containsString("data-leyendo"))));
     }
@@ -157,7 +157,7 @@ class CorreoControllerTest {
                 .andExpect(content().string(containsString("value=\"Cole/Luc")));
 
         mvc.perform(post("/correo/etiqueta").with(sesion()).with(csrf()).param("etiqueta", "Colegio"))
-                .andExpect(redirectedUrl("/correo"));
+                .andExpect(redirectedUrl("/conectores"));
         verify(correoService).elegirEtiqueta(FAMILIA, "Colegio");
         verify(lectura).leerEnSegundoPlano(FAMILIA);
     }
@@ -168,7 +168,7 @@ class CorreoControllerTest {
         mvc.perform(post("/correo/desconectar").with(sesion())).andExpect(status().isForbidden());
         verify(correoService, never()).desconectar(FAMILIA);
 
-        mvc.perform(post("/correo/desconectar").with(sesion()).with(csrf())).andExpect(redirectedUrl("/correo"));
+        mvc.perform(post("/correo/desconectar").with(sesion()).with(csrf())).andExpect(redirectedUrl("/conectores"));
         verify(correoService).desconectar(FAMILIA);
     }
 
@@ -183,7 +183,7 @@ class CorreoControllerTest {
                 List.of(new CorreoVista.SugerenciaVista(0, false, "Disfraz de pastor")));
         when(correoService.porRevisar(FAMILIA)).thenReturn(List.of(funcion));
 
-        mvc.perform(get("/correo").with(sesion()))
+        mvc.perform(get("/conectores").with(sesion()))
                 .andExpect(content().string(containsString("Función de Navidad")))
                 .andExpect(content().string(containsString("Falta la fecha límite")))
                 .andExpect(content().string(containsString("href=\"https://mail.google.com/mail/u/x\"")))
@@ -193,7 +193,7 @@ class CorreoControllerTest {
                 .andExpect(content().string(containsString("href=\"/agenda/nueva?correo=5\"")))
                 .andExpect(content().string(containsString("href=\"/pendientes/nuevo?correo=5\"")));
 
-        mvc.perform(post("/correo/5/revisado").with(sesion()).with(csrf())).andExpect(redirectedUrl("/correo"));
+        mvc.perform(post("/correo/5/revisado").with(sesion()).with(csrf())).andExpect(redirectedUrl("/conectores"));
         verify(correoService).darPorRevisado(FAMILIA, 5L);
     }
 
