@@ -96,7 +96,7 @@ para quien trabaje sin él.
 | `hijos` | `hijos` |
 | `agenda` | `agenda` |
 | `pendientes` | `pendientes` |
-| `familia` | `panel-familia`, `agenda` (lo que hay que preparar y la semana en el inicio, `/familia`) |
+| `familia` | `panel-familia`, `agenda` (lo que hay que preparar y la semana en el inicio, `/familia`, y su ventana de detalle) |
 | `common.web` | `acceso` (datos de cada familia) |
 | `correo` | `correo-del-cole`, `conectores` (la página `/conectores` y su sección Correo) |
 | `comedor` | `comedor` |

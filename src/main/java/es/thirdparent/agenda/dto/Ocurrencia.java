@@ -7,6 +7,7 @@ import java.util.List;
 
 import es.thirdparent.agenda.model.TipoAgenda;
 import es.thirdparent.hijos.dto.HijoVista;
+import es.thirdparent.hijos.dto.Rayas;
 
 /** Una aparición de una cosa de la agenda en un día concreto (una serie aparece una vez por cada día que toca). */
 public record Ocurrencia(Long id, String titulo, TipoAgenda tipo, LocalDate fecha, LocalTime horaInicio,
@@ -23,5 +24,10 @@ public record Ocurrencia(Long id, String titulo, TipoAgenda tipo, LocalDate fech
 
     public boolean esDe(Long hijoId) {
         return hijos.isEmpty() || hijos.stream().anyMatch(h -> h.id().equals(hijoId));
+    }
+
+    /** El borde en rayas con los colores de todos, si es de varios hijos. */
+    public String rayas() {
+        return Rayas.de(hijos);
     }
 }

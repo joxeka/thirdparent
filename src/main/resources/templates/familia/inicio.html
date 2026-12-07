@@ -4,6 +4,7 @@
 <head>
     <title>Tu familia</title>
     <link rel="stylesheet" th:href="@{/css/familia.css}">
+    <link rel="stylesheet" th:href="@{/css/detalle.css}">
 </head>
 <body>
 <main id="contenido" layout:fragment="contenido" class="pagina inicio">
@@ -105,17 +106,17 @@
                     </h3>
                     <ul class="dia-cal__citas" th:unless="${#lists.isEmpty(d.eventos)}">
                         <li th:each="e : ${d.eventos}" th:with="o=${e.cosa}">
-                            <article class="cita-cal" th:attr="data-color=${o.hijos.isEmpty() ? null : o.hijos[0].color}, data-hijo=${o.hijos.isEmpty() ? 'familia' : null}">
+                            <article class="cita-cal" th:attr="data-color=${o.hijos.isEmpty() ? null : o.hijos[0].color}, data-hijo=${o.hijos.isEmpty() ? 'familia' : null}" th:style="${o.rayas()}" th:classappend="${o.rayas() != null} ? 'varios'">
                                 <p class="cita-cal__hora">
                                     <th:block th:text="${o.deTodoElDia()} ? 'Todo el día' : ${#temporals.format(o.horaInicio, 'H:mm')} + (${o.horaFin != null} ? '–' + ${#temporals.format(o.horaFin, 'H:mm')} : '')">17:30</th:block>
                                     <span class="cita-cal__importante" th:if="${o.importante}">★<span class="visually-hidden"> Importante</span></span>
                                 </p>
-                                <h4 class="cita-cal__que"><a th:href="@{/agenda/{id}/editar(id=${o.id})}" th:text="${o.titulo}">Natación</a></h4>
+                                <h4 class="cita-cal__que"><a th:href="@{/agenda/{id}/editar(id=${o.id})}" th:attr="data-detalle=@{/agenda/{id}/detalle(id=${o.id},dia=${d.fecha})}" th:text="${o.titulo}">Natación</a></h4>
                                 <span class="quien"><th:block th:replace="~{fragmentos/familia :: chips(${o.hijos})}"></th:block></span>
                                 <div class="cita-cal__preparar" th:if="${e.preparar > 0}" th:classappend="${e.sinPreparar} ? 'cita-cal__preparar--vencido'">
                                     <p th:text="${e.preparar} + (${e.preparar == 1} ? ' cosa' : ' cosas') + ' que preparar'">2 cosas que preparar</p>
                                     <ul>
-                                        <li th:each="p : ${e.pendientes}"><a th:href="@{/pendientes/{id}/editar(id=${p.id})}" th:text="${p.titulo}">Firmar la autorización</a></li>
+                                        <li th:each="p : ${e.pendientes}"><a th:href="@{/pendientes/{id}/editar(id=${p.id})}" th:attr="data-detalle=@{/pendientes/{id}/detalle(id=${p.id})}" th:text="${p.titulo}">Firmar la autorización</a></li>
                                     </ul>
                                 </div>
                             </article>
@@ -131,6 +132,9 @@
 
     </div>
     <th:block th:if="${asistente}" th:insert="~{asistente/ventana :: ventana}"></th:block>
+    <!--/* Ventana de detalle: el contenido llega de /agenda/{id}/detalle o /pendientes/{id}/detalle (fragmentos/detalle). */-->
+    <dialog class="det" id="detalle" aria-labelledby="detalle-titulo"><div class="det__contenido"></div></dialog>
+    <script th:src="@{/js/detalle.js}" defer></script>
 </main>
 
 <!--/* Algo que preparar: una nota punteada con su casilla de hecho, su aviso de plazo, su cita, su material y de quién es. */-->
@@ -193,7 +197,7 @@
         <th:block th:if="${!p.hecho and dias > 0}"><strong th:text="${dias}">3</strong><span th:text="${dias == 1} ? 'día' : 'días'">días</span></th:block>
     </p>
     <div class="fila__que">
-        <h3><a th:href="@{/pendientes/{id}/editar(id=${p.id})}" th:text="${p.titulo}">Firmar la autorización</a></h3>
+        <h3><a th:href="@{/pendientes/{id}/editar(id=${p.id})}" th:attr="data-detalle=@{/pendientes/{id}/detalle(id=${p.id})}" th:text="${p.titulo}">Firmar la autorización</a></h3>
         <p class="fila__meta">
             <span class="quien"><th:block th:replace="~{fragmentos/familia :: chips(${p.hijos})}"></th:block></span>
             <span th:text="${p.tipo.etiqueta} + ', antes del ' + ${#temporals.format(p.fechaLimite, 'EEEE d')}">Trámite, antes del martes 8</span>
@@ -215,7 +219,7 @@
         <svg class="cita-de__icono" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.8" y="3" width="12.4" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M1.8 6.5h12.4M5 1.5v3M11 1.5v3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
         <span>
             <span class="cita-de__para">Para</span>
-            <a class="cita-de__que" th:href="@{/agenda/{id}/editar(id=${p.agendaId})}" th:text="${p.agendaTitulo}">Excursión al Museo de Ciencias</a>
+            <a class="cita-de__que" th:href="@{/agenda/{id}/editar(id=${p.agendaId})}" th:attr="data-detalle=@{/agenda/{id}/detalle(id=${p.agendaId})}" th:text="${p.agendaTitulo}">Excursión al Museo de Ciencias</a>
             <span class="cita-de__cuando" th:if="${p.agendaFecha != null}" th:text="${#temporals.format(p.agendaFecha, 'EEEE d ''de'' MMMM')}">jueves 10 de diciembre</span>
         </span>
     </p>

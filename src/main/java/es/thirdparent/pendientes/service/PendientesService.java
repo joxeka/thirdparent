@@ -19,6 +19,7 @@ import es.thirdparent.common.web.NoEncontradoException;
 import es.thirdparent.hijos.dto.HijoVista;
 import es.thirdparent.hijos.model.Hijo;
 import es.thirdparent.hijos.repository.HijoRepository;
+import es.thirdparent.pendientes.dto.PendienteDetalle;
 import es.thirdparent.pendientes.dto.PendienteForm;
 import es.thirdparent.pendientes.dto.PendienteVista;
 import es.thirdparent.pendientes.dto.PendienteVista.MaterialVista;
@@ -60,6 +61,13 @@ public class PendientesService {
     public List<PendienteVista> deCita(Long familiaId, Long agendaId) {
         return vistas(familiaId,
                 pendientes.findByFamiliaIdAndAgendaIdOrderByHechoAscFechaLimiteAscIdAsc(familiaId, agendaId));
+    }
+
+    /** Un pendiente de la familia para su ventana de detalle, con sus notas. */
+    @Transactional(readOnly = true)
+    public PendienteDetalle detalle(Long familiaId, Long id) {
+        Pendiente p = buscar(familiaId, id);
+        return new PendienteDetalle(vistas(familiaId, List.of(p)).get(0), p.getNotas());
     }
 
     @Transactional(readOnly = true)

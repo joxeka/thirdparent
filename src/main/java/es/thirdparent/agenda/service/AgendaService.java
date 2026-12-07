@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import es.thirdparent.agenda.dto.AgendaForm;
+import es.thirdparent.agenda.dto.CitaDetalle;
 import es.thirdparent.agenda.dto.CosaLigable;
 import es.thirdparent.agenda.dto.Ocurrencia;
 import es.thirdparent.agenda.model.Agenda;
@@ -52,6 +53,15 @@ public class AgendaService {
         }
         resultado.sort(Ocurrencia.ORDEN);
         return resultado;
+    }
+
+    /** Una cosa de la familia para su ventana de detalle. */
+    @Transactional(readOnly = true)
+    public CitaDetalle detalle(Long familiaId, Long id) {
+        Agenda a = buscar(familiaId, id);
+        return new CitaDetalle(a.getId(), a.getTitulo(), a.getTipo(), a.getFecha(), a.getHoraInicio(),
+                a.getHoraFin(), a.getNotas(), a.isImportante(), a.dias().stream().sorted().toList(),
+                a.getFechaFin(), vistas(a));
     }
 
     @Transactional(readOnly = true)

@@ -45,7 +45,7 @@ import es.thirdparent.pendientes.service.PendientesService;
 
 /**
  * Spec agenda, «Lo que vence antes, primero», «Nada que preparar», «Calendario de la semana», «Otra semana», «Filtro por
- * hijo», «Direcciones de antes» y «Cita con hora» (cómo se ve). Spec pendientes, «Material del trabajo» (desde el inicio):
+ * hijo», «Direcciones de antes» y «Cita con hora» (cómo se ve); «Detalle en una ventana» (los enlaces del inicio abren la ventana). Spec pendientes, «Material del trabajo» (desde el inicio):
  * plantilla del inicio con su servicio de verdad.
  */
 @WebMvcTest(AgendaPorDiasController.class)
@@ -115,7 +115,7 @@ class AgendaPorDiasControllerTest {
         String preparar = html.substring(html.indexOf("data-bloque=\"preparar\""), html.indexOf("id=\"agenda\""));
         assertThat(preparar).containsSubsequence("Devolver el libro", "<strong>2</strong><span>días tarde</span>",
                 "<strong>Hoy</strong>", "Pagar la excursión",
-                "href=\"/agenda/8/editar\">Excursión al Museo de Ciencias</a>", "viernes 18 de diciembre",
+                "href=\"/agenda/8/editar\" data-detalle=\"/agenda/8/detalle\">Excursión al Museo de Ciencias</a>", "viernes 18 de diciembre",
                 "<strong>25</strong><span>días</span>", "Inscripción en natación");
         assertThat(preparar).contains("aria-label=\"Marcar hecho: Pagar la excursión\"")
                 .contains("1 de 2 comprados").contains("action=\"/pendientes/2/material/1\"")
@@ -146,11 +146,29 @@ class AgendaPorDiasControllerTest {
 
         String agenda = html.substring(html.indexOf("id=\"agenda\""));
         assertThat(agenda).contains("del 14 al 20 de diciembre").contains("aria-current=\"date\"")
-                .containsSubsequence("17:00", "href=\"/agenda/1/editar\">Pediatra</a>", "Todo el día",
-                        "href=\"/agenda/7/editar\">Actuación de Navidad</a>", "1 cosa que preparar",
+                .containsSubsequence("17:00", "href=\"/agenda/1/editar\" data-detalle=\"/agenda/1/detalle?dia=2026-12-14\">Pediatra</a>", "Todo el día",
+                        "href=\"/agenda/7/editar\" data-detalle=\"/agenda/7/detalle?dia=2026-12-18\">Actuación de Navidad</a>", "1 cosa que preparar",
                         "Comprar disfraz de pastor")
                 .contains("data-color=\"coral\">Lucía</span>")
                 .doesNotContain("Esta semana</a>");
+    }
+
+    /** Spec panel-familia, «Cita de varios hijos»: en el calendario, borde en rayas con los colores de los dos. */
+    @Test
+    void citaDeVariosHijosEnRayas() throws Exception {
+        when(agendaService.ocurrencias(FAMILIA, HOY, HOY.plusDays(6))).thenReturn(List.of(
+                cosa(1L, "Cumpleaños de Hugo", TipoAgenda.CUMPLEANOS, HOY, LocalTime.of(12, 0), List.of(LUCIA, MARIO)),
+                cosa(2L, "Natación", TipoAgenda.EXTRAESCOLAR, HOY, LocalTime.of(17, 30), List.of(MARIO))));
+
+        String html = mvc.perform(get("/familia").with(sesion()))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+
+        String agenda = html.substring(html.indexOf("id=\"agenda\""));
+        assertThat(agenda).containsSubsequence("class=\"cita-cal varios\"",
+                "--rayas: repeating-linear-gradient(-45deg, var(--hijo-coral-f) 0px 22px, var(--hijo-azul-f) 22px 44px)",
+                "Cumpleaños de Hugo", "data-color=\"coral\">Lucía</span>", "data-color=\"azul\">Mario</span>",
+                "<article class=\"cita-cal\" data-color=\"azul\">", "Natación");
     }
 
     /** Spec agenda, «Otra semana». */

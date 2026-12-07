@@ -62,6 +62,26 @@ class PortadaTest {
                 .andExpect(content().string(not(containsString("Lo que pasa"))));
     }
 
+    /** Spec portada, «Ventana de ejemplo»: el disfraz abre una ventana con él a la izquierda y su función a la derecha. */
+    @Test
+    void elDisfrazAbreUnaVentanaDeEjemplo() throws Exception {
+        String html = mvc.perform(get("/")).andReturn().getResponse().getContentAsString();
+        org.assertj.core.api.Assertions.assertThat(html)
+                .contains("data-ejemplo=\"ejemplo-detalle\" aria-haspopup=\"dialog\">Disfraz de pastor</button>")
+                .containsSubsequence("<dialog class=\"det\" id=\"ejemplo-detalle\"", "Ejemplo con datos inventados.",
+                        "id=\"ejemplo-detalle-titulo\">Disfraz de pastor<", "Material que comprar", "Es para",
+                        "Función de Navidad", "data-cerrar>Cancelar</button>", "</dialog>")
+                .contains("/js/detalle.js").contains("/css/detalle.css");
+    }
+
+    /** Spec panel-familia, «Cita de varios hijos», en el ejemplo de la portada. */
+    @Test
+    void elEjemploTieneUnaCitaDeLosDosEnRayas() throws Exception {
+        String html = mvc.perform(get("/")).andReturn().getResponse().getContentAsString();
+        org.assertj.core.api.Assertions.assertThat(html).containsSubsequence("class=\"cita-cal varios\"",
+                "var(--hijo-azul-f) 0px 22px, var(--hijo-coral-f) 22px 44px", "Cumpleaños de Hugo", "Mario", "Lucía");
+    }
+
     /** Spec portada, «Ejemplo con lector de pantalla». */
     @Test
     void laAgendaDeEjemploAvisaDeQueEsInventada() throws Exception {

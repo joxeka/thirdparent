@@ -4,6 +4,7 @@
 <head>
     <title>Un tercer par de manos para criar</title>
     <link rel="stylesheet" th:href="@{/css/familia.css}">
+    <link rel="stylesheet" th:href="@{/css/detalle.css}">
 </head>
 <body>
 <main id="contenido" layout:fragment="contenido">
@@ -57,7 +58,7 @@
                                 <span class="tarea__hecho" aria-hidden="true"></span>
                                 <p class="cuenta cuenta--normal"><strong>4</strong><span>días</span></p>
                                 <div class="fila__que">
-                                    <p class="fila__titulo">Disfraz de pastor</p>
+                                    <p class="fila__titulo"><button type="button" class="ejemplo__abrir" data-ejemplo="ejemplo-detalle" aria-haspopup="dialog">Disfraz de pastor</button></p>
                                     <p class="fila__meta"><span class="quien"><span class="chip">Lucía</span></span> <span>Disfraz, antes del viernes 18</span></p>
                                     <p class="avance">1 de 3 comprados <span class="avance__barra" aria-hidden="true"><span style="width: 33%"></span></span></p>
                                 </div>
@@ -125,10 +126,10 @@
                             <p class="dia-cal__fecha"><span class="dia-cal__nombre">sáb</span> <span class="dia-cal__num">19</span></p>
                             <ul class="dia-cal__citas">
                                 <li>
-                                    <div class="cita-cal" data-color="azul">
+                                    <div class="cita-cal varios" data-color="azul" style="--rayas: repeating-linear-gradient(-45deg, var(--hijo-azul-f) 0px 22px, var(--hijo-coral-f) 22px 44px)">
                                     <p class="cita-cal__hora">12:00</p>
                                     <p class="cita-cal__que">Cumpleaños de Hugo</p>
-                                    <span class="quien"><span class="chip">Mario</span></span>
+                                    <span class="quien"><span class="chip">Mario</span> <span class="chip" data-color="coral">Lucía</span></span>
                                     </div>
                                 </li>
                             </ul>
@@ -140,6 +141,47 @@
                 </div>
                 <figcaption class="visually-hidden">Ejemplo ilustrativo con datos inventados.</figcaption>
             </figure>
+            <!--/* Ventana de ejemplo, como la del inicio (fragmentos/detalle): se abre al pulsar el disfraz de pastor. */-->
+            <dialog class="det" id="ejemplo-detalle" aria-labelledby="ejemplo-detalle-titulo" aria-describedby="ejemplo-detalle-aviso">
+                <header class="det__cabecera">
+                    <p class="det__clase"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="12" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5 8.2l2 2 4-4.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> Algo que preparar <span class="visually-hidden" id="ejemplo-detalle-aviso">Ejemplo con datos inventados.</span></p>
+                    <button class="cerrar" type="button" data-cerrar aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+                </header>
+                <div class="det__cuerpo">
+                    <section class="det__col">
+                        <div class="ficha ficha--nota" data-color="coral">
+                            <p class="det__tipo"><span class="etiqueta">Disfraz</span></p>
+                            <h2 id="ejemplo-detalle-titulo">Disfraz de pastor</h2>
+                            <span class="quien"><span class="chip">Lucía</span></span>
+                            <div class="datos">
+                                <p class="dato"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 4.6V8l2.4 1.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span><strong>Antes del viernes 18 de diciembre</strong><br><span>Vence en 4 días</span></span></p>
+                            </div>
+                            <h3>Material que comprar <span class="etiqueta">1 de 3</span></h3>
+                            <ul class="material__lista">
+                                <li><span class="material__elemento" aria-pressed="true">Tela marrón</span></li>
+                                <li><span class="material__elemento">Cuerda para el cinturón</span></li>
+                                <li><span class="material__elemento">Cayado de cartón</span></li>
+                            </ul>
+                            <p class="notas"><span class="notas__t">Notas</span>Lo pide la tutora en la circular del cole.</p>
+                        </div>
+                    </section>
+                    <section class="det__col">
+                        <h3><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.8" y="3" width="12.4" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M1.8 6.5h12.4M5 1.5v3M11 1.5v3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg> Es para</h3>
+                        <article class="cita-mini" data-color="coral">
+                            <p class="cita-mini__fecha"><span class="cita-mini__dia">vie</span><span class="cita-mini__num">18</span><span class="cita-mini__mes">dic</span></p>
+                            <div>
+                                <p class="mini__t">Función de Navidad</p>
+                                <p class="mini__m">Viernes 18 de diciembre, 17:00</p>
+                                <span class="quien"><span class="chip">Lucía</span></span>
+                            </div>
+                        </article>
+                    </section>
+                </div>
+                <footer class="det__pie">
+                    <button class="btn btn--compacto" type="button" data-cerrar>Cancelar</button>
+                    <a class="btn btn--primario btn--compacto" th:href="@{/registro}">Crear mi familia</a>
+                </footer>
+            </dialog>
         </div>
     </section>
 
@@ -226,6 +268,7 @@
 
 <th:block layout:fragment="scripts">
     <script th:src="@{/js/etapas.js}" defer></script>
+    <script th:src="@{/js/detalle.js}" defer></script>
 </th:block>
 </body>
 </html>

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--/* Contenido de la ventana de detalle del inicio (diseño A): lo pulsado a la izquierda y lo ligado a la derecha.
+     Las acciones de dentro vuelven a esta misma ventana con «volver». */-->
+
+<!--/* Una cita y lo que hay que preparar para ella. */-->
+<th:block th:fragment="cita" th:with="c=${detalle.cita}">
+    <header class="det__cabecera">
+        <p class="det__clase"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.8" y="3" width="12.4" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M1.8 6.5h12.4M5 1.5v3M11 1.5v3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg> Cita</p>
+        <button class="cerrar" type="button" data-cerrar aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </header>
+    <div class="det__cuerpo" th:classappend="${detalle.conLigado()} ? '' : 'det__cuerpo--sola'" data-detalle-cuerpo="cita">
+        <section class="det__col">
+            <div class="ficha" th:attr="data-color=${c.hijos.isEmpty() ? null : c.hijos[0].color}, data-hijo=${c.hijos.isEmpty() ? 'familia' : null}" th:style="${c.rayas()}" th:classappend="${c.rayas() != null} ? 'varios'">
+                <p class="det__tipo">
+                    <span class="etiqueta" th:text="${c.tipo.etiqueta}">Cole</span>
+                    <span class="etiqueta" th:if="${c.importante}">★ Importante</span>
+                </p>
+                <h2 id="detalle-titulo" th:text="${c.titulo}">Función de Navidad</h2>
+                <span class="quien"><th:block th:replace="~{fragmentos/familia :: chips(${c.hijos})}"></th:block></span>
+                <div class="datos">
+                    <p class="dato">
+                        <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.8" y="3" width="12.4" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M1.8 6.5h12.4M5 1.5v3M11 1.5v3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                        <span><strong th:text="${#strings.capitalize(#temporals.format(dia, 'EEEE d ''de'' MMMM'))}">Viernes 18 de diciembre</strong><br><span th:text="${c.cuando(hoy, dia)}">dentro de 4 días</span></span>
+                    </p>
+                    <p class="dato">
+                        <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 4.6V8l2.4 1.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                        <span><strong th:text="${c.deTodoElDia()} ? 'Todo el día' : ${#temporals.format(c.horaInicio, 'H:mm')} + (${c.horaFin != null} ? ' – ' + ${#temporals.format(c.horaFin, 'H:mm')} : '')">17:30 – 19:00</strong></span>
+                    </p>
+                    <p class="dato" th:if="${c.repite()}">
+                        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 6.5A5 5 0 0 0 3.6 5M3 9.5A5 5 0 0 0 12.4 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M3.2 2.4v2.8H6M12.8 13.6v-2.8H10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        <span><strong th:text="${c.cadaCuando()}">Cada martes y jueves</strong><br><span th:if="${c.fechaFin != null}" th:text="'Hasta el ' + ${#temporals.format(c.fechaFin, 'd ''de'' MMMM')}">Hasta el 30 de junio</span></span>
+                    </p>
+                </div>
+                <p class="notas" th:if="${c.tieneNotas()}"><span class="notas__t">Notas</span><span th:text="${c.notas}">En el salón de actos.</span></p>
+                <p class="det__nada" th:if="${!detalle.conLigado() and !c.repite()}">
+                    Todavía no hay nada que preparar para ella. <a class="anadir" th:href="@{/pendientes/nuevo(agenda=${c.id})}">+ Añadir algo que preparar</a>
+                </p>
+            </div>
+        </section>
+        <section class="det__col" th:if="${detalle.conLigado()}" aria-labelledby="det-preparar">
+            <h3 id="det-preparar">Lo que hay que preparar <span class="preparar__total" th:if="${detalle.sinHacer() > 0}" th:text="${detalle.sinHacer()}">2</span></h3>
+            <ul class="mini">
+                <th:block th:each="p : ${detalle.preparar}"><li th:replace="~{fragmentos/detalle :: nota(${p})}"></li></th:block>
+            </ul>
+            <a class="anadir" th:href="@{/pendientes/nuevo(agenda=${c.id})}">+ Añadir algo que preparar</a>
+        </section>
+    </div>
+    <footer class="det__pie">
+        <button class="btn btn--compacto" type="button" data-cerrar>Cancelar</button>
+        <a class="btn btn--primario btn--compacto" th:href="@{/agenda/{id}/editar(id=${c.id})}">Editar</a>
+    </footer>
+</th:block>
+
+<!--/* Una cosa que preparar, su cita y lo demás que hay que preparar para esa cita. */-->
+<th:block th:fragment="pendiente" th:with="p=${detalle.pendiente.vista}, c=${detalle.cita}">
+    <header class="det__cabecera">
+        <p class="det__clase"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="12" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5 8.2l2 2 4-4.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> Algo que preparar</p>
+        <button class="cerrar" type="button" data-cerrar aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </header>
+    <div class="det__cuerpo" th:classappend="${detalle.conLigado()} ? '' : 'det__cuerpo--sola'" data-detalle-cuerpo="pendiente">
+        <section class="det__col">
+            <div class="ficha ficha--nota" th:classappend="${p.hecho} ? 'ficha--hecha'" th:attr="data-color=${p.hijos.isEmpty() ? null : p.hijos[0].color}, data-hijo=${p.hijos.isEmpty() ? 'familia' : null}">
+                <p class="det__tipo">
+                    <span class="etiqueta" th:text="${p.tipo.etiqueta}">Disfraz</span>
+                    <span class="etiqueta" th:if="${p.importante}">★ Importante</span>
+                    <span class="etiqueta etiqueta--hecho" th:if="${p.hecho}">✓ Hecho</span>
+                </p>
+                <h2 id="detalle-titulo" th:text="${p.titulo}">Disfraz de pastor</h2>
+                <span class="quien"><th:block th:replace="~{fragmentos/familia :: chips(${p.hijos})}"></th:block></span>
+                <div class="datos">
+                    <p class="dato">
+                        <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 4.6V8l2.4 1.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                        <span><strong th:text="'Antes del ' + ${#temporals.format(p.fechaLimite, 'EEEE d ''de'' MMMM')}">Antes del viernes 18 de diciembre</strong><br><span th:text="${p.hecho} ? 'Ya está hecho' : ${p.plazo(hoy)}">Vence en 4 días</span></span>
+                    </p>
+                </div>
+                <th:block th:if="${p.tieneMaterial()}">
+                    <h3>Material que comprar <span class="etiqueta" th:text="${p.comprados()} + ' de ' + ${#lists.size(p.materiales)}">1 de 3</span></h3>
+                    <ul class="material__lista">
+                        <li th:each="m : ${p.materiales}">
+                            <form th:replace="~{fragmentos/familia :: accion(${'/pendientes/' + p.id + '/material/' + m.posicion}, ${m.texto}, ${volver}, 'material__elemento', ${m.comprado})}"></form>
+                        </li>
+                    </ul>
+                </th:block>
+                <p class="notas" th:if="${detalle.pendiente.tieneNotas()}"><span class="notas__t">Notas</span><span th:text="${detalle.pendiente.notas}">Lo pide la tutora.</span></p>
+                <div class="det__acciones">
+                    <form th:replace="~{fragmentos/familia :: accion(${'/pendientes/' + p.id + '/hecho'}, ${p.hecho} ? 'Deshacer hecho' : '✓ Marcar hecho', ${volver}, 'marca-importante', ${p.hecho})}"></form>
+                    <form th:replace="~{fragmentos/familia :: accion(${'/pendientes/' + p.id + '/importante'}, ${p.importante} ? 'Importante' : 'Marcar importante', ${volver}, 'marca-importante', ${p.importante})}"></form>
+                </div>
+            </div>
+        </section>
+        <section class="det__col" th:if="${detalle.conLigado()}" aria-labelledby="det-para">
+            <h3 id="det-para"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.8" y="3" width="12.4" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M1.8 6.5h12.4M5 1.5v3M11 1.5v3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg> Es para</h3>
+            <article class="cita-mini" th:attr="data-color=${c.hijos.isEmpty() ? null : c.hijos[0].color}, data-hijo=${c.hijos.isEmpty() ? 'familia' : null}" th:style="${c.rayas()}" th:classappend="${c.rayas() != null} ? 'varios'">
+                <p class="cita-mini__fecha">
+                    <span class="cita-mini__dia" th:text="${#temporals.format(c.fecha, 'EEE')}">vie</span>
+                    <span class="cita-mini__num" th:text="${#temporals.format(c.fecha, 'd')}">18</span>
+                    <span class="cita-mini__mes" th:text="${#temporals.format(c.fecha, 'MMM')}">dic</span>
+                </p>
+                <div>
+                    <p class="mini__t"><a th:href="@{/agenda/{id}/editar(id=${c.id})}" th:attr="data-detalle=@{/agenda/{id}/detalle(id=${c.id})}" th:text="${c.titulo}">Función de Navidad</a></p>
+                    <p class="mini__m" th:text="${#strings.capitalize(#temporals.format(c.fecha, 'EEEE d ''de'' MMMM'))} + ', ' + (${c.deTodoElDia()} ? 'todo el día' : ${#temporals.format(c.horaInicio, 'H:mm')} + (${c.horaFin != null} ? '–' + ${#temporals.format(c.horaFin, 'H:mm')} : ''))">Viernes 18 de diciembre, 17:30–19:00</p>
+                    <span class="quien"><th:block th:replace="~{fragmentos/familia :: chips(${c.hijos})}"></th:block></span>
+                </div>
+            </article>
+            <th:block th:unless="${#lists.isEmpty(detalle.otras)}">
+                <p class="det__sub">Para esta cita también hay que preparar</p>
+                <ul class="mini">
+                    <th:block th:each="o : ${detalle.otras}"><li th:replace="~{fragmentos/detalle :: nota(${o})}"></li></th:block>
+                </ul>
+            </th:block>
+        </section>
+    </div>
+    <footer class="det__pie">
+        <button class="btn btn--compacto" type="button" data-cerrar>Cancelar</button>
+        <a class="btn btn--primario btn--compacto" th:href="@{/pendientes/{id}/editar(id=${p.id})}">Editar</a>
+    </footer>
+</th:block>
+
+<!--/* Una cosa que preparar en la columna de la derecha: nota punteada del color del hijo, con su casilla de hecho. */-->
+<li th:fragment="nota(p)" class="mini__item" th:classappend="${p.hecho} ? 'mini__item--hecho'"
+    th:with="dias=${p.diasQueFaltan(hoy)}, urg=${p.hecho ? 'hecho' : #strings.toLowerCase(p.urgencia(hoy))}"
+    th:attr="data-color=${p.hijos.isEmpty() ? null : p.hijos[0].color}, data-hijo=${p.hijos.isEmpty() ? 'familia' : null}">
+    <form class="accion" th:action="@{/pendientes/{id}/hecho(id=${p.id})}" method="post">
+        <input type="hidden" name="volver" th:value="${volver}">
+        <button type="submit" class="tarea__hecho" th:attr="aria-pressed=${p.hecho}, aria-label=(${p.hecho} ? 'Deshacer: ' : 'Marcar hecho: ') + ${p.titulo}"></button>
+    </form>
+    <p class="cuenta" th:classappend="'cuenta--' + ${urg}">
+        <th:block th:if="${p.hecho}"><strong>✓</strong><span>hecho</span></th:block>
+        <th:block th:if="${!p.hecho and dias < 0}"><strong th:text="${-dias}">2</strong><span th:text="${dias == -1} ? 'día tarde' : 'días tarde'">días tarde</span></th:block>
+        <th:block th:if="${!p.hecho and dias == 0}"><strong>Hoy</strong><span>es el día</span></th:block>
+        <th:block th:if="${!p.hecho and dias > 0}"><strong th:text="${dias}">4</strong><span th:text="${dias == 1} ? 'día' : 'días'">días</span></th:block>
+    </p>
+    <div class="mini__que">
+        <p class="mini__t"><a th:href="@{/pendientes/{id}/editar(id=${p.id})}" th:attr="data-detalle=@{/pendientes/{id}/detalle(id=${p.id})}" th:text="${p.titulo}">Disfraz de pastor</a></p>
+        <p class="mini__m" th:text="${p.tipo.etiqueta} + ', antes del ' + ${#temporals.format(p.fechaLimite, 'EEEE d')}">Disfraz, antes del viernes 18</p>
+        <p class="mini__mat" th:if="${p.tieneMaterial()}">
+            <span class="avance__barra" aria-hidden="true"><span th:style="'width: ' + ${p.porcientoComprado()} + '%'"></span></span>
+            <span th:text="${p.comprados()} + ' de ' + ${#lists.size(p.materiales)} + ' comprados'">1 de 3 comprados</span>
+        </p>
+    </div>
+</li>
+</body>
+</html>
