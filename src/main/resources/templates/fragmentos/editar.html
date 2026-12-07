@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--/* Apuntar y editar dentro de la ventana del inicio. Los campos son los mismos de las páginas de edición;
+     al guardar, la ventana vuelve al detalle de lo guardado y, si hay errores, se pintan aquí mismo.
+     «Borrar» pide confirmación antes de enviar y, al borrar, la ventana se cierra. */-->
+
+<!--/* Una cita de la agenda. */-->
+<th:block th:fragment="cita">
+    <header class="det__cabecera">
+        <a class="det__volver" th:if="${cosaId != null}" th:href="@{/agenda/{id}/editar(id=${cosaId})}"
+           th:attr="data-detalle=@{/agenda/{id}/detalle(id=${cosaId})}">‹ Volver al detalle</a>
+        <h2 class="det__clase det__titulo-form" id="detalle-titulo" th:text="${cosaId == null} ? 'Apuntar una cita' : 'Editar cita'">Editar cita</h2>
+        <button class="cerrar" type="button" data-cerrar aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </header>
+    <div class="det__cuerpo det__cuerpo--sola det__cuerpo--form">
+        <form id="ventana-form" class="hoja-form" th:action="${cosaId == null} ? @{/agenda} : @{/agenda/{id}(id=${cosaId})}" th:object="${cosa}" method="post" novalidate>
+            <th:block th:replace="~{agenda/formulario :: campos}"></th:block>
+            <input type="hidden" name="ventana" value="true">
+        </form>
+    </div>
+    <div class="det__confirmar" th:if="${cosaId != null}" data-confirmar hidden>
+        <p><strong th:text="'¿Borrar «' + ${cosa.titulo} + '»?'">¿Borrar «Función de Navidad»?</strong>
+            Si se repite, se borra toda la serie. Sus cosas que preparar se quedan, sin ligar.</p>
+        <form th:action="@{/agenda/{id}/borrar(id=${cosaId})}" method="post" data-cierra>
+            <button class="btn btn--compacto" type="button" data-no-borrar>No, volver</button>
+            <button class="btn btn--compacto btn--peligro" type="submit">Sí, borrar</button>
+        </form>
+    </div>
+    <footer class="det__pie">
+        <button class="det__borrar" type="button" th:if="${cosaId != null}" data-pedir-borrar>Borrar</button>
+        <a class="btn btn--compacto" th:if="${cosaId != null}" th:href="@{/agenda/{id}/editar(id=${cosaId})}"
+           th:attr="data-detalle=@{/agenda/{id}/detalle(id=${cosaId})}">Cancelar</a>
+        <button class="btn btn--compacto" type="button" th:if="${cosaId == null}" data-cerrar>Cancelar</button>
+        <button class="btn btn--primario btn--compacto" type="submit" form="ventana-form" th:text="${cosaId == null} ? 'Apuntar' : 'Guardar'">Guardar</button>
+    </footer>
+</th:block>
+
+<!--/* Una cosa que preparar. */-->
+<th:block th:fragment="pendiente">
+    <header class="det__cabecera">
+        <a class="det__volver" th:if="${pendienteId != null}" th:href="@{/pendientes/{id}/editar(id=${pendienteId})}"
+           th:attr="data-detalle=@{/pendientes/{id}/detalle(id=${pendienteId})}">‹ Volver al detalle</a>
+        <h2 class="det__clase det__titulo-form" id="detalle-titulo" th:text="${pendienteId == null} ? 'Apuntar algo que preparar' : 'Editar lo que hay que preparar'">Editar lo que hay que preparar</h2>
+        <button class="cerrar" type="button" data-cerrar aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </header>
+    <div class="det__cuerpo det__cuerpo--sola det__cuerpo--form">
+        <form id="ventana-form" class="hoja-form" th:action="${pendienteId == null} ? @{/pendientes} : @{/pendientes/{id}(id=${pendienteId})}" th:object="${pendiente}" method="post" novalidate>
+            <th:block th:replace="~{pendientes/formulario :: campos}"></th:block>
+            <input type="hidden" name="ventana" value="true">
+        </form>
+    </div>
+    <div class="det__confirmar" th:if="${pendienteId != null}" data-confirmar hidden>
+        <p><strong th:text="'¿Borrar «' + ${pendiente.titulo} + '»?'">¿Borrar «Disfraz de pastor»?</strong>
+            Se borra del todo, con su material.</p>
+        <form th:action="@{/pendientes/{id}/borrar(id=${pendienteId})}" method="post" data-cierra>
+            <button class="btn btn--compacto" type="button" data-no-borrar>No, volver</button>
+            <button class="btn btn--compacto btn--peligro" type="submit">Sí, borrar</button>
+        </form>
+    </div>
+    <footer class="det__pie">
+        <button class="det__borrar" type="button" th:if="${pendienteId != null}" data-pedir-borrar>Borrar</button>
+        <a class="btn btn--compacto" th:if="${pendienteId != null}" th:href="@{/pendientes/{id}/editar(id=${pendienteId})}"
+           th:attr="data-detalle=@{/pendientes/{id}/detalle(id=${pendienteId})}">Cancelar</a>
+        <button class="btn btn--compacto" type="button" th:if="${pendienteId == null}" data-cerrar>Cancelar</button>
+        <button class="btn btn--primario btn--compacto" type="submit" form="ventana-form" th:text="${pendienteId == null} ? 'Apuntar' : 'Guardar'">Guardar</button>
+    </footer>
+</th:block>
+</body>
+</html>

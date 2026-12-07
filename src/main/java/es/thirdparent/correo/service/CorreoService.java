@@ -132,6 +132,23 @@ public class CorreoService {
                 .map(CorreoService::vista).toList();
     }
 
+    /** Un correo por revisar de la familia, para verlo entero; si no es suyo o ya no está por revisar, no existe. */
+    @Transactional(readOnly = true)
+    public CorreoVista revision(Long familiaId, Long correoId) {
+        return correos.findByIdAndFamiliaId(correoId, familiaId)
+                .filter(c -> c.getEstado() == EstadoCorreo.POR_REVISAR)
+                .map(CorreoService::vista)
+                .orElseThrow(NoEncontradoException::new);
+    }
+
+    /** Un correo leído de la familia, en cualquier estado, para verlo entero desde el historial. */
+    @Transactional(readOnly = true)
+    public CorreoVista correo(Long familiaId, Long correoId) {
+        return correos.findByIdAndFamiliaId(correoId, familiaId)
+                .map(CorreoService::vista)
+                .orElseThrow(NoEncontradoException::new);
+    }
+
     @Transactional
     public void darPorRevisado(Long familiaId, Long correoId) {
         CorreoLeido c = correos.findByIdAndFamiliaId(correoId, familiaId).orElseThrow(NoEncontradoException::new);

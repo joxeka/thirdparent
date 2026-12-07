@@ -35,7 +35,7 @@
                 </div>
                 <p class="notas" th:if="${c.tieneNotas()}"><span class="notas__t">Notas</span><span th:text="${c.notas}">En el salón de actos.</span></p>
                 <p class="det__nada" th:if="${!detalle.conLigado() and !c.repite()}">
-                    Todavía no hay nada que preparar para ella. <a class="anadir" th:href="@{/pendientes/nuevo(agenda=${c.id})}">+ Añadir algo que preparar</a>
+                    Todavía no hay nada que preparar para ella. <a class="anadir" th:href="@{/pendientes/nuevo(agenda=${c.id})}" th:data-detalle="@{/pendientes/nuevo(agenda=${c.id},ventana=true)}">+ Añadir algo que preparar</a>
                 </p>
             </div>
         </section>
@@ -44,12 +44,12 @@
             <ul class="mini">
                 <th:block th:each="p : ${detalle.preparar}"><li th:replace="~{fragmentos/detalle :: nota(${p})}"></li></th:block>
             </ul>
-            <a class="anadir" th:href="@{/pendientes/nuevo(agenda=${c.id})}">+ Añadir algo que preparar</a>
+            <a class="anadir" th:href="@{/pendientes/nuevo(agenda=${c.id})}" th:data-detalle="@{/pendientes/nuevo(agenda=${c.id},ventana=true)}">+ Añadir algo que preparar</a>
         </section>
     </div>
     <footer class="det__pie">
         <button class="btn btn--compacto" type="button" data-cerrar>Cancelar</button>
-        <a class="btn btn--primario btn--compacto" th:href="@{/agenda/{id}/editar(id=${c.id})}">Editar</a>
+        <a class="btn btn--primario btn--compacto" th:href="@{/agenda/{id}/editar(id=${c.id})}" th:attr="data-detalle=@{/agenda/{id}/editar(id=${c.id},ventana=true)}">Editar</a>
     </footer>
 </th:block>
 
@@ -114,7 +114,7 @@
     </div>
     <footer class="det__pie">
         <button class="btn btn--compacto" type="button" data-cerrar>Cancelar</button>
-        <a class="btn btn--primario btn--compacto" th:href="@{/pendientes/{id}/editar(id=${p.id})}">Editar</a>
+        <a class="btn btn--primario btn--compacto" th:href="@{/pendientes/{id}/editar(id=${p.id})}" th:attr="data-detalle=@{/pendientes/{id}/editar(id=${p.id},ventana=true)}">Editar</a>
     </footer>
 </th:block>
 

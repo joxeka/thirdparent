@@ -2,6 +2,8 @@
 // Sin JavaScript, o si la carga falla, el enlace sigue llevando al editor.
 // Las acciones de dentro (hecho, material, importante) se envían sin recargar y vuelven a pintar la ventana;
 // al cerrarla tras un cambio, el inicio se recarga para que sus listas cuadren.
+// «Apuntar» y «Editar» cargan el formulario en la misma ventana: al guardar vuelve el detalle de lo guardado,
+// con errores vuelve el formulario marcado, y «Borrar» pide confirmación y cierra la ventana.
 // En la portada, data-ejemplo abre una ventana de ejemplo que ya está en la página.
 (() => {
   const ventana = document.getElementById('detalle');
@@ -85,17 +87,50 @@
     }
   });
 
+  // Borrar: primero se pregunta, en la misma ventana.
+  ventana.addEventListener('click', (e) => {
+    const confirmar = caja.querySelector('[data-confirmar]');
+    const pie = caja.querySelector('.det__pie');
+    if (!confirmar || !pie) {
+      return;
+    }
+    if (e.target.closest('[data-pedir-borrar]')) {
+      confirmar.hidden = false;
+      pie.hidden = true;
+      confirmar.querySelector('[data-no-borrar]').focus();
+    } else if (e.target.closest('[data-no-borrar]')) {
+      confirmar.hidden = true;
+      pie.hidden = false;
+      pie.querySelector('[data-pedir-borrar]')?.focus();
+    }
+  });
+
   ventana.addEventListener('submit', async (e) => {
     const form = e.target;
     e.preventDefault();
-    const boton = form.querySelector('button');
-    if (boton) {
-      boton.disabled = true;
-    }
+    const botones = [...ventana.querySelectorAll('button[type="submit"]')];
+    botones.forEach((b) => { b.disabled = true; });
     try {
       const respuesta = await fetch(form.action, { method: 'POST', body: new FormData(form), credentials: 'same-origin' });
+      if (form.hasAttribute('data-cierra')) {
+        // Borrado: no queda nada que enseñar.
+        await fragmento(respuesta);
+        cambiado = true;
+        ventana.close();
+        return;
+      }
       caja.innerHTML = await fragmento(respuesta);
       cambiado = true;
+      // Con errores, el foco va al primer campo que hay que corregir; al guardar, al título del detalle.
+      const error = caja.querySelector('[aria-invalid="true"]');
+      if (error) {
+        error.focus();
+        return;
+      }
+      if (form.id === 'ventana-form') {
+        enfocarTitulo(caja);
+        return;
+      }
       // El foco vuelve a la misma acción, ya pintada de nuevo.
       const accion = form.getAttribute('action');
       const igual = [...caja.querySelectorAll('form')].find((f) => f.getAttribute('action') === accion);

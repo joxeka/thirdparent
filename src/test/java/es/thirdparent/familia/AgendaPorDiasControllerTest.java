@@ -127,7 +127,10 @@ class AgendaPorDiasControllerTest {
     @Test
     void sinNadaQuePreparar() throws Exception {
         mvc.perform(get("/familia").with(sesion()))
-                .andExpect(content().string(containsString("No hay nada que preparar.")));
+                .andExpect(content().string(containsString("No hay nada que preparar.")))
+                // Spec agenda, «Apuntar desde el inicio»: los dos botones abren el formulario en la ventana.
+                .andExpect(content().string(containsString("href=\"/agenda/nueva\" data-detalle=\"/agenda/nueva?ventana=true\">Apuntar una cita")))
+                .andExpect(content().string(containsString("href=\"/pendientes/nuevo\" data-detalle=\"/pendientes/nuevo?ventana=true\">Apuntar algo que preparar")));
     }
 
     /** Spec agenda, «Calendario de la semana» y «Cita con hora» (cómo se ve). */
@@ -171,17 +174,17 @@ class AgendaPorDiasControllerTest {
                 "<article class=\"cita-cal\" data-color=\"azul\">", "Natación");
     }
 
-    /** Spec agenda, «Otra semana». */
+    /** Spec agenda, «Otra semana»: los enlaces vuelven al calendario, no al principio de la página. */
     @Test
     void pasoALaSemanaSiguiente() throws Exception {
         mvc.perform(get("/familia").with(sesion()))
-                .andExpect(content().string(containsString("href=\"/familia?desde=2026-12-21\">Siguiente")))
-                .andExpect(content().string(containsString("href=\"/familia?desde=2026-12-07\">‹ Anterior")));
+                .andExpect(content().string(containsString("href=\"/familia?desde=2026-12-21#agenda\">Siguiente")))
+                .andExpect(content().string(containsString("href=\"/familia?desde=2026-12-07#agenda\">‹ Anterior")));
 
         mvc.perform(get("/familia").param("desde", "2026-12-23").with(sesion()))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("del 21 al 27 de diciembre")))
-                .andExpect(content().string(containsString("href=\"/familia\">Esta semana")));
+                .andExpect(content().string(containsString("href=\"/familia#agenda\">Esta semana")));
         verify(agendaService).ocurrencias(FAMILIA, LocalDate.of(2026, 12, 21), LocalDate.of(2026, 12, 27));
     }
 

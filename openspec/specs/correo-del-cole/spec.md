@@ -280,3 +280,29 @@ Si un correo cambia la fecha o la hora de algo ya apuntado, ThirdParent SHALL co
 - **GIVEN** la función de Navidad apuntada el 19 de diciembre
 - **WHEN** llega un correo que la cancela
 - **THEN** la función sigue apuntada y el correo queda por revisar con el aviso de que se cancela
+
+### Requirement: Revisión en lista
+En `/conectores` los correos por revisar SHALL salir en una lista compacta: una fila por correo con el asunto, la fecha, el primer motivo, cuántas cosas quedan por apuntar y el botón «Dar por revisado». Al pulsar la fila, el correo entero SHALL abrirse en una ventana, o en su propia página sin JavaScript. Los textos largos MUST NOT salirse de la fila ni de la ventana.
+
+#### Scenario: Correos por revisar en una lista
+- **GIVEN** un correo por revisar «Función de Navidad» al que le falta la fecha de «Disfraz de pastor»
+- **WHEN** la familia abre `/conectores`
+- **THEN** ve una fila con el asunto, el motivo y «1 por apuntar», y puede darlo por revisado desde la propia fila
+
+#### Scenario: Ver un correo por revisar
+- **GIVEN** ese mismo correo
+- **WHEN** la familia pulsa en la fila
+- **THEN** se abre una ventana con los motivos, el remitente, «Ver en Gmail», «Revisar y apuntar» para «Disfraz de pastor», volver a leer y «Dar por revisado», que cierra la ventana y actualiza la lista
+
+### Requirement: Historial plegado
+En `/conectores` los últimos correos leídos SHALL salir plegados y abrirse solo al pulsar «Últimos correos leídos». Abiertos SHALL verse como la lista de por revisar: una fila por correo con el asunto, la fecha, el remitente, cómo quedó y cuántas cosas se apuntaron. Al pulsar la fila, el correo SHALL abrirse en la ventana con lo apuntado y las notas, sin acciones de revisión, o en su propia página sin JavaScript.
+
+#### Scenario: Historial plegado
+- **GIVEN** una familia con el correo «Excursión a la granja» leído y apuntado
+- **WHEN** abre `/conectores`
+- **THEN** el historial sale plegado y, al desplegarlo, ve la fila del correo con «Apuntado · 1 cosa»
+
+#### Scenario: Ver un correo leído
+- **GIVEN** ese mismo correo
+- **WHEN** la familia pulsa su fila
+- **THEN** se abre una ventana con lo que se apuntó, las notas y «De quién son sus correos», sin «Dar por revisado» ni «Revisar y apuntar»

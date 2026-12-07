@@ -172,29 +172,104 @@ class CorreoControllerTest {
         verify(correoService).desconectar(FAMILIA);
     }
 
-    /** Spec correo-del-cole, «Dar por revisado» y «Apuntar lo que faltaba» (la página). */
+    private static final CorreoVista FUNCION = new CorreoVista(5L, "Función de Navidad",
+            LocalDateTime.of(2026, 12, 10, 8, 0), "https://mail.google.com/mail/u/x", EstadoCorreo.POR_REVISAR,
+            List.of(), List.of("Falta la fecha límite de «Disfraz de pastor»."),
+            List.of(new CorreoVista.SugerenciaVista(0, false, "Disfraz de pastor")), "ampa@cole.es");
+
+    private static final CorreoVista GRANJA = new CorreoVista(9L, "Excursión a la granja",
+            LocalDateTime.of(2026, 12, 3, 8, 0), "https://mail.google.com/mail/u/y", EstadoCorreo.CREADO,
+            List.of("Excursión a la granja (16 de diciembre)"), List.of("La merienda ya estaba apuntada."), List.of(),
+            "profe.mario@cole.es");
+
+    /** Spec correo-del-cole, «Correos por revisar en una lista» y «Dar por revisado» (la página). */
     @Test
-    void losCorreosPorRevisarSeListanConSuMotivoYSusBotones() throws Exception {
+    void losCorreosPorRevisarSeListanConSuMotivoYDarPorRevisado() throws Exception {
         when(correoService.disponible()).thenReturn(true);
         when(correoService.buzon(FAMILIA)).thenReturn(Optional.of(CONECTADO));
-        CorreoVista funcion = new CorreoVista(5L, "Función de Navidad", LocalDateTime.of(2026, 12, 10, 8, 0),
-                "https://mail.google.com/mail/u/x", EstadoCorreo.POR_REVISAR, List.of(),
-                List.of("Falta la fecha límite de «Disfraz de pastor»."),
-                List.of(new CorreoVista.SugerenciaVista(0, false, "Disfraz de pastor")));
-        when(correoService.porRevisar(FAMILIA)).thenReturn(List.of(funcion));
+        when(correoService.porRevisar(FAMILIA)).thenReturn(List.of(FUNCION));
 
         mvc.perform(get("/conectores").with(sesion()))
                 .andExpect(content().string(containsString("Función de Navidad")))
                 .andExpect(content().string(containsString("Falta la fecha límite")))
-                .andExpect(content().string(containsString("href=\"https://mail.google.com/mail/u/x\"")))
+                .andExpect(content().string(containsString("1 por apuntar")))
+                .andExpect(content().string(containsString("href=\"/correo/5/revision\"")))
+                .andExpect(content().string(containsString("data-detalle=\"/correo/5/revision?ventana=true\"")))
                 .andExpect(content().string(containsString("action=\"/correo/5/revisado\"")))
-                .andExpect(content().string(containsString("action=\"/correo/5/reintentar\"")))
-                .andExpect(content().string(containsString("href=\"/pendientes/nuevo?correo=5&amp;sugerencia=0\"")))
-                .andExpect(content().string(containsString("href=\"/agenda/nueva?correo=5\"")))
-                .andExpect(content().string(containsString("href=\"/pendientes/nuevo?correo=5\"")));
+                .andExpect(content().string(containsString("<dialog class=\"det\" id=\"detalle\"")));
 
         mvc.perform(post("/correo/5/revisado").with(sesion()).with(csrf())).andExpect(redirectedUrl("/conectores"));
         verify(correoService).darPorRevisado(FAMILIA, 5L);
+    }
+
+    /** Spec correo-del-cole, «Ver un correo por revisar» y «Apuntar lo que faltaba» (la ventana). */
+    @Test
+    void unCorreoPorRevisarEnLaVentana() throws Exception {
+        when(correoService.disponible()).thenReturn(true);
+        when(correoService.revision(FAMILIA, 5L)).thenReturn(FUNCION);
+
+        mvc.perform(get("/correo/5/revision").param("ventana", "true").with(sesion()))
+                .andExpect(status().isOk())
+                .andExpect(content().string(not(containsString("<html"))))
+                .andExpect(content().string(containsString("id=\"detalle-titulo\"")))
+                .andExpect(content().string(containsString("Por qué no lo he apuntado")))
+                .andExpect(content().string(containsString("Falta la fecha límite")))
+                .andExpect(content().string(containsString("De ampa@cole.es")))
+                .andExpect(content().string(containsString("href=\"https://mail.google.com/mail/u/x\"")))
+                .andExpect(content().string(containsString("href=\"/pendientes/nuevo?correo=5&amp;sugerencia=0\"")))
+                .andExpect(content().string(containsString("href=\"/agenda/nueva?correo=5\"")))
+                .andExpect(content().string(containsString("href=\"/pendientes/nuevo?correo=5\"")))
+                .andExpect(content().string(containsString("action=\"/correo/5/reintentar\"")))
+                .andExpect(content().string(containsString("action=\"/correo/5/revisado\" method=\"post\" data-cierra")));
+    }
+
+    /** Spec correo-del-cole, «Ver un correo por revisar»: sin JavaScript se abre en su página. */
+    @Test
+    void unCorreoPorRevisarEnSuPagina() throws Exception {
+        when(correoService.disponible()).thenReturn(true);
+        when(correoService.revision(FAMILIA, 5L)).thenReturn(FUNCION);
+
+        mvc.perform(get("/correo/5/revision").with(sesion()))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("<html")))
+                .andExpect(content().string(containsString("Volver a Conectores")))
+                .andExpect(content().string(containsString("Función de Navidad")))
+                .andExpect(content().string(containsString("action=\"/correo/5/revisado\"")));
+    }
+
+    /** Spec correo-del-cole, «Historial plegado»: los últimos correos salen plegados, una fila por correo. */
+    @Test
+    void elHistorialSalePlegadoConUnaFilaPorCorreo() throws Exception {
+        when(correoService.disponible()).thenReturn(true);
+        when(correoService.buzon(FAMILIA)).thenReturn(Optional.of(CONECTADO));
+        when(correoService.historial(FAMILIA)).thenReturn(List.of(GRANJA));
+
+        mvc.perform(get("/conectores").with(sesion()))
+                .andExpect(content().string(containsString("<details class=\"correo__historial\" data-correo=\"historial\">")))
+                .andExpect(content().string(containsString("Últimos correos leídos")))
+                .andExpect(content().string(containsString("Excursión a la granja")))
+                .andExpect(content().string(containsString("data-detalle=\"/correo/9?ventana=true\"")))
+                .andExpect(content().string(containsString(" · 1 cosa")));
+    }
+
+    /** Spec correo-del-cole, «Ver un correo leído»: en la ventana, lo apuntado y las notas, sin acciones. */
+    @Test
+    void unCorreoLeidoEnLaVentana() throws Exception {
+        when(correoService.disponible()).thenReturn(true);
+        when(correoService.correo(FAMILIA, 9L)).thenReturn(GRANJA);
+
+        mvc.perform(get("/correo/9").param("ventana", "true").with(sesion()))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Correo leído")))
+                .andExpect(content().string(containsString("Lo que he apuntado")))
+                .andExpect(content().string(containsString("Excursión a la granja (16 de diciembre)")))
+                .andExpect(content().string(containsString("Notas")))
+                .andExpect(content().string(containsString("href=\"/correo/9/regla\"")))
+                .andExpect(content().string(not(containsString("/correo/9/revisado"))))
+                .andExpect(content().string(not(containsString("Revisar y apuntar"))));
+
+        when(correoService.correo(FAMILIA, 77L)).thenThrow(new NoEncontradoException());
+        mvc.perform(get("/correo/77").param("ventana", "true").with(sesion())).andExpect(status().isNotFound());
     }
 
     /** Spec acceso, «Correo de otra familia»: un correo que no es de la familia responde 404. */
@@ -203,5 +278,9 @@ class CorreoControllerTest {
         doThrow(new NoEncontradoException()).when(correoService).darPorRevisado(FAMILIA, 77L);
 
         mvc.perform(post("/correo/77/revisado").with(sesion()).with(csrf())).andExpect(status().isNotFound());
+
+        when(correoService.disponible()).thenReturn(true);
+        when(correoService.revision(FAMILIA, 77L)).thenThrow(new NoEncontradoException());
+        mvc.perform(get("/correo/77/revision").param("ventana", "true").with(sesion())).andExpect(status().isNotFound());
     }
 }

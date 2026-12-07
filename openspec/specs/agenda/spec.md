@@ -41,12 +41,20 @@ La agenda SHALL vivir en el inicio, `/familia`, y el menú MUST NOT tener una en
 - **THEN** llega a `/familia?desde=2027-01-08&hijo=6`, en la semana del 4 al 10 de enero
 
 ### Requirement: Volver a sus días
-Tras apuntar o cambiar una cosa de la agenda, la familia SHALL volver al inicio en la semana donde cae. Tras apuntar o cambiar algo que preparar fuera de una cita, SHALL volver al inicio, donde sale arriba.
+Tras apuntar o cambiar una cosa de la agenda, la familia SHALL volver al inicio en la semana donde cae. Tras apuntar o cambiar algo que preparar fuera de una cita, SHALL volver al inicio, donde sale arriba. Al volver SHALL ver un aviso con lo apuntado o guardado y su fecha. Tras apuntar una cosa de la agenda que no se repite, el aviso SHALL ofrecer añadir lo que hay que preparar para ella, con el formulario ya ligado a esa cosa.
 
 #### Scenario: Apuntar más allá
 - **GIVEN** hoy es 14 de diciembre
 - **WHEN** la familia apunta la revisión del dentista para el 20 de enero
 - **THEN** vuelve al inicio en la semana del 18 al 24 de enero
+
+#### Scenario: Preparar algo tras apuntar
+- **WHEN** la familia apunta a mano la «Actuación de Navidad» del 18 de diciembre
+- **THEN** ve «Apuntado en la agenda: Actuación de Navidad (18 de diciembre)» con un enlace para añadir lo que hay que preparar ligado a la actuación
+
+#### Scenario: Aviso al apuntar algo que preparar
+- **WHEN** la familia apunta a mano «Comprar disfraz de pastor» antes del 17 de diciembre
+- **THEN** ve «Apuntado en lo que hay que preparar: Comprar disfraz de pastor (antes del 17 de diciembre)»
 
 ### Requirement: Lo que hay que preparar, en la cita
 El detalle de una cosa de la agenda que no se repite SHALL enseñar sus pendientes ligados (primero los sin hacer, por fecha límite, y después los hechos), cada uno con su aviso de plazo, de quién es y su casilla de hecho, y SHALL ofrecer añadir algo que preparar para ella. Marcar hecho, añadir o cambiar algo que preparar desde ahí SHALL volver al detalle de la cita. En una cosa que se repite SHALL explicar que no puede tener cosas que preparar ligadas.
@@ -80,7 +88,7 @@ El inicio en `/familia` SHALL empezar, encima de la agenda, por todos los pendie
 - **THEN** ve que no hay nada que preparar
 
 ### Requirement: Agenda de la semana
-Debajo de lo que hay que preparar, el inicio SHALL enseñar la agenda como un calendario de lunes a domingo con la semana de hoy, el día de hoy marcado. Cada día SHALL tener sus cosas de la agenda (primero lo de todo el día y después por hora, incluidas las que tocan por repetición), cada una con su hora, su título con enlace a ella, de quién es y sus pendientes sin hacer. La familia SHALL poder pasar a la semana anterior, a la siguiente y volver a la de hoy.
+Debajo de lo que hay que preparar, el inicio SHALL enseñar la agenda como un calendario de lunes a domingo con la semana de hoy, el día de hoy marcado. Cada día SHALL tener sus cosas (primero lo de todo el día y después por hora, incluidas las repetidas), cada una con su hora, su título con enlace, de quién es y sus pendientes sin hacer. La familia SHALL poder pasar a la semana anterior, a la siguiente y a la de hoy sin que la página vuelva al principio.
 
 #### Scenario: Calendario de la semana
 - **GIVEN** hoy es lunes 14 de diciembre, Lucía tiene pediatra hoy a las 17:00 y la actuación de Navidad el viernes 18, con el disfraz de pastor ligado
@@ -91,6 +99,7 @@ Debajo de lo que hay que preparar, el inicio SHALL enseñar la agenda como un ca
 - **GIVEN** hoy es lunes 14 de diciembre
 - **WHEN** la familia pasa a la semana siguiente
 - **THEN** ve el calendario del 21 al 27 de diciembre, con un enlace para volver a esta semana
+- **AND** la página sigue en el calendario, sin volver al principio
 
 ### Requirement: Filtro por hijo
 La familia SHALL poder filtrar el inicio por hijo: lo que hay que preparar y la agenda de la semana SHALL enseñar lo de ese hijo y lo de toda la familia. Un hijo que no es de la familia SHALL ignorarse y verse todo.
@@ -106,7 +115,7 @@ En el inicio, pulsar una cita o una cosa que preparar SHALL abrir una ventana co
 #### Scenario: Editar y cancelar
 - **GIVEN** la ventana de la «Función de Navidad» abierta en la semana del 14 de diciembre
 - **WHEN** la familia pulsa «Editar», cambia la hora y guarda
-- **THEN** vuelve al inicio en la semana del 14 de diciembre con la hora nueva
+- **THEN** la misma ventana enseña el detalle de la función con la hora nueva, y al cerrarla el inicio la enseña también
 - **AND** si en vez de «Editar» pulsa «Cancelar», la ventana se cierra y sigue en el inicio sin cambios
 
 #### Scenario: Lo de otra familia
@@ -131,3 +140,22 @@ La ventana de una cita con cosas que preparar SHALL enseñar el detalle de la ci
 - **GIVEN** la natación de Mario, que se repite cada martes y jueves
 - **WHEN** la familia la pulsa en el calendario
 - **THEN** la ventana enseña solo el detalle de la natación
+
+### Requirement: Apuntar y editar en la ventana
+En el inicio, «Editar», «Apuntar una cita» y «Apuntar algo que preparar» SHALL abrir el formulario en la ventana, sin salir de la página. Al guardar, la ventana SHALL enseñar el detalle de lo guardado, y los errores SHALL verse en el mismo formulario. «Cancelar» SHALL volver al detalle sin guardar, o cerrar la ventana si se estaba apuntando. «Borrar» MUST pedir confirmación en la ventana antes de borrar. Lo que se apunta desde el correo o hablando SHALL seguir yendo por su página.
+
+#### Scenario: Apuntar desde el inicio
+- **GIVEN** el inicio abierto
+- **WHEN** la familia pulsa «Apuntar una cita» y apunta el «Cumpleaños de Hugo» del sábado 19
+- **THEN** la ventana enseña el detalle del cumpleaños, con la opción de añadir algo que preparar
+
+#### Scenario: Algo mal escrito
+- **GIVEN** la ventana con el formulario de la «Función de Navidad»
+- **WHEN** la familia borra la fecha y pulsa «Guardar»
+- **THEN** la ventana sigue con el formulario, marca la fecha como error y no guarda nada
+
+#### Scenario: Borrar con confirmación
+- **GIVEN** la ventana con el formulario de la «Función de Navidad»
+- **WHEN** la familia pulsa «Borrar»
+- **THEN** la ventana pregunta si la borra, avisando de que sus cosas que preparar se quedan sin ligar
+- **AND** solo al confirmar se borra y la ventana se cierra

@@ -4,6 +4,7 @@
 <head>
     <title>Conectores</title>
     <link rel="stylesheet" th:href="@{/css/familia.css}">
+    <link rel="stylesheet" th:href="@{/css/detalle.css}">
 </head>
 <body>
 <main id="contenido" layout:fragment="contenido" class="pagina">
@@ -13,9 +14,11 @@
 
         <div th:replace="~{correo/seccion :: seccion}"></div>
     </div>
+    <dialog class="det" id="detalle" aria-labelledby="detalle-titulo"><div class="det__contenido"></div></dialog>
 </main>
 <th:block layout:fragment="scripts">
     <script th:if="${leyendo}" th:src="@{/js/correo.js}" defer></script>
+    <script th:src="@{/js/detalle.js}" defer></script>
 </th:block>
 </body>
 </html>

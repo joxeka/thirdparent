@@ -94,71 +94,53 @@
             </div>
         </section>
 
-        <section class="tarjeta correo__revisar" th:unless="${#lists.isEmpty(porRevisar)}" data-correo="por-revisar">
-            <h3>Por revisar</h3>
-            <p class="vacio">No he podido apuntar del todo estos correos. Míralos y apunta lo que falte: te dejo los campos rellenos con lo que he entendido.</p>
-            <ul class="correo__lista">
-                <li th:each="c : ${porRevisar}">
-                    <p class="correo__asunto"><strong th:text="${c.asunto}">Función de Navidad</strong></p>
-                    <p class="correo__fecha" th:text="${#temporals.format(c.fecha, 'EEEE d ''de'' MMMM')}">lunes 14 de diciembre</p>
-                    <p class="correo__remitente" th:if="${c.remitente}">
-                        <span th:text="'De ' + ${c.remitente}">De profe.mario@cole.es</span>
-                        <a th:href="@{/correo/{id}/regla(id=${c.id})}">De quién son sus correos<span class="visually-hidden" th:text="': ' + ${c.remitente}"></span></a>
-                    </p>
-                    <ul class="correo__motivos">
-                        <li th:each="m : ${c.motivos}" th:text="${m}">Falta la fecha.</li>
-                    </ul>
-                    <div class="correo__apuntar" data-correo="apuntar">
-                        <p class="correo__apuntar-titulo">Apuntar desde aquí:</p>
-                        <ul>
-                            <li th:each="s : ${c.sugerencias}">
-                                <a class="btn btn--compacto" th:href="${s.agenda} ? @{/agenda/nueva(correo=${c.id},sugerencia=${s.posicion})} : @{/pendientes/nuevo(correo=${c.id},sugerencia=${s.posicion})}">
-                                    <span th:text="(${s.agenda} ? 'En la agenda: «' : 'Pendiente: «') + ${s.titulo} + '»'">En la agenda: «Función de Navidad»</span>
-                                </a>
-                            </li>
-                            <li><a th:href="@{/agenda/nueva(correo=${c.id})}">Otra cosa en la agenda</a></li>
-                            <li><a th:href="@{/pendientes/nuevo(correo=${c.id})}">Otro pendiente</a></li>
-                        </ul>
-                    </div>
-                    <div class="correo__acciones">
-                        <a th:if="${c.enlace}" th:href="${c.enlace}" rel="noopener" target="_blank">Ver en Gmail<span class="visually-hidden"> (se abre en otra pestaña)</span></a>
-                        <form th:action="@{/correo/{id}/reintentar(id=${c.id})}" method="post">
-                            <button class="enlace-boton" type="submit">Volver a leer</button>
-                        </form>
-                        <form th:action="@{/correo/{id}/revisado(id=${c.id})}" method="post">
-                            <button class="btn btn--compacto" type="submit">Dar por revisado</button>
-                        </form>
-                    </div>
+        <section class="correo__revisar" th:unless="${#lists.isEmpty(porRevisar)}" data-correo="por-revisar" aria-labelledby="por-revisar-titulo">
+            <div class="rev__cab">
+                <h3 id="por-revisar-titulo">Por revisar</h3>
+                <span class="rev__n" th:text="${#lists.size(porRevisar)}">3</span>
+            </div>
+            <p class="rev__intro">No he podido apuntar del todo estos correos. Pulsa uno para ver por qué y lo que he entendido.</p>
+            <ul class="rev-lista">
+                <li class="rev-fila" th:each="c : ${porRevisar}">
+                    <a class="rev-fila__abrir" th:href="@{/correo/{id}/revision(id=${c.id})}" th:data-detalle="@{/correo/{id}/revision(id=${c.id},ventana=true)}">
+                        <span class="rev-fila__asunto" th:text="${c.asunto}">Salida al Museo de Ciencias Naturales</span>
+                        <span class="rev-fila__meta">
+                            <span th:text="${#temporals.format(c.fecha, 'EEEE d ''de'' MMMM')}">lunes 14 de diciembre</span>
+                            <th:block th:unless="${#lists.isEmpty(c.motivos)}"> · <span th:text="${c.motivos[0]}">Falta la fecha.</span></th:block>
+                        </span>
+                        <span class="rev-fila__n" th:unless="${#lists.isEmpty(c.sugerencias)}"
+                              th:text="${#lists.size(c.sugerencias) == 1} ? '1 por apuntar' : ${#lists.size(c.sugerencias)} + ' por apuntar'">2 por apuntar</span>
+                    </a>
+                    <form th:action="@{/correo/{id}/revisado(id=${c.id})}" method="post">
+                        <button class="btn btn--compacto" type="submit">Dar por revisado<span class="visually-hidden" th:text="': ' + ${c.asunto}"></span></button>
+                    </form>
                 </li>
             </ul>
         </section>
 
-        <section class="tarjeta correo__historial" th:if="${buzon != null or !#lists.isEmpty(historial)}" data-correo="historial">
-            <h3>Últimos correos</h3>
+        <!--/* Los últimos correos leídos, plegados: se abren al pulsar, y cada uno en la ventana como los por revisar. */-->
+        <details class="correo__historial" th:if="${buzon != null or !#lists.isEmpty(historial)}" data-correo="historial">
+            <summary>
+                <span class="correo__historial-titulo">Últimos correos leídos</span>
+                <span class="rev__n rev__n--suave" th:unless="${#lists.isEmpty(historial)}" th:text="${#lists.size(historial)}">12</span>
+            </summary>
             <p class="vacio" th:if="${#lists.isEmpty(historial)}">Todavía no he leído ningún correo.</p>
-            <ul class="correo__lista" th:unless="${#lists.isEmpty(historial)}">
-                <li th:each="c : ${historial}">
-                    <p class="correo__asunto">
-                        <a th:if="${c.enlace}" th:href="${c.enlace}" rel="noopener" target="_blank"><span th:text="${c.asunto}">Excursión a la granja</span><span class="visually-hidden"> (se abre en otra pestaña)</span></a>
-                        <span th:unless="${c.enlace}" th:text="${c.asunto}">Excursión a la granja</span>
-                    </p>
-                    <p class="correo__fecha">
-                        <span th:text="${#temporals.format(c.fecha, 'd ''de'' MMMM')}">3 de diciembre</span>,
-                        <span class="correo__estado-correo" th:text="${#strings.toLowerCase(c.estado.etiqueta)}">apuntado</span>
-                    </p>
-                    <p class="correo__remitente" th:if="${c.remitente}">
-                        <span th:text="'De ' + ${c.remitente}">De profe.mario@cole.es</span>
-                        <a th:href="@{/correo/{id}/regla(id=${c.id})}">De quién son sus correos<span class="visually-hidden" th:text="': ' + ${c.remitente}"></span></a>
-                    </p>
-                    <ul class="correo__creado" th:unless="${#lists.isEmpty(c.creado)}">
-                        <li th:each="t : ${c.creado}" th:text="${t}">Excursión a la granja (16 de diciembre)</li>
-                    </ul>
-                    <ul class="correo__motivos" th:unless="${#lists.isEmpty(c.motivos)}">
-                        <li th:each="m : ${c.motivos}" th:text="${m}">Ya estaba apuntado.</li>
-                    </ul>
+            <ul class="rev-lista" th:unless="${#lists.isEmpty(historial)}">
+                <li class="rev-fila rev-fila--sola" th:each="c : ${historial}">
+                    <a class="rev-fila__abrir" th:href="@{/correo/{id}(id=${c.id})}" th:data-detalle="@{/correo/{id}(id=${c.id},ventana=true)}">
+                        <span class="rev-fila__asunto" th:text="${c.asunto}">Excursión a la granja</span>
+                        <span class="rev-fila__meta">
+                            <span th:text="${#temporals.format(c.fecha, 'EEEE d ''de'' MMMM')}">miércoles 3 de diciembre</span>
+                            <th:block th:if="${c.remitente}"> · <span th:text="${c.remitente}">profe.mario@cole.es</span></th:block>
+                        </span>
+                        <span class="rev-fila__n">
+                            <span class="estado-correo" th:classappend="'estado-correo--' + ${#strings.toLowerCase(c.estado.name())}" th:text="${c.estado.etiqueta}">Apuntado</span>
+                            <th:block th:unless="${#lists.isEmpty(c.creado)}" th:text="${#lists.size(c.creado) == 1} ? ' · 1 cosa' : ' · ' + ${#lists.size(c.creado)} + ' cosas'"> · 2 cosas</th:block>
+                        </span>
+                    </a>
                 </li>
             </ul>
-        </section>
+        </details>
     </th:block>
 </section>
 </body>

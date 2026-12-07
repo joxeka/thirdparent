@@ -30,6 +30,7 @@
         </section>
 
         <form class="hoja-form" th:action="${cosaId == null} ? @{/agenda} : @{/agenda/{id}(id=${cosaId})}" th:object="${cosa}" method="post" novalidate>
+            <th:block th:fragment="campos"><!--/* También en la ventana del inicio (fragmentos/editar). */-->
             <div class="campo" th:classappend="${#fields.hasErrors('titulo')} ? 'campo--error'">
                 <label for="titulo">Qué es</label>
                 <input id="titulo" type="text" th:field="*{titulo}" maxlength="100" required autocomplete="off"
@@ -111,6 +112,7 @@
                 <textarea id="notas" th:field="*{notas}" rows="3" maxlength="1000" th:attr="aria-invalid=${#fields.hasErrors('notas')}, aria-describedby=${#fields.hasErrors('notas')} ? 'notas-error'"></textarea>
                 <p class="campo__error" id="notas-error" th:if="${#fields.hasErrors('notas')}" th:errors="*{notas}">Error</p>
             </div>
+            </th:block>
 
             <input type="hidden" name="asistente" value="true" th:if="${asistente}">
             <th:block th:if="${desdeCorreo != null}">

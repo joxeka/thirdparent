@@ -15,8 +15,8 @@
                 <p class="pagina__sub" th:text="${#strings.capitalize(#temporals.format(hoy, 'EEEE, d ''de'' MMMM'))}">Lunes, 14 de diciembre</p>
             </div>
             <div class="pasos">
-                <a class="btn btn--compacto" th:href="@{/agenda/nueva}">Apuntar una cita</a>
-                <a class="btn btn--primario btn--compacto" th:href="@{/pendientes/nuevo}">Apuntar algo que preparar</a>
+                <a class="btn btn--compacto" th:href="@{/agenda/nueva}" th:attr="data-detalle=@{/agenda/nueva(ventana=true)}">Apuntar una cita</a>
+                <a class="btn btn--primario btn--compacto" th:href="@{/pendientes/nuevo}" th:attr="data-detalle=@{/pendientes/nuevo(ventana=true)}">Apuntar algo que preparar</a>
             </div>
         </div>
 
@@ -89,9 +89,9 @@
             <div class="calendario__cabecera">
                 <h2 class="agenda-titulo" id="agenda">Agenda <small th:text="${semana.nombre()}">del 7 al 13 de diciembre</small></h2>
                 <nav class="calendario__pasos" aria-label="Otras semanas">
-                    <a class="btn btn--compacto" th:href="@{${enlaces.desdeDia(anterior)}}">‹ Anterior</a>
-                    <a class="btn btn--compacto" th:unless="${semana.contiene(hoy)}" th:href="@{${enlaces.desdeDia(null)}}">Esta semana</a>
-                    <a class="btn btn--compacto" th:href="@{${enlaces.desdeDia(siguiente)}}">Siguiente ›</a>
+                    <a class="btn btn--compacto" th:href="@{${enlaces.desdeDia(anterior) + '#agenda'}}">‹ Anterior</a>
+                    <a class="btn btn--compacto" th:unless="${semana.contiene(hoy)}" th:href="@{${enlaces.desdeDia(null) + '#agenda'}}">Esta semana</a>
+                    <a class="btn btn--compacto" th:href="@{${enlaces.desdeDia(siguiente) + '#agenda'}}">Siguiente ›</a>
                 </nav>
             </div>
             <p class="calendario__vacia" th:if="${semana.citas() == 0}">No hay citas esta semana.</p>

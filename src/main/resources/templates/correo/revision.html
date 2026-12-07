@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/publico}">
+<head>
+    <title>Correo</title>
+    <link rel="stylesheet" th:href="@{/css/familia.css}">
+</head>
+<body>
+<!--/* Un correo entero. Por revisar: por qué no se apuntó, lo que se entendió y lo que se puede hacer con él.
+     Del historial: cómo quedó, lo que se apuntó y las notas. En /conectores se abre en la ventana (fragmento
+     «ventana»); sin JavaScript, en esta página. */-->
+<main id="contenido" layout:fragment="contenido" class="pagina">
+    <div class="container pagina--estrecha">
+        <p><a th:href="@{/conectores}">‹ Volver a Conectores</a></p>
+        <article class="rc rc--pagina">
+            <th:block th:replace="~{:: tarjeta}"></th:block>
+            <div class="rc__pie" th:if="${c.porRevisar()}">
+                <form th:action="@{/correo/{id}/reintentar(id=${c.id})}" method="post">
+                    <button class="enlace-boton" type="submit">Volver a leer</button>
+                </form>
+                <form th:action="@{/correo/{id}/revisado(id=${c.id})}" method="post">
+                    <button class="btn btn--primario btn--compacto" type="submit">Dar por revisado</button>
+                </form>
+            </div>
+        </article>
+    </div>
+</main>
+
+<!--/* Lo de dentro, igual en la página y en la ventana. */-->
+<th:block th:fragment="tarjeta">
+    <div class="rc__cab">
+        <h2 class="rc__asunto" id="detalle-titulo" th:text="${c.asunto}">Salida al Museo de Ciencias Naturales</h2>
+        <p class="rc__meta">
+            <span th:text="${#temporals.format(c.fecha, 'EEEE d ''de'' MMMM')}">lunes 14 de diciembre</span>
+            <span class="rc__estado" th:unless="${c.porRevisar()}" th:text="${c.estado.etiqueta}">Apuntado</span>
+            <span th:if="${c.remitente}" th:text="'De ' + ${c.remitente}">De secretaria@cole.es</span>
+            <a th:if="${c.enlace}" th:href="${c.enlace}" rel="noopener" target="_blank">Ver en Gmail<span class="visually-hidden"> (se abre en otra pestaña)</span></a>
+        </p>
+    </div>
+    <div class="rc__hecho" th:unless="${#lists.isEmpty(c.creado)}">
+        <p>Lo que he apuntado</p>
+        <ul>
+            <li th:each="t : ${c.creado}" th:text="${t}">Excursión a la granja (16 de diciembre)</li>
+        </ul>
+    </div>
+    <div class="rc__porque" th:classappend="${c.porRevisar()} ? '' : 'rc__porque--nota'" th:unless="${#lists.isEmpty(c.motivos)}">
+        <p th:text="${c.porRevisar()} ? 'Por qué no lo he apuntado' : 'Notas'">Por qué no lo he apuntado</p>
+        <ul>
+            <li th:each="m : ${c.motivos}" th:text="${m}">Falta la fecha.</li>
+        </ul>
+    </div>
+    <th:block th:if="${c.porRevisar() and !#lists.isEmpty(c.sugerencias)}">
+        <p class="rc__sub">Lo que he entendido</p>
+        <ul class="rc__sug">
+            <li class="sug" th:each="s : ${c.sugerencias}">
+                <span class="sug__ico" aria-hidden="true">
+                    <svg th:if="${s.agenda}" viewBox="0 0 16 16"><rect x="1.8" y="3" width="12.4" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M1.8 6.5h12.4M5 1.5v3M11 1.5v3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                    <svg th:unless="${s.agenda}" viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5 8.2l2 2 4-4.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </span>
+                <div>
+                    <p class="sug__t" th:text="${s.titulo}">Firmar la autorización</p>
+                    <p class="sug__m" th:text="${s.agenda} ? 'Cita' : 'Cosa que preparar'">Cosa que preparar</p>
+                </div>
+                <a class="btn btn--compacto" th:href="${s.agenda} ? @{/agenda/nueva(correo=${c.id},sugerencia=${s.posicion})} : @{/pendientes/nuevo(correo=${c.id},sugerencia=${s.posicion})}">Revisar y apuntar<span class="visually-hidden" th:text="': ' + ${s.titulo}"></span></a>
+            </li>
+        </ul>
+    </th:block>
+    <p class="rc__otra" th:if="${c.porRevisar() or c.remitente != null}">
+        <a th:if="${c.porRevisar()}" th:href="@{/agenda/nueva(correo=${c.id})}">+ Otra cita</a>
+        <a th:if="${c.porRevisar()}" th:href="@{/pendientes/nuevo(correo=${c.id})}">+ Otra cosa que preparar</a>
+        <a th:if="${c.remitente}" th:href="@{/correo/{id}/regla(id=${c.id})}">De quién son sus correos<span class="visually-hidden" th:text="': ' + ${c.remitente}"></span></a>
+    </p>
+</th:block>
+
+<!--/* En la ventana de /conectores: volver a leer y dar por revisado cierran la ventana y recargan la página.
+     Un correo del historial solo se cierra. */-->
+<th:block th:fragment="ventana">
+    <header class="det__cabecera">
+        <p class="det__clase" th:text="${c.porRevisar()} ? 'Correo por revisar' : 'Correo leído'">Correo por revisar</p>
+        <button class="cerrar" type="button" data-cerrar aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </header>
+    <div class="det__cuerpo det__cuerpo--sola det__cuerpo--correo">
+        <article class="rc rc--ventana"><th:block th:replace="~{:: tarjeta}"></th:block></article>
+    </div>
+    <footer class="det__pie" th:if="${c.porRevisar()}">
+        <form class="det__pie-izq" th:action="@{/correo/{id}/reintentar(id=${c.id})}" method="post" data-cierra>
+            <button class="det__borrar det__borrar--suave" type="submit">Volver a leer</button>
+        </form>
+        <button class="btn btn--compacto det__pie-cerrar" type="button" data-cerrar>Cerrar</button>
+        <form th:action="@{/correo/{id}/revisado(id=${c.id})}" method="post" data-cierra>
+            <button class="btn btn--primario btn--compacto" type="submit">Dar por revisado</button>
+        </form>
+    </footer>
+    <footer class="det__pie" th:unless="${c.porRevisar()}">
+        <button class="btn btn--compacto" type="button" data-cerrar>Cerrar</button>
+    </footer>
+</th:block>
+</body>
+</html>

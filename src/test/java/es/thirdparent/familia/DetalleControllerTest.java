@@ -123,7 +123,7 @@ class DetalleControllerTest {
                 "Cuerda", "Lo pide la tutora.", "Marcar hecho", "Es para",
                 "data-detalle=\"/agenda/8/detalle\">Función de Navidad<", "Viernes 18 de diciembre, 17:30–19:00",
                 "Para esta cita también hay que preparar", "Merienda para compartir",
-                "href=\"/pendientes/3/editar\">Editar<");
+                "href=\"/pendientes/3/editar\" data-detalle=\"/pendientes/3/editar?ventana=true\">Editar<");
         assertThat(html).contains("action=\"/pendientes/3/material/1\"").contains("value=\"/pendientes/3/detalle\"");
         // El propio disfraz no se repite entre lo demás de la cita.
         assertThat(html.indexOf("data-detalle=\"/pendientes/3/detalle\"")).isEqualTo(-1);
@@ -165,7 +165,7 @@ class DetalleControllerTest {
         String html = html("/agenda/8/detalle");
 
         assertThat(html).containsSubsequence("<button class=\"btn btn--compacto\" type=\"button\" data-cerrar>Cancelar</button>",
-                "href=\"/agenda/8/editar\">Editar</a>");
+                "href=\"/agenda/8/editar\" data-detalle=\"/agenda/8/editar?ventana=true\">Editar</a>");
         assertThat(html).contains("Todavía no hay nada que preparar para ella.");
     }
 

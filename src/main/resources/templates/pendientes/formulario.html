@@ -14,6 +14,7 @@
             <a th:if="${origen.enlace}" th:href="${origen.enlace}" rel="noopener" target="_blank">Ver en Gmail<span class="visually-hidden"> (se abre en otra pestaña)</span></a></p>
 
         <form class="hoja-form" th:action="${pendienteId == null} ? @{/pendientes} : @{/pendientes/{id}(id=${pendienteId})}" th:object="${pendiente}" method="post" novalidate>
+            <th:block th:fragment="campos"><!--/* También en la ventana del inicio (fragmentos/editar). */-->
             <div class="campo" th:classappend="${#fields.hasErrors('titulo')} ? 'campo--error'">
                 <label for="titulo">Qué hay que hacer</label>
                 <input id="titulo" type="text" th:field="*{titulo}" maxlength="100" required autocomplete="off"
@@ -81,6 +82,7 @@
                 <textarea id="notas" th:field="*{notas}" rows="3" maxlength="1000" th:attr="aria-invalid=${#fields.hasErrors('notas')}, aria-describedby=${#fields.hasErrors('notas')} ? 'notas-error'"></textarea>
                 <p class="campo__error" id="notas-error" th:if="${#fields.hasErrors('notas')}" th:errors="*{notas}">Error</p>
             </div>
+            </th:block>
 
             <input type="hidden" name="asistente" value="true" th:if="${asistente}">
             <input type="hidden" name="volver" th:if="${volverA != null}" th:value="${volverA}">

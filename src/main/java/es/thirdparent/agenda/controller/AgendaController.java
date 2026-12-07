@@ -70,7 +70,8 @@ public class AgendaController {
             @RequestParam(name = "fecha", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha,
             @RequestParam(name = "correo", required = false) Long correoId,
             @RequestParam(name = "sugerencia", required = false) Integer sugerencia,
-            @RequestParam(name = "asistente", defaultValue = "false") boolean asistente, Model model) {
+            @RequestParam(name = "asistente", defaultValue = "false") boolean asistente,
+            @RequestParam(name = "ventana", defaultValue = "false") boolean ventana, Model model) {
         if (correoId != null) {
             // Desde la revisión de un correo: con lo que sacó la IA, o con el asunto como título.
             AgendaForm form = correoService.formularioAgenda(usuario.familiaId(), correoId, sugerencia);
@@ -87,7 +88,7 @@ public class AgendaController {
         }
         AgendaForm form = new AgendaForm();
         form.setFecha(fecha == null ? LocalDate.now(reloj) : fecha);
-        return formulario(usuario, null, form, model);
+        return enVentana(ventana, formulario(usuario, null, form, model));
     }
 
     @PostMapping("/agenda")
@@ -95,9 +96,12 @@ public class AgendaController {
             @Valid @ModelAttribute("cosa") AgendaForm form, BindingResult errores,
             @RequestParam(name = "correo", required = false) Long correoId,
             @RequestParam(name = "sugerencia", required = false) Integer sugerencia,
-            @RequestParam(name = "asistente", defaultValue = "false") boolean asistente, Model model,
+            @RequestParam(name = "asistente", defaultValue = "false") boolean asistente,
+            @RequestParam(name = "ventana", defaultValue = "false") boolean ventana, Model model,
             RedirectAttributes redirect) {
         Long familiaId = usuario.familiaId();
+        // La ventana del inicio solo apunta a mano: lo del correo y del asistente va por su página.
+        ventana = ventana && correoId == null && !asistente;
         if (asistente) {
             model.addAttribute("asistente", true);
         }
@@ -106,7 +110,10 @@ public class AgendaController {
         }
         form.validarCruzado(errores);
         if (errores.hasErrors()) {
-            return formulario(usuario, null, form, model, correoId, sugerencia);
+            return enVentana(ventana, formulario(usuario, null, form, model, correoId, sugerencia));
+        }
+        if (ventana) {
+            return "redirect:/agenda/" + agendaService.crear(familiaId, form) + "/detalle";
         }
         if (correoId == null) {
             Long id = agendaService.crear(familiaId, form);
@@ -135,19 +142,24 @@ public class AgendaController {
     }
 
     @GetMapping("/agenda/{id}/editar")
-    public String editar(@AuthenticationPrincipal UsuarioAutenticado usuario, @PathVariable Long id, Model model) {
-        return formulario(usuario, id, agendaService.formulario(usuario.familiaId(), id), model);
+    public String editar(@AuthenticationPrincipal UsuarioAutenticado usuario, @PathVariable Long id,
+            @RequestParam(name = "ventana", defaultValue = "false") boolean ventana, Model model) {
+        return enVentana(ventana, formulario(usuario, id, agendaService.formulario(usuario.familiaId(), id), model));
     }
 
     @PostMapping("/agenda/{id}")
     public String actualizar(@AuthenticationPrincipal UsuarioAutenticado usuario, @PathVariable Long id,
-            @Valid @ModelAttribute("cosa") AgendaForm form, BindingResult errores, Model model,
+            @Valid @ModelAttribute("cosa") AgendaForm form, BindingResult errores,
+            @RequestParam(name = "ventana", defaultValue = "false") boolean ventana, Model model,
             RedirectAttributes redirect) {
         form.validarCruzado(errores);
         if (errores.hasErrors()) {
-            return formulario(usuario, id, form, model);
+            return enVentana(ventana, formulario(usuario, id, form, model));
         }
         agendaService.actualizar(usuario.familiaId(), id, form);
+        if (ventana) {
+            return "redirect:/agenda/" + id + "/detalle";
+        }
         redirect.addFlashAttribute("hecho", "Guardado en la agenda: " + form.getTitulo() + " ("
                 + DIA_MES.format(form.getFecha()) + ").");
         return "redirect:" + RutaAgenda.para(form.getFecha(), LocalDate.now(reloj));
@@ -164,6 +176,11 @@ public class AgendaController {
             @RequestParam(name = "volver", required = false) String volver) {
         agendaService.alternarImportante(usuario.familiaId(), id);
         return Volver.a(volver, "/familia");
+    }
+
+    /** En la ventana del inicio, solo el formulario, sin la página alrededor. */
+    private static String enVentana(boolean ventana, String vista) {
+        return ventana ? "fragmentos/editar :: cita" : vista;
     }
 
     private String formulario(UsuarioAutenticado usuario, Long id, AgendaForm form, Model model) {

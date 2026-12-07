@@ -66,7 +66,8 @@ public class PendientesController {
             @RequestParam(name = "correo", required = false) Long correoId,
             @RequestParam(name = "sugerencia", required = false) Integer sugerencia,
             @RequestParam(name = "asistente", defaultValue = "false") boolean asistente,
-            @RequestParam(name = "volver", required = false) String volver, Model model) {
+            @RequestParam(name = "volver", required = false) String volver,
+            @RequestParam(name = "ventana", defaultValue = "false") boolean ventana, Model model) {
         model.addAttribute("volverA", volverA(volver));
         if (correoId != null) {
             // Desde la revisión de un correo: con lo que sacó la IA, o con el asunto como título.
@@ -79,7 +80,7 @@ public class PendientesController {
             return formulario(usuario, null, asistenteService.formularioPendiente(usuario.familiaId(), agendaId),
                     model);
         }
-        return formulario(usuario, null, pendientesService.nuevo(usuario.familiaId(), agendaId), model);
+        return enVentana(ventana, formulario(usuario, null, pendientesService.nuevo(usuario.familiaId(), agendaId), model));
     }
 
     @PostMapping("/pendientes")
@@ -88,9 +89,12 @@ public class PendientesController {
             @RequestParam(name = "correo", required = false) Long correoId,
             @RequestParam(name = "sugerencia", required = false) Integer sugerencia,
             @RequestParam(name = "asistente", defaultValue = "false") boolean asistente,
-            @RequestParam(name = "volver", required = false) String volver, Model model,
+            @RequestParam(name = "volver", required = false) String volver,
+            @RequestParam(name = "ventana", defaultValue = "false") boolean ventana, Model model,
             RedirectAttributes redirect) {
         Long familiaId = usuario.familiaId();
+        // La ventana del inicio solo apunta a mano: lo del correo y del asistente va por su página.
+        ventana = ventana && correoId == null && !asistente;
         model.addAttribute("volverA", volverA(volver));
         if (asistente) {
             model.addAttribute("asistente", true);
@@ -100,9 +104,12 @@ public class PendientesController {
         }
         form.validarCruzado(errores);
         if (errores.hasErrors()) {
-            return formulario(usuario, null, form, model, correoId, sugerencia);
+            return enVentana(ventana, formulario(usuario, null, form, model, correoId, sugerencia));
         }
         try {
+            if (ventana) {
+                return "redirect:/pendientes/" + pendientesService.crear(familiaId, form) + "/detalle";
+            }
             if (correoId == null) {
                 pendientesService.crear(familiaId, form);
                 if (asistente) {
@@ -115,7 +122,7 @@ public class PendientesController {
             }
         } catch (FechaLimitePosteriorException e) {
             rechazarFecha(errores, e);
-            return formulario(usuario, null, form, model, correoId, sugerencia);
+            return enVentana(ventana, formulario(usuario, null, form, model, correoId, sugerencia));
         }
         if (correoId != null) {
             String linea = form.getTitulo() + " (antes del " + DIA.format(form.getFechaLimite()) + ")";
@@ -131,26 +138,31 @@ public class PendientesController {
 
     @GetMapping("/pendientes/{id}/editar")
     public String editar(@AuthenticationPrincipal UsuarioAutenticado usuario, @PathVariable Long id,
-            @RequestParam(name = "volver", required = false) String volver, Model model) {
+            @RequestParam(name = "volver", required = false) String volver,
+            @RequestParam(name = "ventana", defaultValue = "false") boolean ventana, Model model) {
         model.addAttribute("volverA", volverA(volver));
-        return formulario(usuario, id, pendientesService.formulario(usuario.familiaId(), id), model);
+        return enVentana(ventana, formulario(usuario, id, pendientesService.formulario(usuario.familiaId(), id), model));
     }
 
     @PostMapping("/pendientes/{id}")
     public String actualizar(@AuthenticationPrincipal UsuarioAutenticado usuario, @PathVariable Long id,
             @Valid @ModelAttribute("pendiente") PendienteForm form, BindingResult errores,
-            @RequestParam(name = "volver", required = false) String volver, Model model,
+            @RequestParam(name = "volver", required = false) String volver,
+            @RequestParam(name = "ventana", defaultValue = "false") boolean ventana, Model model,
             RedirectAttributes redirect) {
         model.addAttribute("volverA", volverA(volver));
         form.validarCruzado(errores);
         if (errores.hasErrors()) {
-            return formulario(usuario, id, form, model);
+            return enVentana(ventana, formulario(usuario, id, form, model));
         }
         try {
             pendientesService.actualizar(usuario.familiaId(), id, form);
         } catch (FechaLimitePosteriorException e) {
             rechazarFecha(errores, e);
-            return formulario(usuario, id, form, model);
+            return enVentana(ventana, formulario(usuario, id, form, model));
+        }
+        if (ventana) {
+            return "redirect:/pendientes/" + id + "/detalle";
         }
         redirect.addFlashAttribute("hecho", "Guardado en lo que hay que preparar: " + form.getTitulo()
                 + " (antes del " + DIA.format(form.getFechaLimite()) + ").");
@@ -196,6 +208,11 @@ public class PendientesController {
         errores.rejectValue("fechaLimite", "posterior",
                 "La fecha límite no puede ser posterior a la de la cosa a la que pertenece (" + DIA.format(e.getFechaCosa())
                         + ").");
+    }
+
+    /** En la ventana del inicio, solo el formulario, sin la página alrededor. */
+    private static String enVentana(boolean ventana, String vista) {
+        return ventana ? "fragmentos/editar :: pendiente" : vista;
     }
 
     private String formulario(UsuarioAutenticado usuario, Long id, PendienteForm form, Model model) {

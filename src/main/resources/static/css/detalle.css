@@ -71,7 +71,31 @@
 .cita-mini__num { font-size: var(--text-2xl); font-weight: 700; }
 .cita-mini .quien { margin-top: var(--space-2xs); }
 
+/* Apuntar y editar en la ventana: el formulario de siempre, sin su hoja, y los botones fijos abajo. */
+.det__volver { flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--space-xs); margin-left: calc(-1 * var(--space-xs)); border-radius: 10px; color: var(--color-ink); font-weight: 600; text-decoration: none; }
+.det__volver:hover { background: var(--color-paper-2); }
+.det .det__titulo-form { flex: 1; margin: 0; font-size: var(--text-md); color: var(--color-ink); max-width: none; }
+.det__volver + .det__titulo-form { text-align: center; }
+.det__cuerpo--form { display: block; padding: var(--space-lg); }
+.det .hoja-form { padding: 0; background: none; box-shadow: none; border: 0; border-radius: 0; }
+.det__borrar { margin-right: auto; min-height: 44px; padding: 0 var(--space-xs); border: 0; background: none; color: var(--color-error); font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }
+.det__confirmar { flex: none; padding: var(--space-md) var(--space-lg); border-top: 1px solid var(--color-rule); background: color-mix(in oklab, var(--color-error) 8%, var(--color-card)); }
+.det__confirmar p { margin: 0; max-width: none; }
+.det__confirmar form { display: flex; justify-content: flex-end; gap: var(--space-sm); margin-top: var(--space-sm); }
+.det__confirmar .btn { min-height: 48px; }
+.det__confirmar[hidden], .det__pie[hidden] { display: none; }
+/* Un correo por revisar en la ventana de /conectores. */
+.det__cuerpo--correo { display: block; padding-bottom: var(--space-sm); }
+.det .rc__asunto { font-size: var(--text-title); line-height: 1.15; }
+.det__pie form { margin: 0; display: flex; }
+.det__pie .det__pie-izq { margin-right: auto; }
+.det__pie-izq .det__borrar { margin-right: 0; }
+.det__borrar--suave { color: var(--color-ink-2); }
+
 @media (max-width: 40rem) {
+  .det__cuerpo--form { padding: var(--space-md); }
+  .det__confirmar { padding: var(--space-sm) var(--space-md) max(var(--space-sm), env(safe-area-inset-bottom)); }
+  .det__confirmar .btn { flex: 1; }
   .det, .det:has(.det__cuerpo--sola) { width: 100%; height: 100dvh; max-height: none; border-radius: 0; }
   .det__cuerpo { grid-template-columns: minmax(0, 1fr); }
   .det__col { padding: var(--space-md); }
@@ -79,4 +103,7 @@
   .ficha { padding: var(--space-md); }
   .det__pie { padding: var(--space-sm) var(--space-md) max(var(--space-sm), env(safe-area-inset-bottom)); }
   .det__pie .btn { flex: 1; }
+  .det__pie form:not(.det__pie-izq) { flex: 1; }
+  .det__pie form:not(.det__pie-izq) .btn { width: 100%; }
+  .det__pie-cerrar { display: none; } /* ya está la X de arriba */
 }

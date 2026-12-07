@@ -131,6 +131,24 @@ public class CorreoController {
         return "redirect:/conectores";
     }
 
+    /** Un correo por revisar entero: en la ventana de /conectores o, sin JavaScript, en su propia página. */
+    @GetMapping("/correo/{id}/revision")
+    public String revision(@AuthenticationPrincipal UsuarioAutenticado usuario, @PathVariable Long id,
+            @RequestParam(name = "ventana", defaultValue = "false") boolean ventana, Model model) {
+        disponible();
+        model.addAttribute("c", correoService.revision(usuario.familiaId(), id));
+        return ventana ? "correo/revision :: ventana" : "correo/revision";
+    }
+
+    /** Un correo del historial entero, igual que uno por revisar pero sin sus acciones. */
+    @GetMapping("/correo/{id}")
+    public String correo(@AuthenticationPrincipal UsuarioAutenticado usuario, @PathVariable Long id,
+            @RequestParam(name = "ventana", defaultValue = "false") boolean ventana, Model model) {
+        disponible();
+        model.addAttribute("c", correoService.correo(usuario.familiaId(), id));
+        return ventana ? "correo/revision :: ventana" : "correo/revision";
+    }
+
     @PostMapping("/correo/{id}/revisado")
     public String revisado(@AuthenticationPrincipal UsuarioAutenticado usuario, @PathVariable Long id) {
         correoService.darPorRevisado(usuario.familiaId(), id);
